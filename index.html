@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.922';window.__BUILD=B;
+(function(){var B='1.917';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -56,7 +56,7 @@ try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
 .mk .tip{position:absolute;left:50%;top:40px;width:0;height:0;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:12px solid var(--c);filter:drop-shadow(0 0 5px var(--c))}
 .mk .ground{position:absolute;left:1px;bottom:-9px;width:54px;height:22px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);opacity:.8;animation:ring 2.4s ease-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.15);opacity:.15}}
-.mk.quest{--c:#62c8ff;--bg:#0f2f4d}.mk.slumber{--c:#b9a8ff;--bg:#1b1540}.mk.calaun{--c:#ff7a4d;--bg:#3a0f20}.mk.selora{--c:#b07bff;--bg:#1b1040}.mk.chest{--c:#ffc24a;--bg:#3a2506}.mk.nature{--c:#7be37a;--bg:#12301a}.mk.boss{--c:#ff5a4d;--bg:#3a0f0d}.mk.rift{--c:#b184ff;--bg:#24123f}.mk.qpoint{--c:#ff4fd8;--bg:#3d0f35}.mk.bestiary{--c:#e0a24a;--bg:#3a2506}.mk.bz-forest{--c:#3fcf7a;--bg:#0f2e1c}.mk.bz-swamp{--c:#c6d83a;--bg:#2a2e0a}.mk.bz-graveyard{--c:#ece6d2;--bg:#2a2820}.mk.bz-cave{--c:#2fe0d0;--bg:#0b2e2c}.mk.bz-mountain{--c:#8fb0d8;--bg:#16233a}
+.mk.quest{--c:#62c8ff;--bg:#0f2f4d}.mk.slumber{--c:#b9a8ff;--bg:#1b1540}.mk.calaun{--c:#ff7a4d;--bg:#3a0f20}.mk.selora{--c:#b07bff;--bg:#1b1040}.mk.chest{--c:#ffc24a;--bg:#3a2506}.mk.nature{--c:#7be37a;--bg:#12301a}.mk.boss{--c:#ff5a4d;--bg:#3a0f0d}.mk.rift{--c:#b184ff;--bg:#24123f}.mk.qpoint{--c:#ff4fd8;--bg:#3d0f35}
 .mk.boss .badge{width:42px;height:42px;left:7px;box-shadow:0 0 22px var(--c),0 0 0 3px #0a0907aa}
 .mk{transition:opacity .3s,filter .3s}.mk.far{opacity:.5;filter:grayscale(.65)}
 /* Player */
@@ -722,7 +722,7 @@ const SVG={
  boss:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-4.7 0-8 3.2-8 7.3 0 2.5 1.2 4.3 2.8 5.4V19h2.6v-1.8h1.2V19h2.8v-1.8h1.2V19h2.6v-3.8c1.6-1.1 2.8-2.9 2.8-5.4 0-4.1-3.3-7.3-8-7.3zM8.7 12.8a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8zm6.6 0a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8z"/></svg>',
  rift:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>',
  qpoint:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'};
-const LABEL={quest:'Quest',slumber:'Lost in Slumber',calaun:'Sir Calaun Dawnblight',selora:'Selora Dawnblight',chest:'Treasure Chest',nature:'Nature Discovery',boss:'Dark Lair (Boss)',bestiary:'Bestiary Creature',rift:'Arcane Rift',qpoint:'Quest Point'};
+const LABEL={quest:'Quest',slumber:'Lost in Slumber',calaun:'Sir Calaun Dawnblight',selora:'Selora Dawnblight',chest:'Treasure Chest',nature:'Nature Discovery',boss:'Dark Lair (Boss)',rift:'Arcane Rift',qpoint:'Quest Point'};
 // Sample layout around the player (meters / compass bearing). Replace with real server data later.
 const SAMPLE=[
  {t:'quest',name:'Investigate the Strange Lights',d:125,b:20},{t:'quest',name:'The Whispering Door',d:230,b:250},
@@ -730,10 +730,8 @@ const SAMPLE=[
  {t:'nature',d:170,b:335},{t:'nature',d:285,b:200},
  {t:'rift',d:240,b:115}];
 let items=[],markers=[];
-const MK_ART={"selora":{"u":"assets/markers/mk_art_selora.webp","w":46.7,"h":56.7},"calaun":{"u": "assets/markers/mk_art_calaun.webp", "w": 46.7, "h": 56.7},"slumber":{"u": "assets/markers/mk_art_slumber.webp", "w": 46.7, "h": 53.7},"chest":{"u":"assets/markers/mk_art_chest.webp","w":45.3,"h":63.9},"nature":{"u":"assets/markers/mk_art_nature.webp","w":45.6,"h":63.9},"quest":{"u":"assets/markers/mk_art_quest.webp","w":45.3,"h":63.4},"rift":{"u":"assets/markers/mk_art_rift.webp","w":45.3,"h":63.9},"boss":{"u":"assets/markers/mk_art_boss.webp","w":45.0,"h":49.6},"qpoint":{"u":"assets/markers/mk_art_qpoint.webp","w":46.2,"h":57.0},"bestiary":{"u":"assets/markers/mk_art_bestiary.webp","w":46,"h":46.5}};   // marker pictures (3x size). Each one is drawn with its bottom tip sitting on the ground ring
+const MK_ART={"selora":{"u":"assets/markers/mk_art_selora.webp","w":46.7,"h":56.7},"calaun":{"u": "assets/markers/mk_art_calaun.webp", "w": 46.7, "h": 56.7},"slumber":{"u": "assets/markers/mk_art_slumber.webp", "w": 46.7, "h": 53.7},"chest":{"u":"assets/markers/mk_art_chest.webp","w":45.3,"h":63.9},"nature":{"u":"assets/markers/mk_art_nature.webp","w":45.6,"h":63.9},"quest":{"u":"assets/markers/mk_art_quest.webp","w":45.3,"h":63.4},"rift":{"u":"assets/markers/mk_art_rift.webp","w":45.3,"h":63.9},"boss":{"u":"assets/markers/mk_art_boss.webp","w":45.0,"h":49.6},"qpoint":{"u":"assets/markers/mk_art_qpoint.webp","w":46.2,"h":57.0}};   // marker pictures (3x size). Each one is drawn with its bottom tip sitting on the ground ring
 function mkEl(t){const el=document.createElement('div');el.className='mk '+t;const A=MK_ART[t];el.innerHTML='<div class="beam"></div><div class="float">'+(A?'<img class="art" alt="" draggable="false" src="'+A.u+'" style="width:'+A.w+'px">':'<div class="badge"><i>'+SVG[t]+'</i></div><div class="tip"></div>')+'</div><div class="ground"></div>';return el}
-const BZ={forest:'Forests & Woodlands',swamp:'Swamps & Wetlands',graveyard:'Graveyards & Crypts',cave:'Caves & Caverns',mountain:'Mountains & Cliffs'},BZ_KEYS=Object.keys(BZ);
-function bestZone(key){const m=/^dev\|bestiary\|(forest|graveyard|cave|swamp|mountain)/.exec(String(key));if(m)return m[1];const zs=Object.keys(BEST_CRE).filter(z=>BEST_CRE[z]&&BEST_CRE[z].length);return zs.length?zs[Math.floor(rnd(key+'|z')*zs.length)]:BZ_KEYS[0]}   // same picker as the server's bestZone: only habitats that have creatures spawn   // Bestiary zones (marker glow colors are the .mk.bz-* rules)
 const POI={
  selora:{icon:'🏴‍☠️',title:()=>'Selora Dawnblight',text:'A pirate captain with a bad temper and a worse bounty.',go:'Begin Quest'},
  calaun:{icon:'🐉',title:()=>'Sir Calaun Dawnblight',text:'A wanted Dragonborn, and a bounty poster with a lot of zeros.',go:'Begin Quest'},
@@ -758,7 +756,6 @@ function openPoi(it){if(it.gone)return;const d=dist(targetLL,it.ll);
  if(it.t==='quest'&&/strange lights/i.test(it.name||'')){sqcOpen({title:it.name,text:'Something strange stirs nearby.\nInvestigate to begin the quest.',go:'Begin Quest',close:1,onGo:()=>{if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;questStart(it).catch(e=>console.warn('strange lights start',e)).finally(()=>{it.busy=false})}});return}   // Strange Lights quest: themed art card replaces the pop-up box
  if(it.t==='qpoint'&&it.q==='slumber'){if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;questVisit(it).finally(()=>{it.busy=false});return}
  if(it.t==='qpoint'&&it.q==='calaun'&&it.k!=='chest'&&it.k!=='rift'&&it.k!=='fight'){if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;questVisit(it).finally(()=>{it.busy=false});return}   // Calaun location stops: tapping the marker goes straight to the stop card, no 'Investigate' confirm box   // Lost in Slumber: tapping a Search Area (or Ulfur's final spot) goes straight in, no confirm page
- if(it.t==='bestiary'){showModal('poi',{icon:'💀',title:'Bestiary Creature',color:'#e0a24a',text:'Something stirs in the '+(BZ[it.zone]||'wilds')+'. Investigate to see what it is.'+(it.exp&&!it.dev?' Vanishes in '+Math.max(1,Math.ceil((it.exp-Date.now())/6e4))+' min.':''),primary:'Investigate',onPrimary:()=>{hideModal('poi');if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;bzUse(it).finally(()=>{it.busy=false})},secondary:'Close',onSecondary:()=>hideModal('poi')});return}
  const c=POI[it.t];
  showModal('poi',{skin:({nature:'nature',chest:'chest',rift:'rift',quest:'quest',boss:'lair'})[it.t],icon:c.icon,title:c.title(it),color:it.t==='qpoint'?'#ff4fd8':'',text:(typeof c.text==='function'?c.text(it):c.text)+(it.exp&&!['nature','quest','qpoint'].includes(it.t)?' Vanishes in '+Math.max(1,Math.ceil((it.exp-Date.now())/6e4))+' min.':'')+(it.t==='boss'?'\n\nCosts 1 🗝️ Key of the Forsaken (you have '+keysN()+').':''),primary:typeof c.go==='function'?c.go(it):c.go,onPrimary:()=>{const keep=it.t==='chest'||it.t==='boss';if(dist(targetLL,it.ll)>RANGE){hideModal('poi');return tooFar(dist(targetLL,it.ll))}if(it.used||it.busy)return hideModal('poi');if(keep){$('mPrimary').disabled=true;$('mSecondary').disabled=true}else hideModal('poi');it.busy=true;(keep?lootFrom(it):it.t==='nature'?gatherNature(it):it.t==='rift'?riftEnter(it):it.t==='qpoint'?questVisit(it):it.t==='quest'?questStart(it):markerUse(it)).finally(()=>{it.busy=false;hideModal('poi')})},secondary:'Close',onSecondary:()=>hideModal('poi')})}
 function spawn(){const c=safeCtx();if(!c.ready){if((spawn.r=(spawn.r||0)+1)<8)map.once('idle',()=>setTimeout(spawn,400));return}spawn.r=0;syncWorld()}
@@ -931,7 +928,7 @@ if(S.xpv!==2){S.lvl=Math.min(100,Math.max(1,S.lvl|0));S.need=needFor(S.lvl);S.xp
 S.chaos=S.chaos||{last:0,fx:null};S.rift=S.rift||{fx:null,run:null};S.shards=S.shards||0;S.sq=S.sq||{list:[],n:0};
 S.taken=S.taken||{};S.hashes=S.hashes||[];S.rnd=S.rnd||{n:0,done:[]};S.loot=S.loot||{claimed:{}};S.hero=S.hero||{hp:100,eq:{},inv:[],pot:{h35:0,full:0,res:0}};S.hero.buy=S.hero.buy||{h35:0,full:0,res:0};   // pot = earned stack (cap 20 each), buy = purchased stack (separate, never capped)
 /* ---- server-authoritative state: XP, level, loot, claims, potions, quests and Tempt Fate live on the server ---- */
-const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','gf','pbuf'];
+const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','gf'];
 let fighting=false,actChain=Promise.resolve();
 function applyCore(c){if(!c)return;setTimeout(refreshLook,0);const pLvl=S.lvl,pCls=S.cls;CORE_KEYS.forEach(k=>{if(c[k]===undefined)return;if(!c[k]&&S[k]&&(k==='name'||k==='look'||k==='onboarded'))return;S[k]=c[k]});if(pLvl&&pCls&&S.cls===pCls&&S.lvl>pLvl){try{Sound.levelUp()}catch(e){}}try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}hud();render();try{if(inv.classList.contains('open'))invRender()}catch(e){}}
 function act(action,args){return actChain=actChain.then(async()=>{let fixed=false;try{fixed=gotFirst}catch(e){}
@@ -1159,12 +1156,12 @@ function lairTick(){const now=Date.now(),w=lairWindow();
 
 /* ---- World spawning: deterministic grid. Same place + same time = same markers for everyone, nothing stored ---- */
 const GRID={cell:.0025,radius:300,max:60, // cell size in degrees (~900 ft); spawn radius around player (m); max markers on screen
- types:{chest:{n:3,p:.70,life:60},nature:{n:4,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30},bestiary:{n:2,p:.30,life:60}}}; // n = sites per cell, p = chance a site is active, life = minutes
+ types:{chest:{n:3,p:.70,life:60},nature:{n:4,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30}}}; // n = sites per cell, p = chance a site is active, life = minutes
 const QN=['Investigate the Strange Lights','The Whispering Door','The Lost Satchel',"A Traveler's Request"];
 function h32(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const rnd=t=>h32(t)/4294967296,safeMemo={};
 // Markers sit on a loose 3 x 4 grid inside each cell (one slot per marker, shuffled per cell) so they never pile on top of each other. Client and server must use the exact same function; the n values above must add up to 12 or less.
-const SLOT_COLS=4,SLOT_ROWS=4,permMemo={};
+const SLOT_COLS=4,SLOT_ROWS=3,permMemo={};
 function siteLL(cx,cy,t,j){let q=0;for(const k in GRID.types){if(k===t){q+=j;break}q+=GRID.types[k].n}
  const N=SLOT_COLS*SLOT_ROWS,ck=cx+','+cy;let perm=permMemo[ck];if(!perm){perm=Array.from({length:N},(_,i)=>i).sort((a,b)=>rnd(ck+'|s'+a)-rnd(ck+'|s'+b));permMemo[ck]=perm;const ks=Object.keys(permMemo);if(ks.length>400)delete permMemo[ks[0]]}
  const s=perm[q%N],col=s%SLOT_COLS,row=Math.floor(s/SLOT_COLS),sk=`${cx},${cy},${t},${j}`;
@@ -1175,7 +1172,7 @@ const WK='tp_world_v1';let WC=null,wcT=0;
 function wcLoad(){if(WC)return WC;try{WC=JSON.parse(localStorage.getItem(WK))}catch(e){}if(!WC||!WC.c||!WC.s)WC={c:{},s:{}};return WC}
 function wcSave(){clearTimeout(wcT);wcT=setTimeout(()=>{try{const w=wcLoad();for(const k of['c','s']){const ks=Object.keys(w[k]);if(ks.length>4000)ks.slice(0,ks.length-3000).forEach(x=>delete w[k][x])}localStorage.setItem(WK,JSON.stringify(w))}catch(e){}},1500)}
 function wcSeen(ll){try{if(!map.areTilesLoaded())return false;const q=map.project(ll),cv=map.getCanvas(),w=cv.clientWidth,h=cv.clientHeight;return q.x>40&&q.x<w-40&&q.y>h*.3&&q.y<h-40}catch(e){return false}}
-function addItem(it){if(S&&S.tutDone===false)return;items.push(it);const el=mkEl(it.t==='qpoint'&&(it.q==='slumber'||it.q==='calaun'||it.q==='selora')?it.q:it.t);if(it.zone)el.classList.add('bz-'+it.zone);el.addEventListener('click',e=>{e.stopPropagation();openPoi(it)});markers.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(it.ll).addTo(map))}
+function addItem(it){if(S&&S.tutDone===false)return;items.push(it);const el=mkEl(it.t==='qpoint'&&(it.q==='slumber'||it.q==='calaun'||it.q==='selora')?it.q:it.t);el.addEventListener('click',e=>{e.stopPropagation();openPoi(it)});markers.push(new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(it.ll).addTo(map))}
 function dropItem(i){if(markers[i])markers[i].remove();items.splice(i,1);markers.splice(i,1)}
 function dropExpired(){const now=Date.now();let ch=false;for(let i=items.length-1;i>=0;i--)if(items[i].exp&&items[i].exp<=now){dropItem(i);ch=true}return ch}
 /* Phase 3 discovery attributes. Visibility/spawn chance only: interaction range (RANGE), GPS handling and story-quest markers are untouched. Server still validates every claim. */
@@ -1200,7 +1197,7 @@ function syncWorld(){const c=safeCtx();if(!c.ready)return false;const now=Date.n
    let p=base*tm;const gr=!!st[1];if(gr)p*=2;   // parks and woods: more nature
    if(r0>=p||!st[0])continue;
    if(d0>Rt&&!items.some(i=>i.key===key))continue;
-   want.set(key,{t,ll,key,grid:1,green:gr,exp:(n+1)*life-ph,name:t==='quest'?QN[Math.floor(rnd(sk+'n'+n)*QN.length)]:undefined,zone:t==='bestiary'?bestZone(key):undefined})}}}
+   want.set(key,{t,ll,key,grid:1,green:gr,exp:(n+1)*life-ph,name:t==='quest'?QN[Math.floor(rnd(sk+'n'+n)*QN.length)]:undefined})}}}
  const near=[...want.values()].sort((a,b)=>dist(a.ll,targetLL)-dist(b.ll,targetLL)).slice(0,G.max);want.clear();near.forEach(o=>want.set(o.key,o));
  let ch=dropExpired();
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(!it.grid)continue;if(want.has(it.key))want.delete(it.key);else{dropItem(i);ch=true}}
@@ -1410,8 +1407,6 @@ function setName(v){const n=cleanName(v);if(!n){toast('Names are 3-16 letters, n
 // Server-authoritative: the server verifies the marker, rolls the d20, fights the boss, grants loot and XP. This only shows the answer.
 function retire(it){it.used=true;if(it.key)S.taken[it.key]=it.exp;const i=items.indexOf(it);if(markers[i])markers[i].remove();save()}
 async function useMarker(it,call,keep){const r=await call();if(!r){if(['Already claimed.','That marker has vanished.','Marker mismatch.','No marker there.','Unknown marker.'].includes(act.err))retire(it);return null}if(!(keep&&keep(r.result)))retire(it);return r}
-async function bzUse(it){const r=await useMarker(it,()=>act('bestiary',{key:it.key,exp:it.exp,ll:targetLL}));if(!r)return;const b=r.result&&r.result.bz;if(!b)return;const nm=b.id.charAt(0).toUpperCase()+b.id.slice(1);
- showModal('poi',{icon:b.isNew?'📖':'💀',title:b.isNew?'New Creature Discovered!':'Creature Sighted',color:'#e0a24a',text:nm+(b.isNew?'\n\nAdded to your Bestiary ('+(BZ[b.z]||'')+').':'\n\nAlready in your Bestiary.'),primary:'Close',onPrimary:()=>hideModal('poi')})}   // creature names are placeholders (the id, capitalised) until the real names are set
 async function markerUse(it){const r=await useMarker(it,()=>act('marker',{t:it.t,key:it.key,exp:it.exp,ll:targetLL}));if(r)toast((POI[it.t]?POI[it.t].go:'Done')+' ✓')}
 function showBonusChoice(choice,lines,res){const prior=document.getElementById('bonusChoiceButtons');if(prior)prior.remove();const base=(lines||[]).join('\n'),title='Empower Your '+choice.itemName;showModal('loot',{skin:'loot',icon:'✨',title,text:base+'\n\nChoose which existing attribute receives the bonus. A negative attribute can be improved toward zero.',primary:'Choose an attribute above',onPrimary:()=>{hideModal('loot');if(res)act('usepot',{k:'res'})}});const primary=$('mPrimary'),secondary=$('mSecondary'),host=document.createElement('div');host.id='bonusChoiceButtons';host.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0';primary.disabled=true;secondary.style.display='none';$('mText').after(host);choice.options.forEach(o=>{const b=document.createElement('button');b.className='qbtn';const sign=v=>(v>0?'+':'')+v+(o.unit||'');b.textContent=o.name+'  ('+sign(o.current)+' → '+sign(o.after)+')';b.onclick=async()=>{if(b.disabled)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await act('bonus',{stat:o.k});if(!r){host.querySelectorAll('button').forEach(x=>x.disabled=false);return}host.remove();$('mText').textContent=base+'\n\n✦ '+(r.result.lines||[]).join('\n');const next=r.result.bonusChoice;primary.disabled=false;primary.textContent=next?'Next bonus':'Continue';primary.onclick=()=>{hideModal('loot');if(res)act('usepot',{k:'res'});if(next)showBonusChoice(next,['Another equipment bonus is waiting for '+next.itemName+'.'],false)};try{if(inv.classList.contains('open'))invRender()}catch(e){}};host.appendChild(b)})}
 async function lootFrom(it,confirm){const r=await useMarker(it,()=>act('loot',{t:it.t,key:it.key,exp:it.exp,ll:targetLL,...(confirm?{confirm:1}:{})}),o=>!!(o&&o.detect));if(!r)return;const o=r.result;
@@ -2367,16 +2362,21 @@ const invCss=document.createElement('style');invCss.textContent=`
 
 /* ---- potion menu: painted top/bottom/edges cut from the mockup, everything between is live. 1 unit = 1px of the 1254px mockup ---- */
 .ipc.ipo{max-width:430px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;max-height:none;container-type:inline-size}.ipo>.ix{display:none}
-.ipo .ph,.ipo .pc{position:relative;display:block;color:#f6e3ae;font-family:Georgia,serif}.ipo .ph{--u:calc(100cqw/1199)}.ipo .pc{--u:calc(100cqw/1052)}
-.ipo .ph>img,.ipo .pc>img{display:block;width:100%;pointer-events:none}.ipo .ph>div,.ipo .pc>div,.ipo .pc>button{position:absolute;box-sizing:border-box}
-.ipo .px{cursor:pointer}.ipo .pz{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:calc(var(--u)*34)}.ipo .pz:active{background:#ffe9a226}
-.ipo .pct{display:flex;align-items:center;justify-content:center;left:calc(var(--u)*306);top:calc(var(--u)*296);width:calc(var(--u)*440);height:calc(var(--u)*100);font:700 calc(var(--u)*52)/1 Georgia,serif;color:#f6e3ae;text-shadow:0 2px 4px #000,0 0 calc(var(--u)*14) #1a3a9a;white-space:nowrap}
-.ipo .pci{display:flex;align-items:center;justify-content:center;left:calc(var(--u)*95);width:calc(var(--u)*140);height:calc(var(--u)*138)}.ipo .pci img{display:block;max-width:86%;max-height:86%;object-fit:contain;filter:drop-shadow(0 2px 3px #000a)}
-.ipo .pcn{left:calc(var(--u)*250);width:calc(var(--u)*400);height:calc(var(--u)*140);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*10);min-width:0}
-.ipo .pcn b{font-size:calc(var(--u)*42);line-height:1.05;color:#f6e3ae;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipo .pcn b.lg{font-size:calc(var(--u)*34)}
-.ipo .pcn small{font-size:calc(var(--u)*29);line-height:1.1;color:#e8dcc0;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ipo .pcq{left:calc(var(--u)*665);width:calc(var(--u)*105);height:calc(var(--u)*98);display:flex;align-items:center;justify-content:center;font:700 calc(var(--u)*44) Georgia,serif;color:#f6e3ae;text-shadow:0 2px 3px #000}.ipo .pcq.m{font-size:calc(var(--u)*36)}.ipo .pcq.s{font-size:calc(var(--u)*28)}
-.ipo .pcu{left:calc(var(--u)*788);width:calc(var(--u)*167);height:calc(var(--u)*90);margin:0;padding:0;border:0;border-radius:calc(var(--u)*12);background:transparent;font:700 calc(var(--u)*48) Georgia,serif;color:#ffe9b8;text-shadow:0 2px 2px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}.ipo .pcu:active:not(:disabled){background:#00000040}.ipo .pcu:disabled{background:#0c0707b3;color:#bda57a;cursor:default}.ipo .pcu.t{font-size:calc(var(--u)*40)}
+.ipo .pw{--u:calc(100cqw/1254);--c:calc(var(--u)*18);position:relative;color:#f6e3ae;font-family:Georgia,serif}
+.ipo .pt img,.ipo .pb img{display:block;width:100%;pointer-events:none}.ipo .px{position:absolute;left:calc(var(--u)*1090);top:calc(var(--u)*125);width:calc(var(--u)*135);height:calc(var(--u)*130);cursor:pointer}
+.ipo .pm{position:relative;height:calc(var(--u)*654);background:linear-gradient(#0e0c0c,#0e0c0c) no-repeat center/calc(100% - var(--u)*100) 100%}.ipo .pm .el,.ipo .pm .er{position:absolute;top:0;height:100%;width:calc(var(--u)*96);pointer-events:none}.ipo .pm .el{left:0}.ipo .pm .er{right:0}
+.ipo .psub{position:absolute;top:calc(var(--u)*6);left:0;right:0;text-align:center;font-size:calc(var(--u)*37);line-height:1.2;text-shadow:0 2px 3px #000}
+.ipo .pdv{position:absolute;top:calc(var(--u)*62);left:calc(var(--u)*110);right:calc(var(--u)*110);height:calc(var(--u)*3);background:linear-gradient(90deg,transparent,#b8863b 22%,#f0cd85 50%,#b8863b 78%,transparent)}.ipo .pdv::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*16);height:calc(var(--u)*16);transform:translate(-50%,-50%) rotate(45deg);background:#f0cd85}
+.ipo .prs{position:absolute;top:calc(var(--u)*91);left:calc(var(--u)*95);right:calc(var(--u)*94);display:flex;flex-direction:column;gap:calc(var(--u)*21)}
+.ipo .prw{position:relative;height:calc(var(--u)*172)}.ipo .prb{position:absolute;inset:0;background:linear-gradient(135deg,#f0cd85,#8a5a2a 50%,#d9a947);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.ipo .prb::before{content:"";position:absolute;inset:calc(var(--u)*4);background:#130d09;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.ipo .prw::after{content:"";position:absolute;inset:calc(var(--u)*12);border:1px solid #b8863b66;pointer-events:none;z-index:1}
+.ipo .pri{z-index:3;position:absolute;left:calc(var(--u)*50);top:50%;width:calc(var(--u)*140);transform:translateY(-50%);-webkit-mask-image:radial-gradient(ellipse at center,#000 55%,transparent 80%);mask-image:radial-gradient(ellipse at center,#000 55%,transparent 80%)}.ipo .pri img{display:block;width:100%}
+.ipo .prn{z-index:2;position:absolute;left:calc(var(--u)*230);right:calc(var(--u)*380);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*8);min-width:0}
+.ipo .prn b{font-size:calc(var(--u)*46);line-height:1.05;color:#f6e3ae;text-shadow:0 2px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ipo .prn small{font-size:calc(var(--u)*31);line-height:1.1;color:#e8dcc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipo .prq,.ipo .pub{z-index:2;position:absolute;top:50%;transform:translateY(-50%);height:calc(var(--u)*100);display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:calc(var(--u)*4) solid #b8863b;border-radius:calc(var(--u)*10);font:700 calc(var(--u)*50) Georgia,serif}
+.ipo .prq{left:calc(var(--u)*690);width:calc(var(--u)*140);background:#0d0907;color:#f6e3ae;box-shadow:inset 0 0 calc(var(--u)*10) #000}
+.ipo .pub{left:calc(var(--u)*853);width:calc(var(--u)*187);margin:0;padding:0;background:linear-gradient(180deg,#b5231b,#5c0806);color:#ffe9b8;text-shadow:0 2px 2px #000;box-shadow:inset 0 0 0 calc(var(--u)*2) #d9a94799,0 2px 6px #000a;cursor:pointer}.ipo .pub:disabled{opacity:.45;filter:grayscale(.7);cursor:default}
 
 
 .ipc.ipu{max-width:440px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;max-height:none;container-type:inline-size}.ipu>.ix{display:none}
@@ -2412,10 +2412,13 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cxfill{flex:1 0 0;background:top/100% auto repeat-y}
 .cx-b{position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}.cx-b:active{background:rgba(255,230,160,.16)}
 .cx-t{position:absolute;left:0;right:0;transform:translateY(-50%);text-align:center;font:700 3.5cqw/1 Georgia,'Times New Roman',serif;color:#2a1408;text-shadow:0 .2cqw 0 rgba(255,236,190,.55);white-space:nowrap;pointer-events:none}
-.cx-bar{position:absolute;left:18.8%;width:62.6%;top:18.12%;height:1.2%;pointer-events:none}.cx-bar i{display:block;height:100%;border-radius:1.5cqw;background:linear-gradient(180deg,#ffe27a,#f0a91c 60%,#c4780c);box-shadow:inset 0 .2cqw .3cqw rgba(255,255,255,.55)}
-.cx-c{position:absolute;left:50.2%;width:33%;transform:translateY(-50%);text-align:center;font:700 2.9cqw/1 Georgia,'Times New Roman',serif;color:#2b1a0c;text-shadow:0 .2cqw 0 rgba(255,236,190,.5);white-space:nowrap;pointer-events:none}
-.cx-p{position:absolute;left:51.7%;display:flex;pointer-events:none}.cx-p i{flex:0 0 3.33cqw;height:3.33cqw;background:url(assets/codex/pip_off.webp?v=1.916) center/100% 100% no-repeat}.cx-p i.on{background-image:url(assets/codex/pip_on.webp?v=1.916)}
+.cx-bar{position:absolute;left:20.2%;width:58.7%;top:17.78%;height:1.5%;pointer-events:none}.cx-bar i{display:block;height:100%;border-radius:1.5cqw;background:linear-gradient(180deg,#ffe27a,#f0a91c 60%,#c4780c);box-shadow:inset 0 .2cqw .3cqw rgba(255,255,255,.55)}
+.cx-c{position:absolute;left:35.2%;width:32.6%;transform:translateY(-50%);text-align:center;font:700 2.9cqw/1 Georgia,'Times New Roman',serif;color:#2b1a0c;text-shadow:0 .2cqw 0 rgba(255,236,190,.5);white-space:nowrap;pointer-events:none}
+.cx-p{position:absolute;left:36.3%;display:flex;pointer-events:none}.cx-p i{flex:0 0 3.38cqw;height:3.38cqw;background:url(assets/codex/pip_off.webp) center/100% 100% no-repeat}.cx-p i.on{background-image:url(assets/codex/pip_on.webp)}
 .cx-i{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cx-r,.cx-pw{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
+.cx-pw{background-size:contain;background-position:center}
+.cx-cnt{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 3.32cqw/1 Georgia,'Times New Roman',serif;color:#180e08;white-space:nowrap}
 .cx-rib{position:absolute;left:28.5%;width:43%;top:12.25%;height:2.7%;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font:700 2.7cqw/1 Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#fff0b8,#f3b94a 55%,#c87a18);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.75))}
 .hhbd{position:absolute;right:calc(100cqw*.012);top:calc(100cqw*-.012);min-width:calc(100cqw*.062);height:calc(100cqw*.062);padding:0 calc(100cqw*.016);box-sizing:border-box;border-radius:calc(100cqw*.031);background:#e5483a;border:calc(100cqw*.004) solid #ffd98a;color:#fff;font:700 calc(100cqw*.036)/calc(100cqw*.054) Arial,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px #000a;pointer-events:none;z-index:2}
 .ipc.ipr{max-width:560px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;max-height:none;filter:drop-shadow(0 10px 28px #000c)}.ipr .ix{top:-14px;right:-8px;width:42px;z-index:3}.ipr img.rg{width:100%;display:block;border-radius:8px}
@@ -2557,24 +2560,14 @@ function itemPop(uid){const it=findItem(uid);if(!it)return;ipUid=uid;const c=CAT
  }
  h+='<div class="ibr" style="grid-template-columns:'+(n===4?'1.04fr 1fr .85fr 1.1fr':'repeat('+n+',1fr)')+'">'+eq+lk+ds+'</div>';
  const pf=n===4?'ipr_':'ip_';openPop('<div class="ppt"><img alt="" src="'+IV(pf+'top')+'"><div class="ppx" data-pclose="1"></div></div><div class="ppm">'+h+'</div><div class="ppb"><img alt="" src="'+IV(pf+'bot')+'"></div>','ipi ipp'+(n===4?' ipr':''))}
-let potCur=null;   // null = Potions hub open, otherwise the open category
-const POT_MAP={health_1:'h35',health_2:'full',health_4:'res'};   // shop potion id -> the potion key the server already knows; the other potions have no server stock yet
-const POT_CATS=[['health','Health',78,392,526,353],['utility','Utility',612,375,503,355],['offensive','Offensive',78,758,526,377],['defensive','Defensive',606,738,509,397]];
-function pillPop(){potCur=null;const pc=(x,y,w,h)=>'left:'+(x/11.99).toFixed(2)+'%;top:'+(y/12.46).toFixed(2)+'%;width:'+(w/11.99).toFixed(2)+'%;height:'+(h/12.46).toFixed(2)+'%';
- openPop('<div class="ph"><img alt="Potions" src="'+IV('pot_hub')+'"><div class="px" data-pclose="1" style="'+pc(1040,78,115,110)+'"></div>'
-  +POT_CATS.map(c=>'<div class="pz" data-pcat="'+c[0]+'" role="button" aria-label="'+c[1]+' potions" style="'+pc(c[2],c[3],c[4],c[5])+'"></div>').join('')+'</div>','ipo')}
-function potCatPop(cat){potCur=cat;const h=H(),c=POT_CATS.find(x=>x[0]===cat);if(!c)return pillPop();
- openPop('<div class="pc"><img alt="'+c[1]+' Potions" src="'+IV('pot_cat')+'"><div class="px" data-pback="1" style="left:calc(var(--u)*880);top:calc(var(--u)*145);width:calc(var(--u)*140);height:calc(var(--u)*130)"></div>'
-  +'<div class="pct">'+c[1]+' Potions</div>'
-  +shopPotsOf(cat).slice(0,4).map((o,i)=>{const k=POT_MAP[o.id]||o.id,er=h.pot[k]||0,bu=h.buy[k]||0,n=er+bu,y=i*200.5,qs=('x'+n).length,lf=potLeft(o.id);
-   return'<div class="pci" style="top:calc(var(--u)*'+(530+y).toFixed(1)+')"><img alt="" draggable="false" src="'+SHA('shp_pot_'+o.id)+'"></div>'
-    +'<div class="pcn" style="top:calc(var(--u)*'+(530+y).toFixed(1)+')"><b'+(o.n.length>15?' class="lg"':'')+'>'+esc(o.n)+'</b><small>Earned '+er+' / '+POT_CAP+' · Bought '+bu+'</small></div>'
-    +'<div class="pcq'+(qs>5?' s':qs>3?' m':'')+'" style="top:calc(var(--u)*'+(550+y).toFixed(1)+')">x'+n+'</div>'
-    +'<button class="pcu'+(lf?' t':'')+'" data-pa="pot" data-pt="'+o.id+'" data-u="'+o.id+'" style="top:calc(var(--u)*'+(552+y).toFixed(1)+')"'+(n&&!lf?'':' disabled')+'>'+(lf?potClock(lf):'Use')+'</button>'}).join('')+'</div>','ipo')}
-function potRefresh(){if(potCur)potCatPop(potCur);else pillPop()}
-const potLeft=id=>{const e=S.pbuf&&S.pbuf[id],t=Date.now();return e>t?e-t:0};   // ms left on an active timed potion (S.pbuf = potion id -> server end time; the server owns it)
-const potClock=ms=>{const s=Math.ceil(ms/1e3);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)};
-setInterval(()=>{if(!ipop.classList.contains('open'))return;let done=false;ipop.querySelectorAll('.pcu[data-pt]').forEach(b=>{const l=potLeft(b.dataset.pt);if(l)b.textContent=potClock(l);else if(b.classList.contains('t'))done=true});if(done)potRefresh()},1000);   // counts the Use buttons down; when a timer ends the list redraws and Use comes back
+function pillPop(){const h=H(),ico={h35:'pot_ico_h35',full:'pot_ico_full',res:'pot_ico_res'};
+ openPop('<div class="pw"><div class="pt"><img alt="Potions" src="'+IV('pot_top')+'"><div class="px" data-pclose="1"></div></div>'
+  +'<div class="pm"><img class="el" alt="" src="'+IV('pot_edge_l')+'"><img class="er" alt="" src="'+IV('pot_edge_r')+'">'
+  +'<div class="psub">Your potions. Earned potions stop at '+POT_CAP+' each.</div><div class="pdv"></div>'
+  +'<div class="prs">'+Object.keys(POTS).map(k=>'<div class="prw"><div class="prb"></div><div class="pri"><img alt="" src="'+IV(ico[k]||'pot_ico_h35')+'"></div>'
+   +'<div class="prn"><b>'+POTS[k].name+'</b><small>Earned '+(h.pot[k]||0)+' / '+POT_CAP+' · Bought '+(h.buy[k]||0)+'</small></div>'
+   +'<div class="prq">x'+potN(k)+'</div><button class="pub" data-pa="pot" data-u="'+k+'"'+(potN(k)?'':' disabled')+'>Use</button></div>').join('')+'</div></div>'
+  +'<div class="pb"><img alt="" src="'+IV('pot_bot')+'"></div></div>','ipo')}
 function statsPop(){const h=H(),p=parts(),s=p.s,row=(n,v,x)=>'<div class="prow" style="padding:8px 10px"><div class="pn">'+n+(x?'<small>'+x+'</small>':'')+'</div><div class="pc" style="font-size:16px">'+v+'</div></div>';
  const at=Object.keys(ATTR).filter(k=>!['atk','def','maxHp'].includes(k)&&s[k]).map(k=>{const d=ATTR[k],v=s[k];return'<div class="prow" style="padding:6px 10px"><div class="pn" style="font-size:12px">'+attrEsc(d.name)+'</div><div class="pc '+(v<0?'dn':'up')+'" style="font-size:14px">'+(v>0?'+':'')+v+(d.unit||'')+'</div></div>'}).join('');
  openPop('<h2>Character Stats</h2><div class="qs" style="margin:0">Level '+S.lvl+' · totals include your equipped gear</div>'
@@ -2583,13 +2576,12 @@ function statsPop(){const h=H(),p=parts(),s=p.s,row=(n,v,x)=>'<div class="prow" 
 function rarityPop(){openPop('<img class="rg" alt="Rarity Guide" src="'+IV('inv_rarity_guide')+'">','ipr')}
 function sortPop(){openPop('<h2>Sort</h2>'+SORTS.map(s=>'<div class="srt'+(invSort===s[0]?' on':'')+'" data-srt="'+s[0]+'"><i>'+(invSort===s[0]?'✔':'')+'</i>'+s[1]+'</div>').join(''))}
 ipop.addEventListener('click',e=>{if(e.target===ipop||e.target.closest('[data-pclose]'))return closePop();
- const pcg=e.target.closest('[data-pcat]');if(pcg)return potCatPop(pcg.dataset.pcat);if(e.target.closest('[data-pback]'))return pillPop();
  const t=e.target.closest('[data-ptab]');if(t){ipTab=t.dataset.ptab;return itemPop(ipUid)}
  const s=e.target.closest('[data-srt]');if(s){invSort=s.dataset.srt;try{localStorage.setItem('invSort',invSort)}catch(x){}closePop();return invRender()}
  const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;const a=b.dataset.pa,u=b.dataset.u;
  if(a==='sell'){closePop();const sl=eqSlotOf(u);return sl?dismantleEq(sl,u):sellItems([u],null,false,true)}
  b.disabled=true;
- if(a==='pot')return void act('usepot',{k:u}).then(()=>{if(ipop.classList.contains('open'))potRefresh()});
+ if(a==='pot')return void act('usepot',{k:u}).then(()=>{if(ipop.classList.contains('open'))pillPop()});
  const p=a==='eq'?act('equip',b.dataset.slot?{uid:u,slot:b.dataset.slot}:{uid:u}):a==='un'?act('unequip',{slot:u}):act('lock',{uid:u,on:!(findItem(u)||{}).lock});
  Promise.resolve(p).then(()=>{if(a==='lock'&&ipop.classList.contains('open'))itemPop(u);else closePop();invRender()},()=>{b.disabled=false})});
 inv.addEventListener('click',e=>{const t=e.target;let b;
@@ -2614,8 +2606,8 @@ function heroRow(k,ic,n,b){
  return'<div class="qcard" data-hs="'+k+'" style="position:relative;display:flex;align-items:center;gap:14px;cursor:pointer;padding:16px 14px"><div style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center">'+(HERO_IMG[k]?heroImg(k,52):'<span style="font-size:40px;line-height:1">'+ic+'</span>')+'</div><div class="qt" style="margin:0"><b>'+n+'</b></div>'
   +(b?'<span style="margin-left:auto;min-width:18px;padding:1px 6px;border-radius:9px;background:#e5c77b;color:#241a0c;font:700 11px Arial,sans-serif;text-align:center">'+b+'</span><span style="color:#e5c77b;font-size:20px">›</span>':'<span style="margin-left:auto;color:#e5c77b;font-size:20px">›</span>')+'</div>'}
 /* ---- Codex hub: art cut from the approved mockup; the counts, gems and top bar are live ---- */
-const CODEX_TOT={bestiary:null,flora:null,landmarks:null,artifacts:null,legends:null};   // null shows "??" until the real entry counts are filled in
-const CODEX_SEC=[['bestiary','Bestiary',346,551,464,506],['flora','Flora',559,765,677,719],['landmarks','Landmarks',772,976,890,932],['artifacts','Artifacts',985,1194,1103,1145],['legends','Legends',1198,1409,1316,1358]];   // key, name, panel top/bottom, count y, gem-row y (px on the 1024x1536 art)
+const CODEX_TOT={bestiary:null,fauna:null,landmarks:null,artifacts:null,legends:null};   // null shows "??" until the real entry counts are filled in
+const CODEX_SEC=[['bestiary','Bestiary',332,527,438.5,481.5],['fauna','Fauna',546,742,653.5,696.5],['landmarks','Landmarks',762,955,863,908.5],['artifacts','Artifacts',972,1160,1070.5,1113.5],['legends','Legends',1170,1360,1268.5,1312.5]];   // key, name, panel top/bottom, count y, gem-row y (px on the 1024x1536 art)
 const codexFound=k=>{const v=S.codex&&S.codex[k];return Array.isArray(v)?v.length:Math.max(0,+v||0)};
 function codexMain(){
  const y=n=>(n/15.36).toFixed(3)+'%',A='assets/codex/',B=window.__BUILD;
@@ -2624,7 +2616,7 @@ function codexMain(){
  let o='<div class="cxwrap"><div class="cxbox" style="background-image:url('+A+'codex_bg.webp?v='+B+')">'
   +'<div class="cx-b" data-hback="1" role="button" aria-label="Back to Hero" style="left:2%;top:'+y(8)+';width:9.6%;height:'+y(96)+'"></div>'
   +'<div class="cx-b" data-hback="1" role="button" aria-label="Close Codex" style="left:88.6%;top:'+y(8)+';width:9.6%;height:'+y(96)+'"></div>'
-  +'<div class="cx-t" style="top:'+y(245)+'">Realm Discoveries&nbsp; '+sum+' / '+(known?tot:'??')+'</div>'
+  +'<div class="cx-t" style="top:'+y(249)+'">Realm Discoveries&nbsp; '+sum+' / '+(known?tot:'??')+'</div>'
   +'<div class="cx-bar"><i style="width:'+(known&&tot?Math.min(100,sum/tot*100):0).toFixed(2)+'%"></i></div>';
  CODEX_SEC.forEach((c,i)=>{
   const lit=!t[i]?0:f[i]>=t[i]?9:f[i]>0?Math.max(1,Math.round(f[i]/t[i]*9)):0;
@@ -2635,13 +2627,36 @@ function codexMain(){
 /* ---- Bestiary (Codex > Bestiary): habitat list -> habitat page -> creature page. Art is the approved mockups; the ??? areas get filled in later ---- */
 let cxView={v:'main'};   // v: main (Codex hub) | best (habitat list) | hab (one habitat; h = key) | cre (one creature page; s = slot 0-4)
 const BA='assets/codex/bestiary/';
-const BEST_PREVIEW=false;   // true = every creature that has art shows as discovered; set false once map encounters + win-to-unlock exist (then S.codex.bestiary holds the ids found)
-const BEST_HAB=[['forest','Forests & Woodlands'],['graveyard','Graveyards & Crypts'],['cave','Caves & Caverns'],['swamp','Swamps & Wetlands'],['mountain','Mountains & Cliffs']];
+const BEST_HAB=[['forest','Forests & Woodlands'],['graveyard','Graveyards & Crypts'],['cave','Caves & Caverns'],['swamp','Swamps & Wetlands'],['mountain','Mountains & Highlands']];
 const BEST_ROWS=[[148,372,915,530],[148,547,915,697],[148,713,915,865],[148,885,915,1038],[148,1053,915,1208]];   // habitat list rows on the 1024x1536 art
 const BEST_SLOT=[[118,437,906,589],[114,598,913,749],[110,761,919,914],[104,977,936,1128],[103,1139,941,1302]];   // creature rows on the habitat page: 3 Regional Variants, then 2 Unique Creatures
 const BEST_CRE={forest:['wolf','beetle','wisp','rabbit','boar']};   // creature art ids per habitat in slot order; habitats not listed stay on the blank template until creatures are added
 const BEST_BANNER=[128,196,888,378];   // habitat banner slot on the habitat page
-const bestSeen=id=>{const v=S.codex&&S.codex.bestiary;return BEST_PREVIEW||(Array.isArray(v)&&v.indexOf(id)>=0)};
+const BEST_TIERS=[1,5,10,25,50,100];   // wins that light the 6 paws; 1 = name, portrait, Discovery box, own variant card; 5 = family + description; 10 / 25 / 50 / 100 = material slots 1-4
+const BEST_FAMS={wolf:['wolf','wolf_frost','wolf_shadow'],beetle:['beetle','beetle_obsidian','beetle_glimmer'],wisp:['wisp','wisp_grave','wisp_marsh']};   // regional variants: a first win on any one shows its card on all 3 pages; later habitats add their ids here
+const BEST_PG={"wolf":{"n":[118,250,918,352],"p":[88,346,642,832],"i":[618,360,946,632],"d":[626,646,948,794],"m":[[146,845,342,1006],[342,845,524,1006],[524,845,705,1006],[705,845,896,1006]],"c":[[124,1066,380,1306],[394,1066,650,1306],[664,1066,920,1306]],"f":["wolf","wolf_frost","wolf_shadow"]},"beetle":{"n":[112,256,922,354],"p":[86,346,650,836],"i":[612,362,946,628],"d":[626,660,952,804],"m":[[158,859,338,1012],[338,859,519,1012],[519,859,705,1012],[705,859,890,1012]],"c":[[122,1094,380,1330],[394,1094,650,1330],[662,1094,922,1330]],"f":["beetle","beetle_obsidian","beetle_glimmer"]},"wisp":{"n":[112,256,922,354],"p":[86,346,650,836],"i":[612,362,946,628],"d":[626,660,952,804],"m":[[140,859,330,1012],[330,859,527,1012],[527,859,722,1012],[722,859,910,1012]],"c":[[122,1090,380,1328],[392,1090,650,1328],[662,1090,920,1328]],"f":["wisp","wisp_grave","wisp_marsh"]},"boar":{"n":[118,254,906,372],"p":[76,400,632,992],"i":[590,408,948,768],"d":[612,784,952,950],"m":[[108,1086,320,1292],[320,1086,525,1292],[525,1086,734,1292],[734,1086,946,1292]]},"rabbit":{"n":[118,268,914,380],"p":[90,414,632,976],"i":[608,438,948,774],"d":[622,784,952,950],"m":[[112,1082,325,1288],[325,1082,521,1288],[521,1082,717,1288],[717,1082,926,1288]]}};   // per creature: rects on the 1024x1536 art that get uncovered (n name, p portrait, i family+description, d Discovery box, m 4 material slots, c 3 variant cards, f variant ids)
+const bestWins=id=>{const w=S.codex&&S.codex.wins;return Math.max(0,+(w&&w[id])||0)};
+const bestSeen=id=>bestWins(id)>=1;
+const bestFamOf=id=>{for(const k in BEST_FAMS)if(BEST_FAMS[k].indexOf(id)>=0)return k;return null};
+// Call codexWin(id) when the hero beats that creature. Wins are stored in S.codex.wins.
+// Win achievements (250 / 500 / 1000) keep a hidden counter in S.codex.ach: a variant's wins only count once ITS OWN codex page is full (100 wins), and all qualifying variants add into one family counter that never resets;
+// a unique creature counts every win from the start. The achievement itself stays hidden until codexAch(key).shown (a page is full).
+function codexWin(id,n){n=Math.max(1,Math.floor(+n)||1);const c=(S.codex&&typeof S.codex==='object'&&!Array.isArray(S.codex))?S.codex:(S.codex={});const w=c.wins||(c.wins={}),a=c.ach||(c.ach={}),fam=bestFamOf(id);
+ for(let i=0;i<n;i++){const prev=+w[id]||0;if(fam){if(prev>=100)a[fam]=(+a[fam]||0)+1}else a[id]=(+a[id]||0)+1;w[id]=prev+1}
+ save();if(heroSec==='codex')invRender()}
+function codexAch(key){const c=S.codex||{},w=c.wins||{},ids=BEST_FAMS[key]||[key];return{shown:ids.some(i=>(+w[i]||0)>=100),count:+(c.ach&&c.ach[key])||0}}
+window.codexWin=codexWin;window.codexAch=codexAch;
+function crePage(id,B){const g=BEST_PG[id],W=bestWins(id),X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',u=BA+'pg_'+id+'_full.webp?v='+B;
+ const reg=r=>{const w=r[2]-r[0],h=r[3]-r[1];return'<i class="cx-r" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(w)+';height:'+Y(h)+';background-image:url('+u+');background-size:'+(102400/w).toFixed(2)+'% '+(153600/h).toFixed(2)+'%;background-position:'+(r[0]/(1024-w)*100).toFixed(3)+'% '+(r[1]/(1536-h)*100).toFixed(3)+'%"></i>'};
+ let o='';
+ if(W>=1)o+=reg(g.n)+reg(g.p)+reg(g.d);
+ if(W>=5)o+=reg(g.i);
+ g.m.forEach((m,i)=>{if(W>=BEST_TIERS[i+2])o+=reg(m)});
+ (g.c||[]).forEach((c,i)=>{if(bestWins(g.f[i])>=1)o+=reg(c)});
+ const lit=BEST_TIERS.filter(t=>W>=t).length,d=g.d,ix=d[0]+14,iw=d[2]-d[0]-28,iy=d[1]+44,ih=d[3]-d[1]-52,gx=ix+iw*.68-65,gy=iy+(ih-77)/2;
+ o+='<b class="cx-cnt" style="left:'+X(ix+iw*.27-60)+';top:'+Y(gy)+';width:'+X(120)+';height:'+Y(77)+'">'+lit+' / 6</b>';
+ for(let i=0;i<6;i++){const r=i/3|0,c=i%3;o+='<i class="cx-pw" style="left:'+X(gx+c*48)+';top:'+Y(gy+r*41)+';width:'+X(34)+';height:'+Y(36)+';background-image:url('+BA+(i<lit?'paw_on':'paw_off')+'.webp?v='+B+')"></i>'}
+ return{bg:'pg_'+id+'_lock.webp',o:o}}
 function bestPage(){
  const X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',B=window.__BUILD,v=cxView;
  const img=(f,x0,y0,x1,y1)=>'<img class="cx-i" alt="" draggable="false" src="'+BA+f+'?v='+B+'" style="left:'+X(x0)+';top:'+Y(y0)+';width:'+X(x1-x0)+';height:'+Y(y1-y0)+'">';
@@ -2658,6 +2673,7 @@ function bestPage(){
   BEST_SLOT.forEach((s,i)=>{const id=cs[i],on=id&&bestSeen(id);if(on)o+=img('cre_'+id+'.webp',s[0]-3,s[1]-3,s[2]+3,s[3]+3);
    o+=hit('cre',i,s[0],s[1],s[2],s[3],on?id:'Undiscovered creature')});
   o+=nav}
+ else if(v.id&&BEST_PG[v.id]){const cp=crePage(v.id,B);bg=cp.bg;o+=cp.o+nav}
  else{bg=v.s<3?'creature_variant.webp':'creature_unique.webp';
   o+='<div class="cx-rib">'+esc(hab[1])+'</div>'+nav}
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+BA+bg+'?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
@@ -2998,7 +3014,7 @@ function devPage(){
  return '<h2>Developer Mode</h2><div class="sdesc">Ignores real GPS and frees the camera. Move with the on-screen pad, arrow keys or WASD, or double-tap the map to jump there. Walking here earns no step credit.</div>'+onoff('dev','Developer Mode')+'<div class="setnote">Player ID (for the server\'s DEV_UIDS secret, so spawned markers can be claimed):<br><b style="user-select:all;-webkit-user-select:all;word-break:break-all">'+(()=>{try{return realmCloud.uid()||'not signed in'}catch(e){return 'not signed in'}})()+'</b></div><button class="m-btn ghost" data-dev="lock">Lock &amp; Forget Passcode</button><button class="m-btn ghost" data-sp="home">← Back</button>'}
 let devSpd=0,devHold={},devT=0,devSaved=0;const DEV_SPEEDS=[['Walk',4],['Run',16],['Fast',60]];
 function devPad(){let el=$('devPad');if(el)return el;el=document.createElement('div');el.id='devPad';
- el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="nature" aria-label="Spawn nature">🌿</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="bestiary" aria-label="Spawn Bestiary creature">🦴</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
+ el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="nature" aria-label="Spawn nature">🌿</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
  const bar=document.querySelector('.bottom-nav');(bar&&bar.parentNode||document.body).appendChild(el);
  const stop=()=>{devHold={}};
  el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
@@ -3020,7 +3036,7 @@ function devSpawn(t){if(!DEV())return;
    if(!k){   // the server accepted the call but gave back no live lair (e.g. its lair window is closed, so S.lairs.end is already past): place the marker ourselves so the dev tool always shows something
     const key='lair'+ll[0],it={t:'boss',ll,exp:now+30*6e4,key,dev:1};if(!items.some(i=>i.key===key))addItem(it)}
    updateCards();toast('Spawned: Dark Lair')});return}
- const it={t,ll,key:'dev|'+t+'|'+now.toString(36)+n,exp:now+30*6e4,dev:1};if(t==='bestiary'){const zk=BZ_KEYS[n%BZ_KEYS.length];it.key='dev|bestiary|'+zk+now.toString(36)+n;it.zone=zk}
+ const it={t,ll,key:'dev|'+t+'|'+now.toString(36)+n,exp:now+30*6e4,dev:1};
  if(t==='quest'){const qi=n%DEV_QIDS.length;it.key='dev|quest|'+DEV_QIDS[qi]+now.toString(36)+n;it.name=QN[qi]}
  addItem(it);updateCards();toast('Spawned: '+(LABEL[t]||t))}
 function devTool(op){if(!DEV())return;act('dev',{op}).then(r=>{if(r)toast(op==='keys'?'Keys of the Forsaken filled':'Fully healed')})}   // server-side, DEV_UIDS accounts only
