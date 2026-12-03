@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.917';window.__BUILD=B;
+(function(){var B='1.918';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2905,7 +2905,7 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-hm]');if(
  if(a==='list'){mailOpenId=null;invRender();return}
  if(a==='open'){const m=MAILS.find(x=>String(x.id)===String(b.dataset.id));if(!m)return;mailOpenId=m.id;invRender();inv.scrollTop=0;if(!m.read){m.read=true;mailDot();supCall('mail_read',{id:m.id})}return}
  if(a==='del'){const r=await supCall('mail_delete',{id:b.dataset.id});if(!r||r.error||!r.ok)return toast((r&&r.error)||'Could not delete.');MAILS=MAILS.filter(x=>String(x.id)!==String(b.dataset.id));mailOpenId=null;mailDot();invRender()}});
-inv.addEventListener('click',e=>{if(e.target.closest('[data-hback]')){heroSec='hub';cxView={v:'main'};invRender();inv.scrollTop=0;return}
+inv.addEventListener('click',e=>{if(e.target.closest('[data-hback]')){if(heroSec==='profile'){const mi=document.querySelector('.nav-item[data-tab="Menu"]');if(mi)mi.click();return}heroSec='hub';cxView={v:'main'};invRender();inv.scrollTop=0;return}
  const bz=e.target.closest('[data-bz]');if(bz)return bestNav(bz.dataset.bz,bz.dataset.k);
  const cxb=e.target.closest('[data-cx]');if(cxb){if(cxb.dataset.cx==='bestiary'){cxView={v:'best'};invRender();inv.scrollTop=0;return}const sc=CODEX_SEC.find(x=>x[0]===cxb.dataset.cx);return toast((sc?sc[1]:'This section')+' entries are coming in a later update.')}
  const h=e.target.closest('[data-hs]');if(h){heroSec=h.dataset.hs;if(heroSec==='codex')cxView={v:'main'};invRender();inv.scrollTop=0;if(heroSec==='social'&&heroSub.social==='friends')friendsLoad();return}
