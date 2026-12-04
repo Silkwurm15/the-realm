@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.921';window.__BUILD=B;
+(function(){var B='1.922';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1406,7 +1406,7 @@ function setName(v){const n=cleanName(v);if(!n){toast('Names are 3-16 letters, n
 /* ---- rewards: chest + boss ---- */
 // Server-authoritative: the server verifies the marker, rolls the d20, fights the boss, grants loot and XP. This only shows the answer.
 function retire(it){it.used=true;if(it.key)S.taken[it.key]=it.exp;const i=items.indexOf(it);if(markers[i])markers[i].remove();save()}
-async function useMarker(it,call,keep){const r=await call();if(!r){if(['Already claimed.','That marker has vanished.','Marker mismatch.','No marker there.','Unknown marker.'].includes(act.err))retire(it);return null}if(!(keep&&keep(r.result)))retire(it);return r}
+async function useMarker(it,call,keep){const r=await call();if(!r){if(['Already claimed.','That marker has vanished.','Marker mismatch.','No marker there.','Unknown marker.'].includes(act.err)||/vanish|disappear|expired|no longer|\bgone\b/i.test(act.err||''))retire(it);return null}if(!(keep&&keep(r.result)))retire(it);return r}
 async function markerUse(it){const r=await useMarker(it,()=>act('marker',{t:it.t,key:it.key,exp:it.exp,ll:targetLL}));if(r)toast((POI[it.t]?POI[it.t].go:'Done')+' ✓')}
 function showBonusChoice(choice,lines,res){const prior=document.getElementById('bonusChoiceButtons');if(prior)prior.remove();const base=(lines||[]).join('\n'),title='Empower Your '+choice.itemName;showModal('loot',{skin:'loot',icon:'✨',title,text:base+'\n\nChoose which existing attribute receives the bonus. A negative attribute can be improved toward zero.',primary:'Choose an attribute above',onPrimary:()=>{hideModal('loot');if(res)act('usepot',{k:'res'})}});const primary=$('mPrimary'),secondary=$('mSecondary'),host=document.createElement('div');host.id='bonusChoiceButtons';host.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0';primary.disabled=true;secondary.style.display='none';$('mText').after(host);choice.options.forEach(o=>{const b=document.createElement('button');b.className='qbtn';const sign=v=>(v>0?'+':'')+v+(o.unit||'');b.textContent=o.name+'  ('+sign(o.current)+' → '+sign(o.after)+')';b.onclick=async()=>{if(b.disabled)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await act('bonus',{stat:o.k});if(!r){host.querySelectorAll('button').forEach(x=>x.disabled=false);return}host.remove();$('mText').textContent=base+'\n\n✦ '+(r.result.lines||[]).join('\n');const next=r.result.bonusChoice;primary.disabled=false;primary.textContent=next?'Next bonus':'Continue';primary.onclick=()=>{hideModal('loot');if(res)act('usepot',{k:'res'});if(next)showBonusChoice(next,['Another equipment bonus is waiting for '+next.itemName+'.'],false)};try{if(inv.classList.contains('open'))invRender()}catch(e){}};host.appendChild(b)})}
 async function lootFrom(it,confirm){const r=await useMarker(it,()=>act('loot',{t:it.t,key:it.key,exp:it.exp,ll:targetLL,...(confirm?{confirm:1}:{})}),o=>!!(o&&o.detect));if(!r)return;const o=r.result;
@@ -3060,10 +3060,17 @@ function devStep(){if(!DEV()||!gotFirst)return;const ks=Object.keys(devHold);if(
  let x=0,y=0;ks.forEach(k=>{const a=(+k+map.getBearing())*Math.PI/180;x+=Math.sin(a);y+=Math.cos(a)});if(!x&&!y)return;
  const m=DEV_SPEEDS[devSpd][1]*0.06/Math.max(1,Math.hypot(x,y)),lat=targetLL[1];
  devMove([targetLL[0]+x*m/(111320*Math.cos(lat*Math.PI/180)),targetLL[1]+y*m/111320])}
-function devStart(){   // first fix without any GPS: start from the last developer position (or the default start)
+let devLocating=false;
+function devStart(){   // Developer Mode opens on your REAL location (best GPS fix within ~8 s), then the pad / double-tap move you from there. Only if GPS is blocked or too rough does it fall back to the last developer position (or the default start).
+ if(gotFirst){devApply();return}
+ if(devLocating)return;devLocating=true;
  let ll=FALLBACK.slice();try{const v=JSON.parse(localStorage.getItem(DEV_POS)||'null');if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))ll=v}catch(e){}
- if(!gotFirst)applyFix({coords:{longitude:ll[0],latitude:ll[1],accuracy:5,speed:0}});
- devApply()}
+ const finish=at=>{devLocating=false;if(!gotFirst)applyFix({coords:{longitude:at[0],latitude:at[1],accuracy:5,speed:0}});devApply()};
+ if(!navigator.geolocation){finish(ll);return}
+ let best=null,done=false,wid=null,tm=null;
+ const end=()=>{if(done)return;done=true;clearTimeout(tm);try{if(wid!==null)navigator.geolocation.clearWatch(wid)}catch(e){}const c=best&&best.coords;finish(c&&(c.accuracy||1e9)<=ACC_OK?[c.longitude,c.latitude]:ll)};
+ try{wid=navigator.geolocation.watchPosition(p=>{if(!best||(p.coords.accuracy||1e9)<(best.coords.accuracy||1e9))best=p;if((p.coords.accuracy||1e9)<=ACC_GOOD)end()},()=>end(),GOPTS)}catch(e){end();return}
+ tm=setTimeout(end,8000)}
 let devWasOn=false;
 function devApply(){const on=DEV();
  if(on){if(watchId!==null){try{navigator.geolocation.clearWatch(watchId)}catch(e){}watchId=null}
