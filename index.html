@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.919';window.__BUILD=B;
+(function(){var B='1.920';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2621,8 +2621,8 @@ function codexMain(){
  CODEX_SEC.forEach((c,i)=>{
   const lit=!t[i]?0:f[i]>=t[i]?9:f[i]>0?Math.max(1,Math.round(f[i]/t[i]*9)):0;
   o+='<div class="cx-b" data-cx="'+c[0]+'" role="button" aria-label="'+c[1]+'" style="left:4.4%;width:91.3%;top:'+y(c[2])+';height:'+y(c[3]-c[2])+'"></div>'
-   +'<div class="cx-c" style="top:'+y(c[4]+22)+'">'+f[i]+' / '+(t[i]||'??')+' discovered</div>'
-   +'<div class="cx-p" style="top:'+y(c[4]+40)+'">'+Array.from({length:9},(_,j)=>'<i'+(j<lit?' class="on"':'')+'></i>').join('')+'</div>'});
+   +'<div class="cx-c" style="top:'+y(c[4]+22+(c[0]==='legends'?21:0))+'">'+f[i]+' / '+(t[i]||'??')+' discovered</div>'
+   +'<div class="cx-p" style="top:'+y(c[4]+40+(c[0]==='legends'?21:0))+'">'+Array.from({length:9},(_,j)=>'<i'+(j<lit?' class="on"':'')+'></i>').join('')+'</div>'});
  return o+'</div><div class="cxfill" style="background-image:url('+A+'codex_wood.webp?v='+B+')"></div></div>'}
 /* ---- Bestiary (Codex > Bestiary): habitat list -> habitat page -> creature page. Art is the approved mockups; the ??? areas get filled in later ---- */
 let cxView={v:'main'};   // v: main (Codex hub) | best (habitat list) | hab (one habitat; h = key) | cre (one creature page; s = slot 0-4)
