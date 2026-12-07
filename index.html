@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.923';window.__BUILD=B;
+(function(){var B='1.924';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1934,19 +1934,102 @@ function sqnGo(){const o=SQN.o;if(!o)return;SQN.o=null;sqnHide();if(o.onGo)o.onG
 /* ---- interactive mimic combat (chest ambush) ---- */
 const mimicArt=strong=>{const B=strong?'#3d2a52':'#7a4a1f',D=strong?'#24162f':'#4a2b10',G=strong?'#b8a0d8':'#d6b050',E=strong?'#ff3b30':'#ffd83a',T='#f6f1e3',sp=strong?'<path d="M45 22l8-24 8 24zM85 14l10-30 10 30zM125 22l8-24 8 24z" fill="'+G+'"/>':'',tt=(a,y,d,n)=>Array.from({length:n},(_,i)=>'<path d="M'+(a+i*22)+' '+y+'l7 '+d+' 7 '+(-d)+'z" fill="'+T+'"/>').join('');
  return'<svg viewBox="0 0 200 150" width="100%" style="max-width:230px"><ellipse cx="100" cy="142" rx="78" ry="6" fill="#0007"/><rect x="30" y="82" width="140" height="54" rx="7" fill="'+B+'" stroke="'+D+'" stroke-width="3"/><rect x="30" y="104" width="140" height="9" fill="'+G+'"/><rect x="92" y="98" width="16" height="20" rx="3" fill="'+G+'" stroke="'+D+'" stroke-width="2"/><ellipse cx="100" cy="83" rx="70" ry="13" fill="#2b0a12"/><path d="M78 84q22 36 44 0z" fill="#d6304a"/>'+tt(40,84,-17,7)+sp+'<path d="M28 62Q28 12 100 12T172 62z" fill="'+B+'" stroke="'+D+'" stroke-width="3"/><path d="M28 40Q100 28 172 40" stroke="'+G+'" stroke-width="7" fill="none"/>'+tt(37,62,17,7)+'<circle cx="72" cy="40" r="11" fill="'+E+'" stroke="#000" stroke-width="2"/><circle cx="128" cy="40" r="11" fill="'+E+'" stroke="#000" stroke-width="2"/><rect x="70" y="32" width="4" height="16" rx="2" fill="#000"/><rect x="126" y="32" width="4" height="16" rx="2" fill="#000"/><path d="M58 26l26 8M142 26l-26 8" stroke="#000" stroke-width="4"/></svg>'};
-const cbs=document.createElement('style');cbs.textContent='#cbt{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;padding:14px;background:#000d;font-family:Georgia,serif;color:#ead8ac}#cbt .cbb{width:100%;max-width:380px;max-height:100%;overflow-y:auto;padding:18px 16px;border:1px solid #b99a52;border-radius:6px;background:linear-gradient(135deg,#251d12,#0e0c09);box-shadow:0 14px 50px #000c,inset 0 0 0 3px #1b140b;text-align:center}#cbt .cbt{font-size:19px;font-weight:700;color:#fff0c6;margin-bottom:6px}#cbt .cbh{font-size:12px;margin:8px 0 2px;display:flex;justify-content:space-between}#cbt .cbbar{height:9px;border-radius:5px;background:#000;border:1px solid #5a4725;overflow:hidden}#cbt .cbbar i{display:block;height:100%}#cbt .cbl{min-height:62px;margin:12px 0;font-size:14px;line-height:1.45;color:#e6d6ae;white-space:pre-line}#cbt .cbr{display:flex;gap:8px}#cbt button{flex:1;padding:13px 6px;border:1px solid #d6b866;border-radius:4px;background:linear-gradient(#5a4725,#33280f);color:#fff0c6;font:700 16px Georgia,serif;cursor:pointer}#cbt button.alt{background:#15110a}';document.head.appendChild(cbs);
-const cb=document.createElement('div');cb.id='cbt';cb.innerHTML='<div class="cbb"><div class="cbt" id="cbT"></div><div id="cbA"></div><div id="cbB"></div><div class="cbl" id="cbL"></div><div class="cbr" id="cbR"></div></div>';document.body.appendChild(cb);
+/* ===== COMBAT SCREEN (one screen for every fight: mimics, Dark Lairs, quests, Arcane Rift beasts, the Arena). Everything it shows comes from the server. ===== */
+const CCA='assets/combat/';
+// Placeholder: the background follows the kind of fight until each creature has its own location. To swap one, change the file name here (files live in assets/combat/).
+const CC_BG={mimic:'bg_old_hunters_camp',smimic:'bg_thornveil_clearing',boss:'bg_whispering_hollow',rift:'bg_great_mother_tree',arena:'bg_old_hunters_camp'};
+const ccs=document.createElement('style');ccs.textContent=[
+'#cc{position:fixed;inset:0;z-index:1600;display:none;flex-direction:column;align-items:center;font-family:Georgia,serif;color:#f3e6c4;background:#05070a;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}',
+'#cc .ccbg{position:absolute;inset:0;background:#0a0d10 center/cover no-repeat}',
+'#cc .ccsh{position:absolute;inset:0;background:linear-gradient(#000a 0,#0000 20%,#0000 52%,#000c 100%)}',
+'#cc .ccn{position:relative;z-index:2;width:min(94%,560px);flex:none;margin-top:calc(env(safe-area-inset-top,0px) + 8px);aspect-ratio:1369/241;background:url('+CCA+'ui_banner.webp) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center;padding:0 13%;box-sizing:border-box}',
+'#cc .ccn span{font:700 clamp(20px,7vw,36px)/1.1 Georgia,serif;color:#24160a;text-shadow:0 1px 0 #fff7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}',
+'#cc .cce{position:relative;z-index:2;width:min(94%,560px);flex:none;aspect-ratio:1356/140;margin-top:2px;background:url('+CCA+'ui_barframe.webp) center/100% 100% no-repeat}',
+'#cc .cct{position:absolute;left:7.4%;right:7.4%;top:24%;bottom:24%;border-radius:999px;overflow:hidden}',
+'#cc .cct i{position:absolute;inset:0;background-position:center;background-size:100% 100%;clip-path:inset(0 var(--r,0%) 0 0);transition:clip-path .35s}',
+'#cc .cct b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(12px,3.8vw,18px) Georgia,serif;color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;white-space:nowrap}',
+'#cc .cce .cct i{background-image:url('+CCA+'ui_bar_red.webp)}',
+'#cc .ccms{position:relative;z-index:2;width:min(86%,500px);height:5px;flex:none;border-radius:3px;background:#0009;margin-top:4px;overflow:hidden;display:none}#cc .ccms i{display:block;height:100%;width:100%;background:#ffb43a}',
+'#cc .cca{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 10px}',
+'#cc .cca img{max-width:min(92%,520px);max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
+'#cc .cca .ccemo{font-size:min(44vw,190px);line-height:1;filter:drop-shadow(0 8px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
+'#cc .cca .ccsv{width:min(46vw,200px);filter:drop-shadow(0 8px 14px #000c)}#cc .cca .ccsv img{max-width:100%;animation:none}',
+'#cc .cca.hit>*{animation:cchit .32s}',
+'@keyframes ccbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes cchit{0%{transform:translateX(0)}25%{transform:translateX(-9px) rotate(-1.5deg)}60%{transform:translateX(8px) rotate(1deg)}100%{transform:translateX(0)}}',
+'#cc .ccl{position:relative;z-index:2;width:min(94%,560px);flex:none;box-sizing:border-box;margin:2px 0 8px;padding:8px 12px;border-radius:10px;background:#0a0704c4;border:1px solid #b99a5266;font-size:14px;line-height:1.4;min-height:5.4em;max-height:10.5em;overflow:hidden;white-space:pre-line;text-shadow:0 1px 2px #000}',
+'#cc .ccl b{display:block;color:#ffe08a;font-size:16px;margin-bottom:2px}#cc .ccl .arhint{margin-top:4px;color:#e6c77e;font-style:italic}',
+'#cc .ccb{position:relative;z-index:2;display:flex;gap:8px;flex:none;width:min(96%,580px);margin:0 0 4px}',
+'#cc .ccb button{flex:1 1 0;min-width:0;aspect-ratio:485/230;border:0;background:transparent center/100% 100% no-repeat;color:#fff4d0;font:700 clamp(14px,4.7vw,23px)/1.05 Georgia,serif;text-shadow:0 2px 3px #000,0 0 7px #000;letter-spacing:.04em;text-transform:uppercase;padding:0 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+'#cc .ccb button.r{background-image:url('+CCA+'ui_btn_red.webp)}#cc .ccb button.g{background-image:url('+CCA+'ui_btn_green.webp)}#cc .ccb button.b{background-image:url('+CCA+'ui_btn_blue.webp)}',
+'#cc .ccb button:only-child{flex:0 1 50%;margin:0 auto}#cc .ccb button:active{transform:scale(.96)}#cc .ccb button:disabled{filter:grayscale(.85) brightness(.7);opacity:.7;cursor:default}',
+'#cc .cch{position:relative;z-index:2;width:min(96%,580px);flex:none;height:clamp(58px,10.5vh,84px);margin-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);background:url('+CCA+'ui_banner.webp) center/100% 100% no-repeat;display:flex;align-items:center;gap:3%;padding:0 8% 0 9%;box-sizing:border-box}',
+'#cc .cch span{flex:none;font:700 clamp(13px,3.9vw,19px) Georgia,serif;color:#24160a;text-shadow:0 1px 0 #fff7}',
+'#cc .cch .cct{position:relative;flex:1 1 0;left:auto;right:auto;top:auto;bottom:auto;height:46%;background:#120d07;box-shadow:inset 0 0 0 1px #b99a52aa}#cc .cch .cct i{background-image:url('+CCA+'ui_bar_green.webp)}',
+'#cc .ccp{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:#000b;padding:14px}',
+'#cc .ccp .cpb{width:100%;max-width:420px;max-height:88%;display:flex;flex-direction:column;border:1px solid #b99a52;border-radius:8px;background:linear-gradient(135deg,#251d12,#0e0c09);box-shadow:0 14px 50px #000c,inset 0 0 0 3px #1b140b;padding:12px 8px 8px;box-sizing:border-box}',
+'#cc .ccp .cpt{text-align:center;font-size:19px;font-weight:700;color:#fff0c6;margin:2px 0 8px}',
+'#cc .ccp .cpl{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}',
+'#cc .ccp .cps{padding:8px 8px 3px;color:#e6c77e;font-size:12px;letter-spacing:.14em;text-transform:uppercase}',
+'#cc .ccp .cpr{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid #3b2e18;cursor:pointer}',
+'#cc .ccp .cpr .cic{font-size:26px;width:34px;text-align:center;flex:none}#cc .ccp .cpr .ctx{flex:1;min-width:0}',
+'#cc .ccp .cpr .ctx b{display:block;color:#fff0c6;font-size:15px}#cc .ccp .cpr .ctx small{display:block;color:#c9b88a;font-size:12px;line-height:1.3}',
+'#cc .ccp .cpr .cn{font-weight:700;color:#ffe08a;flex:none}#cc .ccp .cpr.dis{opacity:.42;cursor:default}',
+'#cc .ccp .cpm{padding:8px 10px 12px;text-align:center;font-size:15px;line-height:1.45;color:#ead8ac}',
+'#cc .ccp .ccb{margin:8px auto 0;width:min(100%,360px)}'
+].join('');document.head.appendChild(ccs);
+const cb=document.createElement('div');cb.id='cc';
+cb.innerHTML='<div class="ccbg" id="ccBg"></div><div class="ccsh"></div><div class="ccn"><span id="ccN"></span></div><div class="cce"><div class="cct"><i id="ccEF"></i><b id="ccET"></b></div></div><div class="ccms" id="ccMs"><i></i></div><div class="cca" id="ccA"></div><div class="ccl" id="ccL"></div><div class="ccb" id="ccB"></div><div class="cch"><span>Your Health</span><div class="cct"><i id="ccHF"></i><b id="ccHT"></b></div></div><div class="ccp" id="ccP"></div>';
+document.body.appendChild(cb);
 let C=null,cbLast=null,cbBusy=false;
 const MIMIC_IMG='<img alt="Mimic" draggable="false" src="assets/mimic/mimic_img.webp">';
 const STRONG_MIMIC_IMG='<img alt="Strong Mimic" draggable="false" src="assets/mimic/mimic_strong_img.webp" style="display:block;width:100%;max-width:250px;margin:0 auto;filter:drop-shadow(0 8px 14px #000c)">';   // artwork for the Strong Mimic
-function cbDraw(title,btns,bars){$('cbT').textContent=title;$('cbA').innerHTML=(C.k==='smimic'?STRONG_MIMIC_IMG:MIMIC_IMG);
- $('cbB').innerHTML=bars?'<div class="cbh"><span>'+C.e.n+'</span><span>'+Math.max(0,C.eh)+' / '+C.e.hp+'</span></div><div class="cbbar"><i style="width:'+Math.max(0,100*C.eh/C.e.hp)+'%;background:#d6304a"></i></div><div class="cbh"><span>You</span><span>'+Math.floor(H().hp)+' / '+stats().hp+'</span></div><div class="cbbar"><i style="width:'+Math.max(0,100*H().hp/stats().hp)+'%;background:#4caf50"></i></div>':'';
- $('cbL').textContent=C.log.slice(-4).join('\n');$('cbR').innerHTML='';btns.forEach(b=>{const x=document.createElement('button');x.textContent=b[0];if(b[2])x.className='alt';x.onclick=b[1];$('cbR').appendChild(x)});cb.style.display='flex';try{window.RealmAnim&&RealmAnim.battle({k:C.k,title:title,btns:btns,bars:bars,e:C.e,eh:C.eh,hp:H().hp,max:stats().hp,log:C.log})}catch(e){}}
-function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f.strong?'battle_strongmimic':'battle_mimic');else if(f.phase==='fallen')Sound.sfx('lose');else if(f.phase==='end'||!['intro','choice','fallen'].includes(f.phase)){Sound.music('map');if(/victory/i.test(f.title||''))Sound.sfx('win');else if(/defeat/i.test(f.title||''))Sound.sfx('lose')}}catch(e){}C={k:f.strong?'smimic':'mimic',m:{name:f.m.name},e:{n:f.e.n,hp:f.e.hp},eh:f.eh,log:f.log};
- if(f.phase==='intro'){cbDraw(f.title,[['Defend Yourself!',()=>cbOp('start')]],false);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>cbOp('start'),lk)}catch(e){}}}}
- else if(f.phase==='choice')cbDraw('Your move!',[['Attack',()=>cbOp('attack')],['Flee',()=>cbOp('flee'),1]],true);
- else if(f.phase==='fallen')cbDraw('You have fallen!',[['Use Resurrect Potion ('+f.res+')',()=>cbOp('res')],['Give Up',()=>cbOp('giveup'),1]],true);
- else cbDraw(f.title,[['Continue',()=>{cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)}]],true)}
+let CCM=null,ccTick=0,ccArtKey='';
+const ccNum=n=>Math.max(0,Math.floor(+n||0)).toLocaleString('en-US');
+const ccEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cfImg=src=>'<img alt="" draggable="false" src="'+src+'">';
+// m = {arena, phase, bg, name, art, artKey, eh, ehMax, ehText, hp, mhp, title, log, extra, ms, btns:[[label, colour r|g|b, fn, disabled]]}
+function ccRender(m){CCM=m;clearTimeout(ccTick);
+ $('ccBg').style.backgroundImage='url('+CCA+(CC_BG[m.bg]||CC_BG.mimic)+'.webp)';
+ $('ccN').textContent=m.name;
+ $('ccEF').style.setProperty('--r',(100-(m.ehMax>0?Math.max(0,Math.min(100,100*m.eh/m.ehMax)):0))+'%');$('ccET').textContent=m.ehText;
+ $('ccHF').style.setProperty('--r',(100-(m.mhp>0?Math.max(0,Math.min(100,100*m.hp/m.mhp)):0))+'%');$('ccHT').textContent=ccNum(m.hp)+' / '+ccNum(m.mhp);
+ if(ccArtKey!==m.artKey){ccArtKey=m.artKey;$('ccA').innerHTML=m.art}
+ $('ccL').innerHTML=(m.title?'<b>'+ccEsc(m.title)+'</b>':'')+ccEsc((m.log||[]).join('\n'))+(m.extra||'');
+ const B=$('ccB');B.innerHTML='';(m.btns||[]).forEach(b=>{const x=document.createElement('button');x.className=b[1];x.textContent=b[0];x.disabled=!!b[3];x.onclick=b[2];B.appendChild(x)});
+ ccPanel(null);cb.style.display='flex';
+ const ms=$('ccMs');
+ if(m.ms>0&&m.phase==='choice'&&!m.arena){ms.style.display='block';const i=ms.firstChild;i.style.transition='none';i.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+m.ms+'ms linear';i.style.width='0%'}));
+  ccTick=setTimeout(async()=>{if(cb.style.display!=='flex'||!CCM||CCM.phase!=='choice'||CCM.arena||cbBusy)return;cbBusy=true;try{const r=await act('fight',{op:'tick',ll:targetLL,quiet:true});if(r&&r.result&&r.result.fight)cbShow(r.result.fight)}finally{cbBusy=false}},m.ms+400)}   // the Dark Lair boss strikes by itself if you wait: ask the server to catch up
+ else ms.style.display='none'}
+function ccPanel(html){const p=$('ccP');if(!html){p.style.display='none';p.innerHTML='';return}p.innerHTML=html;p.style.display='flex'}
+// Potions you can drink during a fight: healing and battle potions (never Resurrect, Mending or the utility potions).
+const CC_POTS=[['health_1','h35','🧪','heal'],['health_2','full','🧪','heal'],['offensive_1','offensive_1','⚔️'],['offensive_2','offensive_2','⚔️'],['offensive_3','offensive_3','⚔️'],['offensive_4','offensive_4','⚔️'],['defensive_1','defensive_1','🛡️'],['defensive_2','defensive_2','🛡️'],['defensive_3','defensive_3','🛡️'],['defensive_4','defensive_4','🛡️']];
+function ccPotions(){const m=CCM;if(!m)return;
+ const row=p=>{const o=SHOP_POTS.find(x=>x.id===p[0]),n=potN(p[1]),dis=n<1||(p[3]==='heal'&&m.hp>=m.mhp);return'<div class="cpr'+(dis?' dis':'')+'" data-k="'+(dis?'':p[1])+'"><span class="cic">'+p[2]+'</span><span class="ctx"><b>'+ccEsc(shopFull(o))+'</b><small>'+ccEsc(o.d)+'</small></span><span class="cn">x'+n+'</span></div>'};
+ ccPanel('<div class="cpb"><div class="cpt">Potions</div><div class="cpl"><div class="cps">Healing</div>'+CC_POTS.slice(0,2).map(row).join('')+'<div class="cps">Battle</div>'+CC_POTS.slice(2).map(row).join('')+'</div><div class="ccb"><button class="b" id="ccPX">Close</button></div></div>');
+ $('ccPX').onclick=()=>ccPanel(null);
+ $('ccP').querySelectorAll('.cpr[data-k]').forEach(r=>{const k=r.dataset.k;if(k)r.onclick=()=>{ccPanel(null);ccOp('pot',k)}})}
+function ccBuy(){const o=SHOP_POTS.find(x=>x.id==='health_4'),p=o?o.price:0;
+ ccPanel('<div class="cpb"><div class="cpt">Resurrection Potion</div><div class="cpm">'+ccEsc(o?o.d:'Revives you at 50% HP.')+'<br><br><b style="color:#ffe08a">'+priceTxt(p)+'</b></div><div class="ccb"><button class="g" id="ccBY">Buy</button><button class="b" id="ccBN">Cancel</button></div></div>');
+ $('ccBN').onclick=()=>ccPanel(null);$('ccBY').onclick=()=>{ccPanel(null);ccOp('buyres')}}
+// one move: every blow, drink and purchase is resolved on the server
+async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.arena);
+ try{const r=arena?await act('arena_fight',{op,k}):await act('fight',{op,k,ll:targetLL});
+  if(r&&r.result&&r.result.fight){if(op==='attack'||op==='pot'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit')}(arena?arShow:cbShow)(r.result.fight)}
+  else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
+  else await cbRecover(op)}
+ finally{cbBusy=false}}
+// the Rift Beast fight ends with the normal Arcane Rift result screen
+function ccRiftResult(x){try{rfDraw({icon:x.ic||(x.ok?'✨':'💥'),title:x.ttl||(x.ok?'The Rift Yields':'The Rift Snaps Shut'),text:x.room,lines:x.lines,btns:[{html:'Continue',fn:rfClose}]});window.RealmAnim&&RealmAnim.knowledge(x,rfClose)}catch(e){try{rfClose()}catch(e2){}}}
+function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f.rift?'battle_rift':f.strong?'battle_strongmimic':'battle_mimic');else if(f.phase==='fallen')Sound.sfx('lose');else if(f.phase==='end'||!['intro','choice','fallen'].includes(f.phase)){Sound.music('map');if(/victory/i.test(f.title||''))Sound.sfx('win');else if(/defeat/i.test(f.title||''))Sound.sfx('lose')}}catch(e){}
+ C={k:f.strong?'smimic':'mimic'};
+ const boss=!!f.boss,rift=!!f.rift,nm=(f.m&&f.m.name)||(f.e&&f.e.n)||'Enemy',key=rift?'rift':boss?'b:'+f.bk:f.strong?'smimic':'mimic';
+ const art=rift?'<div class="ccemo">🌀</div>':boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
+ const m={arena:false,phase:f.phase,bg:rift?'rift':boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,log:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4)),ms:f.ms|0};
+ if(f.phase==='intro'){m.title=f.title;m.btns=[['Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>cbOp('start'),lk)}catch(e){}}}}
+ else if(f.phase==='choice'){m.title='Your move!';m.btns=[['Attack','r',()=>cbOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>cbOp('flee')]];ccRender(m)}
+ else if(f.phase==='fallen'){m.title='You have fallen!';m.btns=[['Revive ('+(f.res|0)+')','g',()=>cbOp('res'),(f.res|0)<1],['Buy One','b',()=>ccBuy()],['Flee','r',()=>cbOp('giveup')]];ccRender(m)}
+ else{m.title=f.title;m.btns=[['Continue','g',()=>{cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)}]];ccRender(m)}}
 function cbClose(){cb.style.display='none';try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}C=null;cbLast=null;fighting=false;try{Sound.music('map')}catch(e){}}
 async function cbRecover(op){const err=String(act.err||'');
  if(/no fight in progress|fight is over/i.test(err))return cbClose();
@@ -1956,7 +2039,7 @@ async function cbRecover(op){const err=String(act.err||'');
  }catch(e){}
  if(!err)toast('Waiting for a GPS fix. Try again in a moment.');
  if(cbLast)cbShow(cbLast);else cbClose()}   // the fight is still alive on the server: redraw it so the player can retry instead of losing the screen
-async function cbOp(op){if(cbBusy)return;cbBusy=true;try{const r=await act('fight',{op,ll:targetLL});if(r&&r.result&&r.result.fight){if(op==='attack')try{Sound.hit(S.cls)}catch(e){}cbShow(r.result.fight)}else await cbRecover(op)}finally{cbBusy=false}}   // every blow is resolved on the server
+async function cbOp(op,k){return ccOp(op,k)}   // every blow is resolved on the server
 {const nv=document.querySelector('.bottom-nav');if(nv)['click','pointerdown','touchstart'].forEach(ev=>nv.addEventListener(ev,e=>{if(cb.style.display==='flex'){e.stopPropagation();e.preventDefault()}},true))}   // the header and footer stay visible during a fight, but the footer is locked until it ends
 /* ---- ARENA (phase 2): spawn list, round-by-round fight screen (reuses the mimic overlay), post-fight hints. Server: arena_list / arena_start / arena_fight. ---- */
 const aps=document.createElement('style');aps.textContent='#apanel .qbtn:disabled{opacity:.45;filter:grayscale(.6);cursor:default}#apanel .arlock{border-color:#ff8a7a;color:#ffb3a8}#apanel .arch{border-color:#ffd27a;box-shadow:inset 0 0 0 2px #4b371d}#apanel .arrow{display:flex;align-items:center;gap:10px}#apanel .arrow .emb{width:38px;height:38px;flex:0 0 38px;margin:0}#apanel .arrow>div{flex:1;min-width:0}#apanel .arrow .qbtn{width:auto;flex:0 0 auto;margin:0;padding:9px 12px}#cbt .arhint{margin-top:8px;color:#ffd27a;font-style:italic}#apanel.arfull{padding:0;overflow:hidden}#qpanel.arfull{padding:0;overflow:hidden}#qpanel .qwrap{position:relative;height:100%;overflow:hidden;container-type:size;background:#0b0a08;display:flex;align-items:center;justify-content:center}#qpanel .qbg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(10px) brightness(.5);pointer-events:none}#qpanel .qcol{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;height:100%;width:100%;--g:3.5cqw;--gv:3cqh;--tt:min(92cqw,560px);--th:min(calc((100cqh - var(--tt) / 3.385 - 5 * var(--gv)) / 2),calc((100cqw - 4 * var(--g)) / 3 / .903));line-height:0}#qpanel .qfull{position:relative;width:max(100cqw,calc(100cqh * .5998));aspect-ratio:971/1619;flex:none;box-shadow:0 0 30px #000c}.qfull>img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}.qhot{position:absolute;padding:0;margin:0;border:0;border-radius:8px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:rgba(229,199,123,.35)}.qhot:active{background:#ffe9a838}.qbg{filter:blur(18px) brightness(.55)!important}#qpanel .qttl{width:var(--tt);height:auto;display:block;filter:drop-shadow(0 4px 8px #000c);-webkit-user-drag:none}#qpanel .qrow{display:flex;gap:var(--g);justify-content:center;align-items:flex-end}#qpanel .qtile{height:var(--th);width:auto;padding:0;margin:0;border:0;border-radius:0;overflow:visible;background:none;box-shadow:none;cursor:pointer;filter:drop-shadow(0 5px 10px #000d);-webkit-tap-highlight-color:rgba(229,199,123,.3)}#qpanel .qtile img{height:100%;width:auto;display:block;-webkit-user-drag:none;user-select:none}#qpanel .qtile:active{transform:scale(.97);filter:drop-shadow(0 5px 10px #000d) brightness(1.15)}#apanel .arhub{position:relative;height:100%;overflow:hidden;line-height:0;container-type:size;display:flex;align-items:center;justify-content:center;background:#0b0a08}#apanel .arin{position:relative;flex:none;width:max(100cqw,calc(100cqh * 900 / 945));aspect-ratio:900/945}#apanel .arbg{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:blur(14px) brightness(.65);pointer-events:none}#apanel .arin img{width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}#apanel .arlk{position:absolute;left:10px;right:10px;bottom:10px;line-height:1.3;background:#0b0a08e6}#apanel .arhot{position:absolute;top:67.2%;width:21.6%;height:18%;padding:0;margin:0;background:transparent;border:0;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:rgba(229,199,123,.3)}#apanel .arhot:active{background:rgba(255,230,150,.18)}#apanel .arcoin{position:absolute;top:8px;right:8px;line-height:1;padding:7px 11px;border-radius:14px;border:1px solid #77552b;background:#0b0a08cc;color:#e5c77b;font:700 13px Georgia,serif;cursor:pointer}';document.head.appendChild(aps);
@@ -2022,24 +2105,15 @@ function arClose(){cb.style.display='none';try{window.RealmAnim&&RealmAnim.battl
 /* An opponent's equipped title (a catalog id from the server), shown under their name. Nothing at all when they have none or the id is unknown to this client. */
 function arTtl(id,big){const n=id&&typeof TTL!=='undefined'&&TTL[id];return n?'<div style="font-style:italic;color:#e6c77e;font-size:'+(big?'13':'12')+'px;line-height:1.25;overflow-wrap:anywhere">'+arEsc(n)+'</div>':''}
 function arDraw(f){
- try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}   // the arena reuses #cbt: switch the animated mimic screen off (it hides .cbb)
- const champ=f.opp.kind==='champ',pot=k=>{const n=(f.pots&&f.pots[k])|0;return n>0&&f.hp<f.mhp?['<span>'+POTS[k].icon+'</span> '+POTS[k].name+' ('+n+')',()=>arOp('pot',k),1]:null};
- $('cbT').textContent=f.title||'';
- $('cbA').innerHTML=(champ&&arChampArt(f.opp)?'<div style="width:132px;height:198px;margin:4px auto 6px;border:2px solid #ffd27a;border-radius:8px;overflow:hidden;background:#0e0c09"><img src="'+arChampArt(f.opp)+'" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block"></div>':'<div style="width:112px;height:112px;margin:4px auto 6px;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:8px;background:radial-gradient(#3a2d18,#0e0c09)"><div style="width:84px">'+clsIcon(f.opp.cls)+'</div></div>')+'<div style="font-weight:700;color:#fff0c6">'+arEsc(f.opp.name)+(champ?' (Champion)':'')+'</div>'+arTtl(f.opp.ttl,1)+'<div style="font-size:12px;color:#c9b88a">'+arEsc(f.opp.cn)+'</div>';
- $('cbB').innerHTML='<div class="cbh"><span>'+arEsc(f.opp.name)+'</span><span>'+f.eh+'%</span></div><div class="cbbar"><i style="width:'+f.eh+'%;background:#d6304a"></i></div><div class="cbh"><span>You</span><span>'+f.hp+' / '+f.mhp+'</span></div><div class="cbbar"><i style="width:'+Math.max(0,Math.min(100,100*f.hp/f.mhp))+'%;background:#4caf50"></i></div>';
- let btns;
- if(f.phase==='end'){
-  $('cbL').innerHTML=arEsc((f.log||[]).slice(-3).concat(f.lines||[]).join('\n'))+(f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':'');
-  btns=[['Continue',arClose]]}
- else{
-  $('cbL').textContent=(f.log||[]).slice(-4).join('\n');
-  btns=[['Attack',()=>arOp('attack')],pot('h35'),pot('full'),['Flee',()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.'))arOp('flee')},1]].filter(Boolean)}
- const R=$('cbR');R.style.flexWrap='wrap';R.innerHTML='';
- btns.forEach(b=>{const x=document.createElement('button');x.innerHTML=b[0];x.style.flex='1 1 45%';if(b[2])x.className='alt';x.onclick=b[1];R.appendChild(x)});
- cb.style.display='flex'}
-async function arOp(op,k){if(AR.busy)return;AR.busy=true;const r=await act('arena_fight',{op,k});AR.busy=false;
- if(r&&r.result&&r.result.fight){if(op==='attack')try{Sound.hit(S.cls)}catch(e){}arShow(r.result.fight)}
- else if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
+ try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}
+ const champ=f.opp.kind==='champ',ca=champ&&arChampArt(f.opp);
+ const art=ca?'<div style="width:min(40vw,170px);aspect-ratio:2/3;border:2px solid #ffd27a;border-radius:10px;overflow:hidden;background:#0e0c09;box-shadow:0 8px 18px #000b">'+cfImg(ca).replace('<img ','<img style="width:100%;height:100%;object-fit:cover;max-width:none;animation:none" ')+'</div>'
+  :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
+ const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name,eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
+  log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
+ m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.'))ccOp('flee')}]];
+ ccRender(m)}
+async function arOp(op,k){return ccOp(op,k)}
 /* ---- class selection + character screen ---- */
 const cl=document.createElement('div');cl.style.cssText='position:absolute;inset:0;z-index:900;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08f8;color:#ead8ac';panel.parentNode.appendChild(cl);
 const lines=c=>{const i=clsInfo(c);return i.P.map(t=>'<div class="qs" style="color:#7be37a">＋ '+t+'</div>').join('')+i.N.map(t=>'<div class="qs" style="color:#ff8a7a">－ '+t+'</div>').join('')};
@@ -3888,6 +3962,7 @@ function rfRoom(room){if(room&&room.id==='library'){const n=libNext(),dec=u=>{co
 function rfRoom0(room){if(room&&room.id==='wild'&&room.choices&&room.choices.length&&window.wrOpen){try{rf.style.display='none';wrOpen(room,id=>riftPick(id));return}catch(e){}}try{if(room&&room.id==='beast'&&!PT.open)Sound.music('battle_rift')}catch(e){}rfDraw({skin:room.id==='library'?null:({beast:'creature',temptation:'tempt',trap:'trap',cursed:'cursed',shrine:'shrine',gambler:'gambler',wild:'rift'})[room.id]||'rift',lib:room.id==='library'?(window.__libN||1):0,icon:room.icon,title:room.name,wild:room.wild&&room.wild.name,text:(room.text||'')+(room.wild?'\n'+room.wild.text:''),
  btns:((room.choices&&room.choices.length)?room.choices:[{id:'__leave',label:'Leave the rift'}]).map(c=>{const o=c.fight?(c.odds?'You should win this':'You would likely lose'):c.odds===1&&!c.note?'':(c.odds!=null&&c.odds<1?Math.round(c.odds*100)+'% chance':''),sub=[o,c.note,c.fit?'Your class excels':''].filter(Boolean).join(' · ');return{html:esc(c.label)+(sub?'<small>'+esc(sub)+'</small>':''),dis:c.afford===false,fn:c.id==='__leave'?rfClose:()=>riftPick(c.id)}})})}
 async function riftPick(id){const r=await act('rift',{op:'pick',pick:id});
+ if(r&&r.result&&r.result.fight){cbShow(r.result.fight);return}   // "Fight it" now starts a real fight against the Rift Beast
  if(!r||!r.result||!r.result.rift)return crShow();   // Closed Rift art screen (no retry); see crShow()
  const x=r.result.rift;try{if(id==='fight')Sound.hit(S.cls)}catch(e){}rfDraw({icon:x.ic||(x.ok?'✨':'💥'),title:x.ttl||(x.ok?'The Rift Yields':'The Rift Snaps Shut'),text:x.room,lines:x.lines,btns:[{html:'Continue',fn:rfClose}]});try{window.RealmAnim&&RealmAnim.knowledge(x,rfClose)}catch(e){}}
 async function riftEnter(it){const r=await useMarker(it,()=>act('rift',{op:'enter',key:it.key,exp:it.exp,ll:targetLL}));if(r&&r.result&&r.result.rift)rfRoom(r.result.rift.room)}
