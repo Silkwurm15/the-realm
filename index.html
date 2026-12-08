@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.924';window.__BUILD=B;
+(function(){var B='1.925';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1359,6 +1359,7 @@ function parts(){const b=lvlBase(S.lvl),raw={},legacy={atk:0,def:0,hp:0},g={atk:
  for(const k of['statusResistance','elementalResistance'])s[k]=Math.max(0,Math.min(75,s[k]||0));   // effective resistance is 0-75%
  s.damageReduction=Math.min(s.damageReduction||0,Math.max(0,60-Math.max(s.statusResistance||0,s.elementalResistance||0)));   // combined mitigation ceiling: Damage Reduction + the larger resistance never passes 60%
  for(const f of fxList())if(f.k==='stat'){const v=s[f.stat];s[f.stat]=Math.max(f.stat==='atk'?1:0,v+Math.sign(f.pct)*Math.max(1,Math.round(v*Math.abs(f.pct)/100)))}
+ if(S.pact&&S.pact.cor>Date.now()){s.atk=Math.max(1,s.atk-4);s.def=Math.max(0,s.def-5);s.hp=Math.max(1,Math.round(s.hp*.85));s.healingEffectiveness=(s.healingEffectiveness||0)-20;for(const k of['statusResistance','elementalResistance'])s[k]=Math.max(0,(s[k]||0)-10)}   // Demonic Corruption (The Gift)
  return{b,g,cm,s}}
 function stats(){return parts().s}
 // Enemies scale off a "par" hero: level base + half of a full set of level-appropriate gear. Naked heroes lose; at-par gear wins; better gear wins easier.
@@ -1988,7 +1989,7 @@ const ccNum=n=>Math.max(0,Math.floor(+n||0)).toLocaleString('en-US');
 const ccEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cfImg=src=>'<img alt="" draggable="false" src="'+src+'">';
 // m = {arena, phase, bg, name, art, artKey, eh, ehMax, ehText, hp, mhp, title, log, extra, ms, btns:[[label, colour r|g|b, fn, disabled]]}
-function ccRender(m){CCM=m;clearTimeout(ccTick);
+function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  $('ccBg').style.backgroundImage='url('+CCA+(CC_BG[m.bg]||CC_BG.mimic)+'.webp)';
  $('ccN').textContent=m.name;
  $('ccEF').style.setProperty('--r',(100-(m.ehMax>0?Math.max(0,Math.min(100,100*m.eh/m.ehMax)):0))+'%');$('ccET').textContent=m.ehText;
@@ -2009,9 +2010,6 @@ function ccPotions(){const m=CCM;if(!m)return;
  ccPanel('<div class="cpb"><div class="cpt">Potions</div><div class="cpl"><div class="cps">Healing</div>'+CC_POTS.slice(0,2).map(row).join('')+'<div class="cps">Battle</div>'+CC_POTS.slice(2).map(row).join('')+'</div><div class="ccb"><button class="b" id="ccPX">Close</button></div></div>');
  $('ccPX').onclick=()=>ccPanel(null);
  $('ccP').querySelectorAll('.cpr[data-k]').forEach(r=>{const k=r.dataset.k;if(k)r.onclick=()=>{ccPanel(null);ccOp('pot',k)}})}
-function ccBuy(){const o=SHOP_POTS.find(x=>x.id==='health_4'),p=o?o.price:0;
- ccPanel('<div class="cpb"><div class="cpt">Resurrection Potion</div><div class="cpm">'+ccEsc(o?o.d:'Revives you at 50% HP.')+'<br><br><b style="color:#ffe08a">'+priceTxt(p)+'</b></div><div class="ccb"><button class="g" id="ccBY">Buy</button><button class="b" id="ccBN">Cancel</button></div></div>');
- $('ccBN').onclick=()=>ccPanel(null);$('ccBY').onclick=()=>{ccPanel(null);ccOp('buyres')}}
 // one move: every blow, drink and purchase is resolved on the server
 async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.arena);
  try{const r=arena?await act('arena_fight',{op,k}):await act('fight',{op,k,ll:targetLL});
@@ -2028,9 +2026,73 @@ function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f
  const m={arena:false,phase:f.phase,bg:rift?'rift':boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,log:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4)),ms:f.ms|0};
  if(f.phase==='intro'){m.title=f.title;m.btns=[['Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>cbOp('start'),lk)}catch(e){}}}}
  else if(f.phase==='choice'){m.title='Your move!';m.btns=[['Attack','r',()=>cbOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>cbOp('flee')]];ccRender(m)}
- else if(f.phase==='fallen'){m.title='You have fallen!';m.btns=[['Revive ('+(f.res|0)+')','g',()=>cbOp('res'),(f.res|0)<1],['Buy One','b',()=>ccBuy()],['Flee','r',()=>cbOp('giveup')]];ccRender(m)}
- else{m.title=f.title;m.btns=[['Continue','g',()=>{cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)}]];ccRender(m)}}
-function cbClose(){cb.style.display='none';try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}C=null;cbLast=null;fighting=false;try{Sound.music('map')}catch(e){}}
+ else if(f.phase==='fallen'){ccFallen(f,false)}
+ else{const done=()=>{ccFHide();cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)};   // Continue (or an instant close after Flee)
+  if(ccAuto){ccAuto=false;done();return}
+  m.title=f.title;m.btns=[['Continue','g',done]];ccRender(m)}}
+/* ===== THE DEFEATED SCREEN (shown whenever you fall, in every fight) + the buy popup + THE GIFT (video, "The Price of the Gift", and its two detail windows) ===== */
+const ccfs=document.createElement('style');ccfs.textContent=[
+'.ccfx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b0705;font-family:Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}',
+'.ccfx .bx{position:relative;width:min(100vw,calc(100vh*2/3));aspect-ratio:2/3;background:center/100% 100% no-repeat}',
+'@supports(height:100dvh){.ccfx .bx{width:min(100vw,calc(100dvh*2/3))}}',
+'.ccfx .z{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px}.ccfx .z:active{background:#fff3}.ccfx .z.off{cursor:default;pointer-events:none}',
+'.ccfx .gr{position:absolute;pointer-events:none;filter:grayscale(1) brightness(.5)}',
+'.ccfx .tm{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#0a0604f2;border:1px solid #b99a5299;border-radius:10px;box-sizing:border-box;font:700 clamp(14px,4.6vw,22px) Georgia,serif;color:#ffe9b0;text-shadow:0 2px 4px #000;letter-spacing:.03em}',
+'#ccF::before,#ccG::before{content:"";position:absolute;inset:-30px;background:center/cover;filter:blur(22px) brightness(.45)}#ccF::before{background-image:url('+CCA+'fallen_bg.webp)}#ccG::before{background-image:url('+CCA+'gift_price.webp)}.ccfx .bx{z-index:1}',
+'#ccF{z-index:1700}#ccF .bx{background-image:url('+CCA+'fallen_bg.webp)}',
+'#ccBP{z-index:1800;background:#000c}#ccBP .bx{aspect-ratio:1199/1312;width:min(94vw,520px);background-image:url('+CCA+'buy_popup.webp)}',
+'#ccG{z-index:1900}#ccG .bx{background-image:url('+CCA+'gift_price.webp)}#ccG video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}',
+'#ccGD{z-index:2000;background:#000b}#ccGD .bx{aspect-ratio:1199/1312;width:min(96vw,560px)}'
+].join('');document.head.appendChild(ccfs);
+['ccF','ccBP','ccG','ccGD'].forEach(id=>{const d=document.createElement('div');d.id=id;d.className='ccfx';d.innerHTML='<div class="bx"></div>';document.body.appendChild(d)});
+let ccFA=false,ccAuto=false,ccFT=0,ccPrevMusic=null,ccGMode='';
+const ccPct=(r,W,H)=>'left:'+(100*r[0]/W)+'%;top:'+(100*r[1]/H)+'%;width:'+(100*(r[2]-r[0])/W)+'%;height:'+(100*(r[3]-r[1])/H)+'%';
+const CC_ROW={use:[64,604,960,792],buy:[64,800,960,990],flee:[64,997,960,1152],gift:[64,1158,960,1318]};   // the four rows of the painted Defeated screen (1024 x 1536)
+const ccZ=(id,r,W,H,fn,off,cls)=>{const b=document.createElement('button');b.className='z'+(off?' off':'');b.style.cssText=ccPct(r,W,H);if(cls)b.dataset.z=cls;if(!off)b.onclick=fn;$(id).firstChild.appendChild(b);return b};
+const ccMs=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')};
+function ccFHide(){clearInterval(ccFT);['ccF','ccBP','ccG','ccGD'].forEach(id=>{$(id).style.display='none'});try{$('ccG').querySelector('video')&&$('ccG').querySelector('video').pause()}catch(e){}}
+// The Defeated screen. Use a potion, buy one, flee (ends the fight and closes it), or accept the Gift. Rows you cannot use are greyed out as a whole.
+function ccFallen(f,arena){ccFA=!!arena;CCM={arena:!!arena,phase:'fallen',hp:f.hp,mhp:f.mhp};
+ const o=SHOP_POTS.find(x=>x.id==='health_4'),price=o?o.price:0,use=(f.res|0)>0,buy=(S.shards|0)>=price&&potN('res')<POT_CAP,g=f.gift||{ok:false,left:0};
+ const box=$('ccF').firstChild;box.innerHTML='';
+ [['use',use],['buy',buy],['gift',g.ok]].forEach(([k,on])=>{if(on)return;const im=document.createElement('img');im.className='gr';im.alt='';im.draggable=false;im.src=CCA+'fallen_row_'+k+'.webp';im.style.cssText=ccPct(CC_ROW[k],1024,1536);box.appendChild(im)});
+ ccZ('ccF',CC_ROW.use,1024,1536,()=>ccOp('res'),!use);
+ ccZ('ccF',CC_ROW.buy,1024,1536,()=>ccBuyPop(),!buy);
+ ccZ('ccF',CC_ROW.flee,1024,1536,()=>ccFlee(),false);
+ ccZ('ccF',CC_ROW.gift,1024,1536,()=>ccGift(),!g.ok);
+ clearInterval(ccFT);
+ if(!g.ok&&g.left>0){const t0=performance.now(),tm=document.createElement('div');tm.className='tm';tm.style.cssText=ccPct([470,1176,948,1300],1024,1536);tm.textContent='Available in '+ccMs(g.left);box.appendChild(tm);   // counts down from the server's time, not the phone's clock
+  ccFT=setInterval(()=>{const left=g.left-(performance.now()-t0);if(left<=0){clearInterval(ccFT);tm.remove();const im=box.querySelector('.gr[src$="gift.webp"]');if(im)im.remove();const z=box.querySelector('.z.off:last-child');if(z){z.className='z';z.onclick=()=>ccGift()}}else tm.textContent='Available in '+ccMs(left)},500)}
+ $('ccF').style.display='flex'}
+// Flee (and Walk Away): ends the fight on the server and closes the combat screen straight away
+async function ccFlee(){ccAuto=true;try{await ccOp('giveup')}finally{ccAuto=false}}
+function ccBuyPop(){const box=$('ccBP').firstChild;box.innerHTML='';
+ ccZ('ccBP',[1045,80,1165,195],1199,1312,()=>{$('ccBP').style.display='none'},false);
+ ccZ('ccBP',[215,988,982,1168],1199,1312,()=>ccBuyUse(),false);$('ccBP').style.display='flex'}
+// Buy and Use: buy one (the shop's price), drink it, and you are back in the fight at 50% HP
+async function ccBuyUse(){$('ccBP').style.display='none';if(cbBusy)return;cbBusy=true;const arena=ccFA,a0=arena?'arena_fight':'fight';
+ try{const r1=await act(a0,arena?{op:'buyres'}:{op:'buyres',ll:targetLL});if(!(r1&&r1.result&&r1.result.fight))return;
+  const r2=await act(a0,arena?{op:'res'}:{op:'res',ll:targetLL});(arena?arShow:cbShow)((r2&&r2.result&&r2.result.fight)||r1.result.fight)}   // if the drink fails, the potion stays in your bag and the Defeated screen shows it
+ finally{cbBusy=false}}
+// THE GIFT: 8 second video (tap to skip), then "The Price of the Gift". The music loops until you leave that screen.
+function ccGift(){ccPrevMusic=Sound.now()||'map';try{Sound.music('gift')}catch(e){}
+ const g=$('ccG'),box=g.firstChild;box.innerHTML='';ccGMode='video';
+ const v=document.createElement('video');v.src=CCA+'gift_video.mp4';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';box.appendChild(v);
+ const done=()=>{if(ccGMode==='video')ccGPrice()};v.onended=done;v.onerror=done;box.onclick=done;
+ g.style.display='flex';const p=v.play();if(p&&p.catch)p.catch(done)}
+function ccGPrice(){ccGMode='price';const box=$('ccG').firstChild;box.onclick=null;box.innerHTML='';
+ ccZ('ccG',[858,650,940,730],1024,1536,()=>ccGDetail('gift_buff'),false);
+ ccZ('ccG',[858,886,942,966],1024,1536,()=>ccGDetail('gift_debuff'),false);
+ ccZ('ccG',[84,1190,505,1308],1024,1536,()=>ccGSeal(),false);
+ ccZ('ccG',[530,1190,942,1308],1024,1536,()=>ccGAway(),false)}
+function ccGDetail(img){const d=$('ccGD'),box=d.firstChild;box.innerHTML='';box.style.backgroundImage='url('+CCA+img+'.webp)';
+ ccZ('ccGD',[1008,138,1108,236],1199,1312,()=>{d.style.display='none'},false);d.style.display='flex'}
+async function ccGSeal(){if(cbBusy)return;cbBusy=true;const arena=ccFA;
+ try{const r=arena?await act('arena_fight',{op:'gift'}):await act('fight',{op:'gift',ll:targetLL});
+  if(r&&r.result&&r.result.fight){ccGMode='';try{Sound.music(ccPrevMusic||'map')}catch(e){}(arena?arShow:cbShow)(r.result.fight)}}   // back to the fight with the pact sealed
+ finally{cbBusy=false}}
+async function ccGAway(){$('ccGD').style.display='none';ccGMode='';await ccFlee()}   // Walk Away ends the combat
+function cbClose(){cb.style.display='none';try{ccFHide()}catch(e){}try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}C=null;cbLast=null;fighting=false;try{Sound.music('map')}catch(e){}}
 async function cbRecover(op){const err=String(act.err||'');
  if(/no fight in progress|fight is over/i.test(err))return cbClose();
  try{
@@ -2101,11 +2163,13 @@ async function arStart(kind,id){if(AR.busy)return;AR.busy=true;const r=await act
 function arShow(f){fighting=true;AR.on=true;
  try{if(f.phase==='end'){Sound.music('map');Sound.sfx(f.result==='win'?'win':f.result==='loss'?'lose':'tap')}else Sound.music('battle_arena')}catch(e){}
  arDraw(f)}
-function arClose(){cb.style.display='none';try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}fighting=false;AR.on=false;try{Sound.music('map')}catch(e){}hud();if(inv.classList.contains('open'))invRender();if(ap.classList.contains('open'))arenaLoad()}
+function arClose(){cb.style.display='none';try{ccFHide()}catch(e){}try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}fighting=false;AR.on=false;try{Sound.music('map')}catch(e){}hud();if(inv.classList.contains('open'))invRender();if(ap.classList.contains('open'))arenaLoad()}
 /* An opponent's equipped title (a catalog id from the server), shown under their name. Nothing at all when they have none or the id is unknown to this client. */
 function arTtl(id,big){const n=id&&typeof TTL!=='undefined'&&TTL[id];return n?'<div style="font-style:italic;color:#e6c77e;font-size:'+(big?'13':'12')+'px;line-height:1.25;overflow-wrap:anywhere">'+arEsc(n)+'</div>':''}
 function arDraw(f){
  try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}
+ if(f.phase==='fallen'){ccFallen(f,true);return}
+ if(f.phase==='end'&&ccAuto){ccAuto=false;ccFHide();arClose();return}   // Flee / Walk Away: close straight away
  const champ=f.opp.kind==='champ',ca=champ&&arChampArt(f.opp);
  const art=ca?'<div style="width:min(40vw,170px);aspect-ratio:2/3;border:2px solid #ffd27a;border-radius:10px;overflow:hidden;background:#0e0c09;box-shadow:0 8px 18px #000b">'+cfImg(ca).replace('<img ','<img style="width:100%;height:100%;object-fit:cover;max-width:none;animation:none" ')+'</div>'
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
