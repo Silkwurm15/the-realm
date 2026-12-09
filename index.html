@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.929';window.__BUILD=B;
+(function(){var B='1.930';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2075,12 +2075,19 @@ async function ccBuyUse(){$('ccBP').style.display='none';if(cbBusy)return;cbBusy
  try{const r1=await act(a0,arena?{op:'buyres'}:{op:'buyres',ll:targetLL});if(!(r1&&r1.result&&r1.result.fight))return;
   const r2=await act(a0,arena?{op:'res'}:{op:'res',ll:targetLL});(arena?arShow:cbShow)((r2&&r2.result&&r2.result.fight)||r1.result.fight)}   // if the drink fails, the potion stays in your bag and the Defeated screen shows it
  finally{cbBusy=false}}
-// THE GIFT: 8 second video (tap to skip), then "The Price of the Gift". The music loops until you leave that screen.
+// THE GIFT: the 8 second video (tap to jump to the end), then it holds on its last frame, Ryn's Offer, until a button is picked. The music loops until you leave.
 function ccGift(){ccPrevMusic=Sound.now()||'map';try{Sound.music('gift')}catch(e){}
  const g=$('ccG'),box=g.firstChild;box.innerHTML='';ccGMode='video';
- const v=document.createElement('video');v.src=CCA+'gift_video.mp4';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';box.appendChild(v);
- const done=()=>{if(ccGMode==='video')ccGPrice()};v.onended=done;v.onerror=done;box.onclick=done;
- g.style.display='flex';const p=v.play();if(p&&p.catch)p.catch(done)}
+ const v=document.createElement('video');v.src=CCA+'gift_video.mp4';v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.objectFit='fill';box.appendChild(v);
+ const offer=skip=>{if(ccGMode!=='video'||!v.isConnected)return;ccGMode='offer';box.onclick=null;
+  if(skip){const end=()=>{v.pause();v.currentTime=Math.max(0,v.duration-.05)};if(v.readyState)end();else v.onloadedmetadata=end}
+  setTimeout(()=>{if(ccGMode!=='offer'||!v.isConnected)return;   // short pause so the skipping tap cannot press a button
+   ccZ('ccG',[62,1195,505,1320],1024,1536,()=>ccGPrice(),false).setAttribute('aria-label','Accept the Gift');
+   ccZ('ccG',[532,1195,975,1320],1024,1536,()=>ccGDecline(),false).setAttribute('aria-label','Decline It')},350)};
+ v.onended=()=>offer(false);v.onerror=()=>{if(ccGMode==='video')ccGPrice()};box.onclick=()=>offer(true);
+ g.style.display='flex';const p=v.play();if(p&&p.catch)p.catch(()=>offer(true))}
+// Decline It: back to the Defeated screen, the fight is still waiting
+function ccGDecline(){ccGMode='';$('ccG').style.display='none';$('ccG').firstChild.innerHTML='';try{Sound.music(ccPrevMusic||'map')}catch(e){}}
 function ccGPrice(){ccGMode='price';const box=$('ccG').firstChild;box.onclick=null;box.innerHTML='';
  ccZ('ccG',[858,650,940,730],1024,1536,()=>ccGDetail('gift_buff'),false);
  ccZ('ccG',[858,886,942,966],1024,1536,()=>ccGDetail('gift_debuff'),false);
