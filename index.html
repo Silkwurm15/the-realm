@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.934';window.__BUILD=B;
+(function(){var B='1.936';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -4326,7 +4326,7 @@ next()})}catch(e){}})();
 /* preload chest art so Treasure Chest -> Chest Opened flips with no blank frame */
 setTimeout(function(){[1,2,3,4,5].forEach(function(n){var i=new Image();i.src='assets/library/lib_0'+n+'.webp'})},3000);
 setTimeout(function(){['assets/library/lib_a_full.webp'].forEach(function(u){var i=new Image();i.src=u})},3500);
-window.TC_PRE=['assets/loot/tc_chest.webp','assets/loot/tc_chest_bg.webp','assets/loot/tc_loot.webp'].map(function(u){var i=new Image();i.src=u;return i.decode?i.decode().catch(function(){}):Promise.resolve()});
+window.TC_PRE=['assets/loot/tc_chest.webp','assets/loot/tc_chest_bg2.webp','assets/loot/tc_loot.webp'].map(function(u){var i=new Image();i.src=u;return i.decode?i.decode().catch(function(){}):Promise.resolve()});
 </script>
 <style id="chestArt">
 /* Treasure Chest + Chest Opened: your full illustrated art fills the whole map area. Title and buttons are part of the art; only the body text is live. */
@@ -4405,6 +4405,12 @@ window.TC_PRE=['assets/loot/tc_chest.webp','assets/loot/tc_chest_bg.webp','asset
 @keyframes lbBeam{0%,100%{opacity:.35;scale:1 .8}50%{opacity:.9;scale:1.2 1.1}}
 @keyframes lbSweep{0%{left:-30%}35%,100%{left:120%}}
 .rm #riftOv .rfb.libx[data-lib="6"],.fx-off #riftOv .rfb.libx[data-lib="6"],.rm #libA *,.fx-off #libA *,.rm #riftOv .libx #rfC button::after,.fx-off #riftOv .libx #rfC button::after{animation:none!important}
+</style>
+<style id="chestCard">
+/* Treasure Chest: the same framed art, sized down, sitting on the treasure-hall picture (assets/loot/tc_chest_bg2.webp) that now fills the whole page behind it. Chest Opened (loot) is unchanged. */
+#modal .skc[data-skin="chest"]{--A:min(84cqw,calc(92cqh/var(--ar)));--bgimg:url(assets/loot/tc_chest_bg2.webp)}
+#modal .skc[data-skin="chest"]::after{filter:brightness(.8)}
+#modal .skc[data-skin="chest"] #mText{font-size:calc(var(--A)*.03)}
 </style>
 <script>
 /* Chest FX: coin glints over the Treasure Chest art, flickering wall torches over the Chest Opened art.
