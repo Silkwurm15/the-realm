@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.950';window.__BUILD=B;
+(function(){var B='1.951';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -745,7 +745,7 @@ const POI={
  boss:{icon:'💀',title:()=>'Dark Lair',text:'A powerful foe lurks within. Prepare yourself before you strike.',go:'Challenge'}};
 function openPoi(it){if(it.gone)return;const d=dist(targetLL,it.ll);
  if(d>RANGE){tooFar(d);return}
- if((it.t==='chest'||it.t==='boss'||it.t==='rift')&&S.hero.downed){toast('You are downed. Recover to 25% HP first ('+Math.floor(100*S.hero.hp/stats().hp)+'% now).');return}
+ if((it.t==='chest'||it.t==='boss'||it.t==='rift'||it.t==='bestiary')&&(S.hero.downed||S.hero.hp<=0)){toast('You are downed. Recover to 25% HP first ('+Math.floor(100*S.hero.hp/stats().hp)+'% now).');return}
  if((it.t==='chest'||it.t==='boss'||it.t==='rift')&&H().inv.length>=bagCap()){toast('Your backpack is full ('+H().inv.length+' / '+bagCap()+'). Sell items or buy a Backpack Expansion in the Shop.');return}
  if(it.t==='boss'&&keysN()<1){toast('You need a 🗝️ Key of the Forsaken to challenge a Dark Lair. You earn one for completing your dailies, or get more in the Shop.');return}
  if(it.t==='slumber'){slmIntro(it);return}
@@ -1158,7 +1158,7 @@ function lairTick(){const now=Date.now(),w=lairWindow();
 
 /* ---- World spawning: deterministic grid. Same place + same time = same markers for everyone, nothing stored ---- */
 const GRID={cell:.0025,radius:300,max:60, // cell size in degrees (~900 ft); spawn radius around player (m); max markers on screen
- types:{chest:{n:1,p:.60,life:60},nature:{n:2,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30},bestiary:{n:2,p:.60,life:60}}}; // n = sites per cell, p = chance a site is active, life = minutes
+ types:{chest:{n:1,p:.60,life:60},nature:{n:2,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30},bestiary:{n:2,p:.60,life:60}}}; // n = sites per cell, p = chance a site is active, life = minutes. MUST be identical to GRID.types in the server index.ts (same reason as SLOT_COLS below)
 const QN=['Investigate the Strange Lights','The Whispering Door','The Lost Satchel',"A Traveler's Request"];
 function h32(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const rnd=t=>h32(t)/4294967296,safeMemo={};
