@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.948';window.__BUILD=B;
+(function(){var B='1.950';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -930,7 +930,7 @@ if(S.xpv!==2){S.lvl=Math.min(100,Math.max(1,S.lvl|0));S.need=needFor(S.lvl);S.xp
 S.chaos=S.chaos||{last:0,fx:null};S.rift=S.rift||{fx:null,run:null};S.shards=S.shards||0;S.sq=S.sq||{list:[],n:0};
 S.taken=S.taken||{};S.hashes=S.hashes||[];S.rnd=S.rnd||{n:0,done:[]};S.loot=S.loot||{claimed:{}};S.hero=S.hero||{hp:100,eq:{},inv:[],pot:{h35:0,full:0,res:0}};S.hero.buy=S.hero.buy||{h35:0,full:0,res:0};   // pot = earned stack (cap 20 each), buy = purchased stack (separate, never capped)
 /* ---- server-authoritative state: XP, level, loot, claims, potions, quests and Tempt Fate live on the server ---- */
-const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','gf'];
+const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','gf','codex','pbuf','pact','bz'];
 let fighting=false,actChain=Promise.resolve();
 function applyCore(c){if(!c)return;setTimeout(refreshLook,0);const pLvl=S.lvl,pCls=S.cls;CORE_KEYS.forEach(k=>{if(c[k]===undefined)return;if(!c[k]&&S[k]&&(k==='name'||k==='look'||k==='onboarded'))return;S[k]=c[k]});if(pLvl&&pCls&&S.cls===pCls&&S.lvl>pLvl){try{Sound.levelUp()}catch(e){}}try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}hud();render();try{if(inv.classList.contains('open'))invRender()}catch(e){}}
 function act(action,args){return actChain=actChain.then(async()=>{let fixed=false;try{fixed=gotFirst}catch(e){}
@@ -2004,8 +2004,12 @@ const ccs=document.createElement('style');ccs.textContent=[
 '#cc .cbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px Georgia,serif;font-size:clamp(9px,2.5cqw,13px);color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap;pointer-events:none}',
 '#cc .cctb .cbar b{font-size:clamp(9px,2.3vw,13px)}',
 '#cc .cbtn{position:absolute;z-index:3;box-sizing:border-box;border:0;padding:0;background:transparent;clip-path:polygon(13% 3%,87% 3%,97% 13%,97% 87%,87% 97%,13% 97%,3% 87%,3% 13%);cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font:700 clamp(20px,8cqw,38px) Georgia,serif;color:#ffe9b0;text-shadow:0 2px 4px #000,0 0 10px #000}',
+'#cc.hurt .ccpn{animation:cchit .36s}#cc.hurt .ccsh{background:linear-gradient(#000a 0,#0000 20%,#0000 52%,#000c 100%),radial-gradient(#0000 55%,#c0141466 100%)}',
 '#cc .cbtn:active{background:#fff3}#cc .cbtn.off{background:radial-gradient(#0009 0,#000b 100%);cursor:default}#cc .cbtn.off:active{background:radial-gradient(#0009 0,#000b 100%)}',
 '#cc .cbtn.rdy{animation:ccrdy 1.5s ease-in-out infinite}@keyframes ccrdy{0%,100%{background:#ffe08a00}50%{background:#ffe08a40}}',
+'#cc .cbtn.cdart,#cc .cbtn.cdart:active{background:transparent;animation:none;cursor:default}',
+'#cc .ccsov{position:absolute;z-index:4;pointer-events:none}#cc .ccsov>img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}',
+'#cc .ccsov>.cdn{inset:auto;left:50%;top:50%;width:auto;height:60%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 5px #000) drop-shadow(0 0 8px #000c)}#cc .ccsov>.cdn.pop{animation:ccdpop .35s ease-out}@keyframes ccdpop{0%{transform:translate(-50%,-50%) scale(1.35);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}',
 '#cc .cbtn small{font:700 clamp(8px,2.4cqw,12px) Georgia,serif;letter-spacing:.05em;text-transform:uppercase}'
 ].join('');document.head.appendChild(ccs);
 const cb=document.createElement('div');cb.id='cc';
@@ -2021,6 +2025,7 @@ const cfImg=src=>'<img alt="" draggable="false" src="'+src+'">';
 // m = {arena, phase, bg, name, art, artKey, eh, ehMax, ehText, hp, mhp, title, log, extra, ms, btns:[[label, colour r|g|b, fn, disabled]]}
 const CCZ={"assassin":{"ar":1.387,"bar":[0.1754,0.3554,0.6471,0.0316],"btn":[0.0193,0.4866,0.9275,0.3324]},"antipaladin":{"ar":1.216,"bar":[0.1754,0.4213,0.6462,0.0284],"btn":[0.0197,0.5404,0.9276,0.2827]},"archer":{"ar":1.2825,"bar":[0.1696,0.4015,0.6587,0.027],"btn":[0.0196,0.5335,0.9268,0.3587]},"barbarian":{"ar":1.3564,"bar":[0.1841,0.391,0.6317,0.0318],"btn":[0.02,0.5033,0.9269,0.3078]},"bard":{"ar":1.2249,"bar":[0.1797,0.5,0.6162,0.0431],"btn":[0.0195,0.6244,0.9277,0.2691]},"druid":{"ar":1.2705,"bar":[0.1777,0.4727,0.6406,0.0385],"btn":[0.0195,0.5993,0.9277,0.2891]},"healer":{"ar":1.46,"bar":[0.1863,0.46,0.6212,0.028],"btn":[0.0199,0.606,0.9267,0.322]},"monk":{"ar":1.4932,"bar":[0.186,0.3791,0.626,0.0312],"btn":[0.0196,0.537,0.9275,0.3343]},"paladin":{"ar":1.3913,"bar":[0.1913,0.4055,0.6126,0.0376],"btn":[0.0196,0.5437,0.927,0.3801]},"scout":{"ar":1.4617,"bar":[0.1876,0.4627,0.6241,0.0373],"btn":[0.02,0.5817,0.9269,0.3065]},"wizard":{"ar":1.3672,"bar":[0.2002,0.243,0.5889,0.0494],"btn":[0.0195,0.4633,0.9277,0.3084]},"warrior":{"ar":1.3509,"bar":[0.1875,0.438,0.624,0.0475],"btn":[0.0195,0.5831,0.9277,0.3008]}},CCT={"wolf":{"ar":2.7919,"bar":[0.2055,0.7716,0.5909,0.0711]},"beetle":{"ar":2.799,"bar":[0.1936,0.7583,0.61,0.0763]},"wisp":{"ar":2.799,"bar":[0.1891,0.7455,0.6209,0.0814]},"boar":{"ar":2.799,"bar":[0.1809,0.7328,0.6382,0.0916]},"rabbit":{"ar":2.799,"bar":[0.1918,0.743,0.6164,0.0814]}};
 const CCUI='assets/combat/ui/';
+const CCSP={antipaladin:[.5009,.5370,.2373,.2994]};   // Special frame on the class plate [left,top,width,height]; art = special/<class>_cd.webp, digits = special/cd_1..3.webp
 // Live HP bar: the lost part flashes white and then slides down; gained life flashes bright green and the bar slowly fills; under 25% the bar turns red.
 function ccBarMk(z,foe){const d=document.createElement('div');d.className='cbar'+(foe?' foe':'');d.style.cssText='left:'+z[0]*100+'%;top:'+z[1]*100+'%;width:'+z[2]*100+'%;height:'+z[3]*100+'%';d.innerHTML='<div class="tk"><i class="gh"></i><i class="fl"></i></div><b></b>';return d}
 function ccBarSet(d,pct,text,low){pct=Math.max(0,Math.min(100,pct));const fl=d.querySelector('.fl'),gh=d.querySelector('.gh'),prev=d._p,clip=p=>'inset(0 '+(100-p)+'% 0 0)';
@@ -2050,7 +2055,11 @@ function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn
   ccPanelBtn(pn,z.btn,0,'','',P.atk);
   ccPanelBtn(pn,z.btn,1,'','off',()=>toast('Defend is not available yet.'));
   const ab=P.ab,cd=ab?ab.cd|0:0,rdy=!!(ab&&ab.ready&&!ab.lock&&cd<=0);
-  ccPanelBtn(pn,z.btn,2,!ab?'':cd>0?String(cd):ab.lock==='hp'?'<small>Full HP</small>':'',rdy?'rdy':'off',()=>{if(rdy)P.spec();else if(!ab)toast('This ability is not available here.');else if(ab.lock==='hp')toast(ab.n+': you are at full health.');else toast(ab.n+' is ready in '+Math.max(1,cd)+' turn'+(cd>1?'s':'')+'.')});
+  pn.querySelectorAll('.ccsov').forEach(x=>x.remove());
+  const sr=CCSP[cls],cdArt=!!(sr&&ab&&cd>0&&cd<=3);
+  if(cdArt){const o=document.createElement('div');o.className='ccsov';o.style.cssText='left:'+sr[0]*100+'%;top:'+sr[1]*100+'%;width:'+sr[2]*100+'%;height:'+sr[3]*100+'%';o.innerHTML='<img alt="" draggable="false" src="'+CCUI+'special/'+cls+'_cd.webp?v='+window.__BUILD+'"><img class="cdn'+(pn._cd!==cd?' pop':'')+'" alt="'+cd+'" draggable="false" src="'+CCUI+'special/cd_'+cd+'.webp?v='+window.__BUILD+'">';pn.appendChild(o)}
+  pn._cd=cdArt?cd:0;
+  ccPanelBtn(pn,z.btn,2,!ab||cdArt?'':cd>0?String(cd):ab.lock==='hp'?'<small>Full HP</small>':'',rdy?'rdy':cdArt?'cdart':'off',()=>{if(rdy)P.spec();else if(!ab)toast('This ability is not available here.');else if(ab.lock==='hp')toast(ab.n+': you are at full health.');else toast(ab.n+' is ready in '+Math.max(1,cd)+' turn'+(cd>1?'s':'')+'.')});
   ccPanelBtn(pn,z.btn,3,'','',P.pot)}
  else fl.style.display='none'}
 function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
@@ -2077,7 +2086,11 @@ function ccPotions(){const m=CCM;if(!m)return;
 // one move: every blow, drink and purchase is resolved on the server
 async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.arena);
  try{const r=arena?await act('arena_fight',{op,k}):await act('fight',{op,k,ll:targetLL});
-  if(r&&r.result&&r.result.fight){if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit')}(arena?arShow:cbShow)(r.result.fight)}
+  if(r&&r.result&&r.result.fight){const f=r.result.fight,show=arena?arShow:cbShow;
+   if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
+    const md=f.mid;   // turn by turn: your move lands first, then the enemy answers
+    if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null});await new Promise(res=>setTimeout(res,950));cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420)}}
+   show(f)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
   else await cbRecover(op)}
  finally{cbBusy=false}}
