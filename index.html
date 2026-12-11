@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.941';window.__BUILD=B;
+(function(){var B='1.944';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2120,19 +2120,27 @@ async function cbRecover(op){const err=String(act.err||'');
  if(cbLast)cbShow(cbLast);else cbClose()}   // the fight is still alive on the server: redraw it so the player can retry instead of losing the screen
 /* ---- BESTIARY TRAIL (Codex creatures): marker -> "You've come across [place]" screen -> Continue starts a real fight. Winning the fight unlocks the Codex entry. Server: bestiary op:'spot' / op:'engage'. ---- */
 const bzs=document.createElement('style');bzs.textContent=[
-'#bzS{z-index:1650;align-items:flex-end;background:#05070a}',
-'#bzS .bzbg{position:absolute;inset:0;background:#0a0d10 center/cover no-repeat}#bzS .bzsh{position:absolute;inset:0;background:linear-gradient(#0000 40%,#000d 100%)}',
-'#bzS .bzp{position:relative;z-index:2;width:min(94%,520px);margin:0 auto 22px;text-align:center;color:#f3e6c4}',
-'#bzS .bzp small{display:block;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#e6c77e;text-shadow:0 2px 4px #000}',
-'#bzS .bzp h2{margin:4px 0 16px;font:700 clamp(26px,8vw,40px)/1.1 Georgia,serif;color:#fff0c6;text-shadow:0 2px 6px #000,0 0 14px #000}',
-'#bzS .bzp button.bzgo{width:min(78%,300px);aspect-ratio:485/230;border:0;background:url('+CCA+'ui_btn_green.webp) center/100% 100% no-repeat;color:#fff4d0;font:700 clamp(16px,5vw,24px) Georgia,serif;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 2px 3px #000,0 0 7px #000;cursor:pointer}#bzS .bzp button.bzgo:disabled{filter:grayscale(.85) brightness(.7)}',
+'#bzS{z-index:1650;background:#05070a}',
+'#bzS .bzbg{position:absolute;left:-8%;right:-8%;top:-8%;bottom:-8%;background:#0a0d10 center/cover no-repeat;filter:blur(18px) brightness(.5)}',
+'#bzS .bzart{position:absolute;left:50%;top:50%;width:min(100vw,calc(100dvh*2/3));aspect-ratio:2/3;transform:translate(-50%,-50%);background:center/100% 100% no-repeat}',
+'#bzS button.bzgo{position:absolute;border:0;background:transparent;border-radius:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}#bzS button.bzgo:active{background:#fff3}#bzS button.bzgo:disabled{background:#0007}',
+'#bzS .bzerr{position:absolute;left:6%;right:6%;bottom:3%;min-height:1.3em;text-align:center;color:#ffb3a0;font-size:15px;text-shadow:0 1px 3px #000,0 0 8px #000}',
 '#bzS .bzx{position:absolute;z-index:3;top:10px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid #b99a52;background:#0a0704cc;color:#ffe9b0;font-size:22px;cursor:pointer}'
 ].join('');document.head.appendChild(bzs);
-const bzS=document.createElement('div');bzS.id='bzS';bzS.className='ccfx';bzS.innerHTML='<div class="bzbg"></div><div class="bzsh"></div><button class="bzx" aria-label="Close">✕</button><div class="bzp"><small>You’ve come across</small><h2></h2><button class="bzgo">Continue</button></div>';document.body.appendChild(bzS);
+const bzS=document.createElement('div');bzS.id='bzS';bzS.className='ccfx';bzS.innerHTML='<div class="bzbg"></div><div class="bzart"><button class="bzgo" aria-label="Continue"></button><div class="bzerr"></div></div><button class="bzx" aria-label="Close">✕</button>';document.body.appendChild(bzS);
 function bzHide(){bzS.style.display='none'}
 bzS.querySelector('.bzx').onclick=bzHide;
-bzS.querySelector('.bzgo').onclick=async function(){const b=this;if(b.disabled)return;b.disabled=true;try{const r=await act('bestiary',{op:'engage'});if(r&&r.result&&r.result.fight){bzHide();cbShow(r.result.fight)}else if(act.err&&/cold|nothing here/i.test(act.err))bzHide()}finally{b.disabled=false}};
-function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,'');bzS.querySelector('.bzbg').style.backgroundImage='url('+CCA+'bg_'+loc+'.webp)';bzS.querySelector('h2').textContent=z.name||'the wilds';bzS.style.display='flex'}
+bzS.querySelector('.bzgo').onclick=async function(){const b=this,er=bzS.querySelector('.bzerr');if(b.disabled)return;b.disabled=true;er.textContent='';
+ try{let r=await act('bestiary',{op:'engage',quiet:true});
+  if(r&&r.result&&r.result.fight){bzHide();cbShow(r.result.fight);return}
+  const msg=act.err||'Something went wrong. Try again.';
+  if(/current fight/i.test(msg)){   // an earlier fight is still open on the server: pick it up where it stands
+   let x=await act('fight',{op:'tick',ll:targetLL,quiet:true});if(!x&&/start/i.test(act.err||''))x=await act('fight',{op:'start',ll:targetLL,quiet:true});
+   if(x&&x.result&&x.result.fight){bzHide();cbShow(x.result.fight);return}}
+  er.textContent=msg;if(/cold|nothing here/i.test(msg))setTimeout(bzHide,2500)}   // the message shows here, on top of the screen, so it cannot be missed
+ finally{b.disabled=false}};
+const BZ_HOT={great_mother_tree:[.07,.67,.87,.16],green_grove:[.09,.625,.82,.155],whispering_hollow:[.06,.62,.88,.16],old_hunters_camp:[.12,.70,.78,.14],thornveil_clearing:[.05,.61,.91,.19]};   // where the painted CONTINUE sits on each 1024 x 1536 picture (x, y, width, height as fractions)
+function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,''),u='url('+CCA+'trail_'+loc+'.webp)',h=BZ_HOT[loc]||BZ_HOT.green_grove,b=bzS.querySelector('.bzgo');bzS.querySelector('.bzbg').style.backgroundImage=u;bzS.querySelector('.bzart').style.backgroundImage=u;b.style.cssText='left:'+h[0]*100+'%;top:'+h[1]*100+'%;width:'+h[2]*100+'%;height:'+h[3]*100+'%';bzS.querySelector('.bzerr').textContent='';bzS.style.display='flex'}
 async function bzOpenUnused(it){if(it.used||it.busy)return;if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));it.busy=true;
  try{const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL}));if(r&&r.result&&r.result.bz)bzShow(r.result.bz)}finally{it.busy=false}}
 async function cbOp(op,k){return ccOp(op,k)}   // every blow is resolved on the server
@@ -4428,12 +4436,12 @@ window.TC_PRE=['assets/loot/tc_chest_framed.webp','assets/loot/tc_loot.webp'].ma
 </style>
 <style id="chestCard">
 /* Treasure Chest uses the same kind of frame as Chest Opened: the whole page is one painted picture (assets/loot/tc_chest_framed.webp, 1080 x 1624) so the frame sits naturally in the treasure hall, with the chest, title and wood buttons inside it. */
-#modal .skc[data-skin="chest"]{--ar:1.5037;--img:url(assets/loot/tc_chest_framed.webp);--bgimg:url(assets/loot/tc_chest_framed.webp)}
+#modal .skc[data-skin="chest"]{--ar:1.388;--img:url(assets/loot/tc_chest_framed.webp);--bgimg:url(assets/loot/tc_chest_framed.webp)}
 #modal .skc[data-skin="chest"]::after{filter:blur(16px) brightness(.55)}
-#modal .skc[data-skin="chest"] #mTitle{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.409);height:calc(var(--ah)*.055)}
-#modal .skc[data-skin="chest"] #mText{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.714);height:calc(var(--ah)*.06);font-size:calc(var(--A)*.03);line-height:1.2}
-#modal .skc[data-skin="chest"] #mPrimary{left:calc(var(--ax) + var(--A)*.2111);width:calc(var(--A)*.5778);top:calc(var(--ay) + var(--ah)*.4932);height:calc(var(--ah)*.1059)}
-#modal .skc[data-skin="chest"] #mSecondary{left:calc(var(--ax) + var(--A)*.2167);width:calc(var(--A)*.5657);top:calc(var(--ay) + var(--ah)*.609);height:calc(var(--ah)*.093)}
+#modal .skc[data-skin="chest"] #mTitle{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.4431);height:calc(var(--ah)*.0596)}
+#modal .skc[data-skin="chest"] #mText{display:none}   /* no flavor text on the Treasure Chest page */
+#modal .skc[data-skin="chest"] #mPrimary{left:calc(var(--ax) + var(--A)*.2111);width:calc(var(--A)*.5778);top:calc(var(--ay) + var(--ah)*.5343);height:calc(var(--ah)*.1147)}
+#modal .skc[data-skin="chest"] #mSecondary{left:calc(var(--ax) + var(--A)*.2167);width:calc(var(--A)*.5657);top:calc(var(--ay) + var(--ah)*.6598);height:calc(var(--ah)*.1008)}
 </style>
 <script>
 /* Chest FX: coin glints over the Treasure Chest art, flickering wall torches over the Chest Opened art.
@@ -4441,7 +4449,7 @@ window.TC_PRE=['assets/loot/tc_chest_framed.webp','assets/loot/tc_loot.webp'].ma
 (function(){
 const modal=document.getElementById('modal');if(!modal)return;
 const R=Math.random,rt=document.documentElement.classList;
-const ART={chest:{W:1042,H:1536},loot:{W:1024,H:1536}};
+const ART={chest:{W:1080,H:1499},loot:{W:1024,H:1536}};
 const BAKED={chest:{t:'Treasure Chest',p:'Open Chest',s:'Close'},loot:{t:'Chest Opened',p:'Continue',s:null}};
 let mode=null,raf=0,last=0,cv,x,glints=[],embers=[];
 const mult=()=>rt.contains('fx-low')?.5:1;
@@ -4452,11 +4460,11 @@ function flame(px,py,s,t,seed){const n=Math.sin(t*9+seed)*.5+Math.sin(t*14.3+see
  let g=x.createRadialGradient(px,py,0,px,py,s*5*k);g.addColorStop(0,'rgba(255,150,40,.35)');g.addColorStop(1,'rgba(255,100,20,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,s*5*k,0,6.283);x.fill();
  const sw=Math.sin(t*6+seed)*s*.25;
  [['rgba(255,110,20,.75)',1,1],['rgba(255,190,60,.85)',.65,.8],['rgba(255,245,190,.9)',.32,.55]].forEach(([c,sc,hh])=>{x.fillStyle=c;x.beginPath();x.ellipse(px+sw*sc,py-s*.5*k*hh,s*.55*sc*(1+.08*n),s*1.1*k*sc,0,0,6.283);x.fill()})}
-const ZONES=[[.22,.80,.32,.40,3],[0,1,.84,1,5],[0,.22,.80,.95,2],[.85,1,.55,.80,1]];
+const ZONES=[[.22,.80,.35,.43,3],[0,1,.84,1,5],[0,.22,.80,.95,2],[.85,1,.55,.80,1]];
 const TORCH=[[.024,.145,1],[.256,.185,.9],[.02,.615,1],[.112,.625,.8],[.982,.27,.9],[.937,.635,.8],[.895,.645,.7]];
 function geo(sk,r,mr){const A=ART[sk],ar=A.H/A.W,W=r.width,H=r.height,aw=Math.min(W,H/ar),ah=aw*ar;return{cx:r.left-mr.left+(W-aw)/2,cy:r.top-mr.top+(H-ah)/2,w:aw,h:ah}}
 function coins(t,G){const{cx,cy,w,h}=G,p=.5+.5*Math.sin(t*1.6);x.globalCompositeOperation='lighter';
- const gy=cy+h*.34;let g=x.createRadialGradient(cx+w*.5,gy,0,cx+w*.5,gy,w*.3);g.addColorStop(0,'rgba(255,190,60,'+(.12+.12*p)+')');g.addColorStop(1,'rgba(255,160,30,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(cx,gy-w*.3,w,w*.6);
+ const gy=cy+h*.37;let g=x.createRadialGradient(cx+w*.5,gy,0,cx+w*.5,gy,w*.3);g.addColorStop(0,'rgba(255,190,60,'+(.12+.12*p)+')');g.addColorStop(1,'rgba(255,160,30,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(cx,gy-w*.3,w,w*.6);
  glints.forEach(q=>star(cx+q.u*w,cy+q.v*h,q.r*w,Math.pow(Math.max(0,Math.sin(t*q.s+q.p)),10)));
  x.globalCompositeOperation='source-over';x.globalAlpha=1}
 function torches(t,dt,G){const{cx,cy,w,h}=G;x.globalCompositeOperation='lighter';x.globalAlpha=1;
