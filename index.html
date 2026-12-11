@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.951';window.__BUILD=B;
+(function(){var B='1.952';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -743,9 +743,20 @@ const POI={
  rift:{icon:'✨',title:()=>'Arcane Rift',text:'The air shimmers and tears open. One room, one choice. Win and fate rewards you. Fail and the rift bites back.',go:'Enter Rift'},
  qpoint:{icon:'📍',title:it=>it.name,text:it=>it.q==='calaun'?calPoi(it)[0]:it.q==='selora'?selPoi(it)[0]:it.q==='satchel'?'The owner of the satchel is waiting here.':it.q==='slumber'?(it.i===3?'Titan Ulfur is here, fast asleep.':'Something about this spot is worth a closer look.'):'A strange glow gathers here. Step closer and investigate.',go:it=>it.q==='calaun'?calPoi(it)[1]:it.q==='selora'?selPoi(it)[1]:it.q==='satchel'?'Return the Satchel':it.q==='slumber'?(it.i===3?'Wake Him':'Search Here'):'Investigate'},
  boss:{icon:'💀',title:()=>'Dark Lair',text:'A powerful foe lurks within. Prepare yourself before you strike.',go:'Challenge'}};
-function openPoi(it){if(it.gone)return;const d=dist(targetLL,it.ll);
- if(d>RANGE){tooFar(d);return}
- if((it.t==='chest'||it.t==='boss'||it.t==='rift'||it.t==='bestiary')&&(S.hero.downed||S.hero.hp<=0)){toast('You are downed. Recover to 25% HP first ('+Math.floor(100*S.hero.hp/stats().hp)+'% now).');return}
+/* ---- 'You are downed!' window: one painted banner per class (assets/downed/<class>.webp). Shown in the middle of the screen when you tap any
+   map marker except a Nature Discovery while under 25% max HP. Tap anywhere (X, OK or outside) to close. ---- */
+const DN_CLS=['warrior','paladin','antipaladin','druid','archer','assassin','barbarian','monk','scout','bard','healer','wizard'];
+function lowHp(){try{const h=S.hero;return !!(h&&(h.downed||h.hp<stats().hp*.25))}catch(e){return false}}
+function dnShow(){let el=document.getElementById('dnPop');
+ if(!el){el=document.createElement('div');el.id='dnPop';
+  el.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;transition:opacity .18s;-webkit-tap-highlight-color:transparent';
+  el.innerHTML='<img alt="You are downed! Rest until 25% to use this marker!" draggable="false" style="width:min(94vw,600px);height:auto;display:block;transform:scale(.92);transition:transform .18s;user-select:none;-webkit-user-select:none;pointer-events:none">';
+  el.addEventListener('click',e=>{e.stopPropagation();el.style.opacity='0';el.firstChild.style.transform='scale(.92)';setTimeout(()=>{el.style.display='none'},180)});
+  document.body.appendChild(el)}
+ const c=DN_CLS.includes(S.cls)?S.cls:'warrior',img=el.firstChild,src='assets/downed/'+c+'.webp';if(!img.src.endsWith(src))img.src=src;
+ el.style.display='flex';requestAnimationFrame(()=>{el.style.opacity='1';img.style.transform='scale(1)'})}
+function openPoi(it){if(it.gone)return;if(it.t!=='nature'&&lowHp()){dnShow();return}   // under 25% HP (or downed): every marker except Nature Discovery shows the class's 'You are downed!' window
+ const d=dist(targetLL,it.ll);  if(d>RANGE){tooFar(d);return}
  if((it.t==='chest'||it.t==='boss'||it.t==='rift')&&H().inv.length>=bagCap()){toast('Your backpack is full ('+H().inv.length+' / '+bagCap()+'). Sell items or buy a Backpack Expansion in the Shop.');return}
  if(it.t==='boss'&&keysN()<1){toast('You need a 🗝️ Key of the Forsaken to challenge a Dark Lair. You earn one for completing your dailies, or get more in the Shop.');return}
  if(it.t==='slumber'){slmIntro(it);return}
