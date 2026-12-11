@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.937';window.__BUILD=B;
+(function(){var B='1.932';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -56,7 +56,7 @@ try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
 .mk .tip{position:absolute;left:50%;top:40px;width:0;height:0;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:12px solid var(--c);filter:drop-shadow(0 0 5px var(--c))}
 .mk .ground{position:absolute;left:1px;bottom:-9px;width:54px;height:22px;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 10px var(--c);opacity:.8;animation:ring 2.4s ease-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.15);opacity:.15}}
-.mk.quest{--c:#62c8ff;--bg:#0f2f4d}.mk.slumber{--c:#b9a8ff;--bg:#1b1540}.mk.calaun{--c:#ff7a4d;--bg:#3a0f20}.mk.selora{--c:#b07bff;--bg:#1b1040}.mk.chest{--c:#ffc24a;--bg:#3a2506}.mk.nature{--c:#7be37a;--bg:#12301a}.mk.boss{--c:#ff5a4d;--bg:#3a0f0d}.mk.rift{--c:#b184ff;--bg:#24123f}.mk.qpoint{--c:#ff4fd8;--bg:#3d0f35}.mk.bestiary{--c:#e8b062;--bg:#3a2410}
+.mk.quest{--c:#62c8ff;--bg:#0f2f4d}.mk.slumber{--c:#b9a8ff;--bg:#1b1540}.mk.calaun{--c:#ff7a4d;--bg:#3a0f20}.mk.selora{--c:#b07bff;--bg:#1b1040}.mk.chest{--c:#ffc24a;--bg:#3a2506}.mk.nature{--c:#7be37a;--bg:#12301a}.mk.bestiary{--c:#e9c46a;--bg:#2f2208}.mk.boss{--c:#ff5a4d;--bg:#3a0f0d}.mk.rift{--c:#b184ff;--bg:#24123f}.mk.qpoint{--c:#ff4fd8;--bg:#3d0f35}
 .mk.boss .badge{width:42px;height:42px;left:7px;box-shadow:0 0 22px var(--c),0 0 0 3px #0a0907aa}
 .mk{transition:opacity .3s,filter .3s}.mk.far{opacity:.5;filter:grayscale(.65)}
 /* Player */
@@ -716,14 +716,14 @@ const RANGE=100; // meters: radius of the circle around the player (diameter = 2
 let player=FALLBACK.slice(),following=false,watchId=null,playerMarker=null;
 function DEV(){try{return !!(SET.dev&&SET.devOK)}catch(e){return false}}   // Developer Mode: GPS ignored, camera free
 const SVG={
+ bestiary:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4"/><ellipse cx="5.5" cy="11" rx="2" ry="2.6"/><ellipse cx="9.5" cy="6.5" rx="2" ry="2.8"/><ellipse cx="14.5" cy="6.5" rx="2" ry="2.8"/><ellipse cx="18.5" cy="11" rx="2" ry="2.6"/></svg>',
  quest:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 3h3l-.6 11h-1.8zM12 16.6a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z"/></svg>',
  chest:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3"/><rect x="3" y="11" width="18" height="9" rx="1.5"/><path d="M3 14h18M12 12v4"/></svg>',
  nature:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21v-8M12 13C7 13 4 9.5 4 4c5.5 0 8 3 8 9zM12 13c0-4 2-7 8-7 0 5-3 7-8 7z"/><path d="M12 21v-8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>',
  boss:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c-4.7 0-8 3.2-8 7.3 0 2.5 1.2 4.3 2.8 5.4V19h2.6v-1.8h1.2V19h2.8v-1.8h1.2V19h2.6v-3.8c1.6-1.1 2.8-2.9 2.8-5.4 0-4.1-3.3-7.3-8-7.3zM8.7 12.8a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8zm6.6 0a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8z"/></svg>',
  rift:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>',
- bestiary:'<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="6.5" cy="10" rx="2" ry="2.7"/><ellipse cx="10.2" cy="5.8" rx="2" ry="2.7"/><ellipse cx="15.2" cy="5.8" rx="2" ry="2.7"/><ellipse cx="18.6" cy="10" rx="2" ry="2.7"/><path d="M12.4 11.5c-3 0-5.8 3.4-5.8 6.1 0 1.9 1.5 2.6 3.2 2.3 1-.2 1.6-.5 2.6-.5s1.6.3 2.6.5c1.7.3 3.2-.4 3.2-2.3 0-2.7-2.8-6.1-5.8-6.1z"/></svg>',
  qpoint:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'};
-const LABEL={quest:'Quest',slumber:'Lost in Slumber',calaun:'Sir Calaun Dawnblight',selora:'Selora Dawnblight',chest:'Treasure Chest',nature:'Nature Discovery',boss:'Dark Lair (Boss)',rift:'Arcane Rift',bestiary:'Creature Tracks',qpoint:'Quest Point'};
+const LABEL={quest:'Quest',slumber:'Lost in Slumber',calaun:'Sir Calaun Dawnblight',selora:'Selora Dawnblight',chest:'Treasure Chest',nature:'Nature Discovery',boss:'Dark Lair (Boss)',rift:'Arcane Rift',qpoint:'Quest Point',bestiary:'Creature Trail'};
 // Sample layout around the player (meters / compass bearing). Replace with real server data later.
 const SAMPLE=[
  {t:'quest',name:'Investigate the Strange Lights',d:125,b:20},{t:'quest',name:'The Whispering Door',d:230,b:250},
@@ -731,7 +731,7 @@ const SAMPLE=[
  {t:'nature',d:170,b:335},{t:'nature',d:285,b:200},
  {t:'rift',d:240,b:115}];
 let items=[],markers=[];
-const MK_ART={"selora":{"u":"assets/markers/mk_art_selora.webp","w":46.7,"h":56.7},"calaun":{"u": "assets/markers/mk_art_calaun.webp", "w": 46.7, "h": 56.7},"slumber":{"u": "assets/markers/mk_art_slumber.webp", "w": 46.7, "h": 53.7},"chest":{"u":"assets/markers/mk_art_chest.webp","w":45.3,"h":63.9},"nature":{"u":"assets/markers/mk_art_nature.webp","w":45.6,"h":63.9},"quest":{"u":"assets/markers/mk_art_quest.webp","w":45.3,"h":63.4},"rift":{"u":"assets/markers/mk_art_rift.webp","w":45.3,"h":63.9},"boss":{"u":"assets/markers/mk_art_boss.webp","w":45.0,"h":49.6},"bestiary":{"u":"assets/markers/mk_art_bestiary.webp","w":48,"h":48.3},"qpoint":{"u":"assets/markers/mk_art_qpoint.webp","w":46.2,"h":57.0}};   // marker pictures (3x size). Each one is drawn with its bottom tip sitting on the ground ring
+const MK_ART={"selora":{"u":"assets/markers/mk_art_selora.webp","w":46.7,"h":56.7},"calaun":{"u": "assets/markers/mk_art_calaun.webp", "w": 46.7, "h": 56.7},"slumber":{"u": "assets/markers/mk_art_slumber.webp", "w": 46.7, "h": 53.7},"chest":{"u":"assets/markers/mk_art_chest.webp","w":45.3,"h":63.9},"nature":{"u":"assets/markers/mk_art_nature.webp","w":45.6,"h":63.9},"quest":{"u":"assets/markers/mk_art_quest.webp","w":45.3,"h":63.4},"rift":{"u":"assets/markers/mk_art_rift.webp","w":45.3,"h":63.9},"boss":{"u":"assets/markers/mk_art_boss.webp","w":45.0,"h":49.6},"qpoint":{"u":"assets/markers/mk_art_qpoint.webp","w":46.2,"h":57.0}};   // marker pictures (3x size). Each one is drawn with its bottom tip sitting on the ground ring
 function mkEl(t){const el=document.createElement('div');el.className='mk '+t;const A=MK_ART[t];el.innerHTML='<div class="beam"></div><div class="float">'+(A?'<img class="art" alt="" draggable="false" src="'+A.u+'" style="width:'+A.w+'px">':'<div class="badge"><i>'+SVG[t]+'</i></div><div class="tip"></div>')+'</div><div class="ground"></div>';return el}
 const POI={
  selora:{icon:'🏴‍☠️',title:()=>'Selora Dawnblight',text:'A pirate captain with a bad temper and a worse bounty.',go:'Begin Quest'},
@@ -742,18 +742,19 @@ const POI={
  nature:{icon:'🌿',title:()=>'Nature Discovery',text:'Something rare grows here. Gather it before it fades.',go:'Gather'},
  rift:{icon:'✨',title:()=>'Arcane Rift',text:'The air shimmers and tears open. One room, one choice. Win and fate rewards you. Fail and the rift bites back.',go:'Enter Rift'},
  qpoint:{icon:'📍',title:it=>it.name,text:it=>it.q==='calaun'?calPoi(it)[0]:it.q==='selora'?selPoi(it)[0]:it.q==='satchel'?'The owner of the satchel is waiting here.':it.q==='slumber'?(it.i===3?'Titan Ulfur is here, fast asleep.':'Something about this spot is worth a closer look.'):'A strange glow gathers here. Step closer and investigate.',go:it=>it.q==='calaun'?calPoi(it)[1]:it.q==='selora'?selPoi(it)[1]:it.q==='satchel'?'Return the Satchel':it.q==='slumber'?(it.i===3?'Wake Him':'Search Here'):'Investigate'},
- boss:{icon:'💀',title:()=>'Dark Lair',text:'A powerful foe lurks within. Prepare yourself before you strike.',go:'Challenge'}};
+ boss:{icon:'💀',title:()=>'Dark Lair',text:'A powerful foe lurks within. Prepare yourself before you strike.',go:'Challenge'},
+ bestiary:{icon:'🐾',title:()=>'Creature Trail',text:'Fresh tracks lead into the wilds. Follow them and see what is out there.',go:'Follow the Trail'}};
 function openPoi(it){if(it.gone)return;const d=dist(targetLL,it.ll);
  if(d>RANGE){tooFar(d);return}
- if((it.t==='chest'||it.t==='boss'||it.t==='rift')&&S.hero.downed){toast('You are downed. Recover to 25% HP first ('+Math.floor(100*S.hero.hp/stats().hp)+'% now).');return}
+ if((it.t==='chest'||it.t==='boss'||it.t==='rift'||it.t==='bestiary')&&S.hero.downed){toast('You are downed. Recover to 25% HP first ('+Math.floor(100*S.hero.hp/stats().hp)+'% now).');return}
  if((it.t==='chest'||it.t==='boss'||it.t==='rift')&&H().inv.length>=bagCap()){toast('Your backpack is full ('+H().inv.length+' / '+bagCap()+'). Sell items or buy a Backpack Expansion in the Shop.');return}
  if(it.t==='boss'&&keysN()<1){toast('You need a 🗝️ Key of the Forsaken to challenge a Dark Lair. You earn one for completing your dailies, or get more in the Shop.');return}
  if(it.t==='slumber'){slmIntro(it);return}
  if(it.t==='calaun'){calIntro(it);return}
  if(it.t==='selora'){selIntro(it);return}
  if(it.t==='rift'){portalOpen(it);return}
- if(it.t==='bestiary'){bestOpen(it);return}
  if(it.t==='nature'){natOpen(it);return}
+ if(it.t==='bestiary'){bzOpen(it);return}
  if(it.t==='qpoint'&&it.q==='lights'){slOpen(it);return}   // Strange Lights: animated art card per light   // Nature Discovery: animated art screen replaces the pop-up box   // Arcane Rift: portal screen replaces the pop-up box
  if(it.t==='quest'&&/strange lights/i.test(it.name||'')){sqcOpen({title:it.name,text:'Something strange stirs nearby.\nInvestigate to begin the quest.',go:'Begin Quest',close:1,onGo:()=>{if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;questStart(it).catch(e=>console.warn('strange lights start',e)).finally(()=>{it.busy=false})}});return}   // Strange Lights quest: themed art card replaces the pop-up box
  if(it.t==='qpoint'&&it.q==='slumber'){if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;questVisit(it).finally(()=>{it.busy=false});return}
@@ -983,7 +984,7 @@ function pickSafe(){const c=safeCtx();if(!c.ready)return null;for(let i=0;i<14;i
 const RT=[['Open a Nearby Chest',80],['Find a Nature Discovery',90],['Complete a Nearby Quest',100],['Visit a Public Landmark',80]];
 function offerRandom(){return;if(!gotFirst||S.rnd.n+rndOffers.length>=MAXRND||rndOffers.length>=3)return;const p=pickSafe();if(!p)return;const r=RT[Math.random()*RT.length|0],ph=Math.random()<.25;rndOffers.push({id:Date.now().toString(36),title:ph?'Photograph a Public Scene':r[0],xp:r[1],ll:p,photo:ph,exp:Date.now()+18e5});render()}
 function addExpl(o){if(expl.length>=MAXEXP)return false;expl.push(o);return true}   // beyond 10: rejected
-function afterSpawn(){expl=expl.filter(e=>items.some(it=>it.key===e.key&&!it.used));items.forEach(it=>{const key=it.key;if(!key||it.used||it.t==='rift'||it.t==='boss'||it.t==='bestiary'||expl.some(e=>e.key===key)||S.claimed[`daily|${S.k.daily}|exp:${key}`])return;addExpl({key,t:it.t,ll:it.ll})});offerRandom();render()}
+function afterSpawn(){expl=expl.filter(e=>items.some(it=>it.key===e.key&&!it.used));items.forEach(it=>{const key=it.key;if(!key||it.used||it.t==='rift'||it.t==='boss'||expl.some(e=>e.key===key)||S.claimed[`daily|${S.k.daily}|exp:${key}`])return;addExpl({key,t:it.t,ll:it.ll})});offerRandom();render()}
 function completeLoc(a,o){if(a==='rgo'){if(S.rnd.n>=MAXRND)return toast('Daily random quest limit reached.');if(!award('daily','rnd:'+o.id,o.xp))return;S.rnd.n++;(S.rnd.done=S.rnd.done||[]).push({title:o.title,xp:o.xp});rndOffers=rndOffers.filter(x=>x!==o)}
  else{if(!award('daily','exp:'+o.key,100))return;expl=expl.filter(x=>x!==o);(S.expDone=S.expDone||[]).push({title:LABEL[o.t]||'Discovery',xp:100});ev('explore')}save();render()}
 
@@ -1158,7 +1159,7 @@ function lairTick(){const now=Date.now(),w=lairWindow();
 
 /* ---- World spawning: deterministic grid. Same place + same time = same markers for everyone, nothing stored ---- */
 const GRID={cell:.0025,radius:300,max:60, // cell size in degrees (~900 ft); spawn radius around player (m); max markers on screen
- types:{chest:{n:1,p:.60,life:60},nature:{n:2,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30},bestiary:{n:2,p:.60,life:60}}}; // n = sites per cell, p = chance a site is active, life = minutes
+ types:{chest:{n:3,p:.70,life:60},nature:{n:4,p:.60,life:60},quest:{n:3,p:.50,life:120},rift:{n:2,p:.25,life:30},bestiary:{n:2,p:.30,life:60}}}; // n = sites per cell, p = chance a site is active, life = minutes
 const QN=['Investigate the Strange Lights','The Whispering Door','The Lost Satchel',"A Traveler's Request"];
 function h32(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const rnd=t=>h32(t)/4294967296,safeMemo={};
@@ -1410,11 +1411,6 @@ function setName(v){const n=cleanName(v);if(!n){toast('Names are 3-16 letters, n
 // Server-authoritative: the server verifies the marker, rolls the d20, fights the boss, grants loot and XP. This only shows the answer.
 function retire(it){it.used=true;if(it.key)S.taken[it.key]=it.exp;const i=items.indexOf(it);if(markers[i])markers[i].remove();save()}
 async function useMarker(it,call,keep){const r=await call();if(!r){if(['Already claimed.','That marker has vanished.','Marker mismatch.','No marker there.','Unknown marker.'].includes(act.err)||/vanish|disappear|expired|no longer|\bgone\b/i.test(act.err||''))retire(it);return null}if(!(keep&&keep(r.result)))retire(it);return r}
-/* ---- Bestiary map markers (Codex creatures): deterministic grid sites like chests and nature (same sites/odds as the server). Tapping one lets you track it; the server picks the creature from the habitat's list. ---- */
-const BEST_NAME={wolf:'Woodland Wolf',beetle:'Ironback Beetle',wisp:'Glimmer Wisp',rabbit:'Woodland Rabbit',boar:'Briarback Boar'},BEST_ICON={wolf:'🐺',beetle:'🪲',wisp:'✨',rabbit:'🐇',boar:'🐗'},BEST_ZN={forest:'Forests & Woodlands',graveyard:'Graveyards & Crypts',cave:'Caves & Caverns',swamp:'Swamps & Wetlands',mountain:'Mountains & Highlands'};
-function bestOpen(it){const m=Math.max(1,Math.ceil((it.exp-Date.now())/6e4));
- showModal('poi',{icon:'🐾',title:'Creature Tracks',text:'Fresh tracks lead off into the wild. Something is out there, and it will not wait long. Track it down and defeat it to fill your Bestiary.\n\nVanishes in '+m+' min.',primary:'Hunt It',onPrimary:()=>{if(dist(targetLL,it.ll)>RANGE){hideModal('poi');return tooFar(dist(targetLL,it.ll))}if(it.used||it.busy)return hideModal('poi');hideModal('poi');it.busy=true;bestTrack(it).finally(()=>{it.busy=false})},secondary:'Close',onSecondary:()=>hideModal('poi')})}
-async function bestTrack(it){const r=await useMarker(it,()=>act('bestiary',{key:it.key,exp:it.exp,ll:targetLL}));if(!r)return;if(r.result&&r.result.fight)cbShow(r.result.fight)}   // the server picks the creature and starts a normal fight; a win adds to S.codex.wins, which unlocks its Bestiary pages
 async function markerUse(it){const r=await useMarker(it,()=>act('marker',{t:it.t,key:it.key,exp:it.exp,ll:targetLL}));if(r)toast((POI[it.t]?POI[it.t].go:'Done')+' ✓')}
 function showBonusChoice(choice,lines,res){const prior=document.getElementById('bonusChoiceButtons');if(prior)prior.remove();const base=(lines||[]).join('\n'),title='Empower Your '+choice.itemName;showModal('loot',{skin:'loot',icon:'✨',title,text:base+'\n\nChoose which existing attribute receives the bonus. A negative attribute can be improved toward zero.',primary:'Choose an attribute above',onPrimary:()=>{hideModal('loot');if(res)act('usepot',{k:'res'})}});const primary=$('mPrimary'),secondary=$('mSecondary'),host=document.createElement('div');host.id='bonusChoiceButtons';host.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0';primary.disabled=true;secondary.style.display='none';$('mText').after(host);choice.options.forEach(o=>{const b=document.createElement('button');b.className='qbtn';const sign=v=>(v>0?'+':'')+v+(o.unit||'');b.textContent=o.name+'  ('+sign(o.current)+' → '+sign(o.after)+')';b.onclick=async()=>{if(b.disabled)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await act('bonus',{stat:o.k});if(!r){host.querySelectorAll('button').forEach(x=>x.disabled=false);return}host.remove();$('mText').textContent=base+'\n\n✦ '+(r.result.lines||[]).join('\n');const next=r.result.bonusChoice;primary.disabled=false;primary.textContent=next?'Next bonus':'Continue';primary.onclick=()=>{hideModal('loot');if(res)act('usepot',{k:'res'});if(next)showBonusChoice(next,['Another equipment bonus is waiting for '+next.itemName+'.'],false)};try{if(inv.classList.contains('open'))invRender()}catch(e){}};host.appendChild(b)})}
 async function lootFrom(it,confirm){const r=await useMarker(it,()=>act('loot',{t:it.t,key:it.key,exp:it.exp,ll:targetLL,...(confirm?{confirm:1}:{})}),o=>!!(o&&o.detect));if(!r)return;const o=r.result;
@@ -1997,7 +1993,7 @@ const ccEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;
 const cfImg=src=>'<img alt="" draggable="false" src="'+src+'">';
 // m = {arena, phase, bg, name, art, artKey, eh, ehMax, ehText, hp, mhp, title, log, extra, ms, btns:[[label, colour r|g|b, fn, disabled]]}
 function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
- $('ccBg').style.backgroundImage='url('+CCA+(CC_BG[m.bg]||CC_BG.mimic)+'.webp)';
+ $('ccBg').style.backgroundImage='url('+CCA+(String(m.bg).indexOf('loc:')===0?'bg_'+String(m.bg).slice(4).replace(/[^a-z_]/g,''):(CC_BG[m.bg]||CC_BG.mimic))+'.webp)';
  $('ccN').textContent=m.name;
  $('ccEF').style.setProperty('--r',(100-(m.ehMax>0?Math.max(0,Math.min(100,100*m.eh/m.ehMax)):0))+'%');$('ccET').textContent=m.ehText;
  $('ccHF').style.setProperty('--r',(100-(m.mhp>0?Math.max(0,Math.min(100,100*m.hp/m.mhp)):0))+'%');$('ccHT').textContent=ccNum(m.hp)+' / '+ccNum(m.mhp);
@@ -2028,10 +2024,10 @@ async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.a
 function ccRiftResult(x){try{rfDraw({icon:x.ic||(x.ok?'✨':'💥'),title:x.ttl||(x.ok?'The Rift Yields':'The Rift Snaps Shut'),text:x.room,lines:x.lines,btns:[{html:'Continue',fn:rfClose}]});window.RealmAnim&&RealmAnim.knowledge(x,rfClose)}catch(e){try{rfClose()}catch(e2){}}}
 function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f.rift?'battle_rift':f.strong?'battle_strongmimic':'battle_mimic');else if(f.phase==='fallen')Sound.sfx('lose');else if(f.phase==='end'||!['intro','choice','fallen'].includes(f.phase)){Sound.music('map');if(/victory/i.test(f.title||''))Sound.sfx('win');else if(/defeat/i.test(f.title||''))Sound.sfx('lose')}}catch(e){}
  C={k:f.strong?'smimic':'mimic'};
- const boss=!!f.boss,rift=!!f.rift,cre=f.cre||null,nm=(f.m&&f.m.name)||(f.e&&f.e.n)||'Enemy',key=rift?'rift':cre?'c:'+cre:boss?'b:'+f.bk:f.strong?'smimic':'mimic';
- const art=rift?cfImg('assets/rift/rift_beast_boar.webp'):cre?cfImg('assets/codex/bestiary/cre_'+cre+'.webp'):boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
- const m={arena:false,phase:f.phase,bg:rift?'rift':cre?'smimic':boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,log:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4)),ms:f.ms|0};
- if(f.phase==='intro'){m.title=f.title;m.btns=[['Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>{cb.style.visibility='';cbOp('start')},lk);cb.style.visibility='hidden'}catch(e){}}}}
+ const boss=!!f.boss,rift=!!f.rift,nm=(f.m&&f.m.name)||(f.e&&f.e.n)||'Enemy',key=f.cre?'cre:'+f.cre:rift?'rift':boss?'b:'+f.bk:f.strong?'smimic':'mimic';
+ const art=f.cre?cfImg(CCA+'creatures/'+String(f.cre).replace(/[^a-z]/g,'')+'.webp'):rift?cfImg('assets/rift/rift_beast_boar.webp'):boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
+ const m={arena:false,phase:f.phase,bg:f.cre?'loc:'+(f.loc||'green_grove'):rift?'rift':boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,log:(f.cre&&f.phase==='intro'&&f.locName?[f.locName]:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4))),ms:f.ms|0};
+ if(f.phase==='intro'){m.title=f.title;m.btns=[[f.cre?'Fight!':'Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>{cb.style.visibility='';cbOp('start')},lk);cb.style.visibility='hidden'}catch(e){}}}}
  else if(f.phase==='choice'){m.title='Your move!';m.btns=[['Attack','r',()=>cbOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>cbOp('flee')]];ccRender(m)}
  else if(f.phase==='fallen'){ccFallen(f,false)}
  else{const done=()=>{ccFHide();cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)};   // Continue (or an instant close after Flee)
@@ -2116,6 +2112,23 @@ async function cbRecover(op){const err=String(act.err||'');
  }catch(e){}
  if(!err)toast('Waiting for a GPS fix. Try again in a moment.');
  if(cbLast)cbShow(cbLast);else cbClose()}   // the fight is still alive on the server: redraw it so the player can retry instead of losing the screen
+/* ---- BESTIARY TRAIL (Codex creatures): marker -> "You've come across [place]" screen -> Continue starts a real fight. Winning the fight unlocks the Codex entry. Server: bestiary op:'spot' / op:'engage'. ---- */
+const bzs=document.createElement('style');bzs.textContent=[
+'#bzS{z-index:1650;align-items:flex-end;background:#05070a}',
+'#bzS .bzbg{position:absolute;inset:0;background:#0a0d10 center/cover no-repeat}#bzS .bzsh{position:absolute;inset:0;background:linear-gradient(#0000 40%,#000d 100%)}',
+'#bzS .bzp{position:relative;z-index:2;width:min(94%,520px);margin:0 auto 22px;text-align:center;color:#f3e6c4}',
+'#bzS .bzp small{display:block;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#e6c77e;text-shadow:0 2px 4px #000}',
+'#bzS .bzp h2{margin:4px 0 16px;font:700 clamp(26px,8vw,40px)/1.1 Georgia,serif;color:#fff0c6;text-shadow:0 2px 6px #000,0 0 14px #000}',
+'#bzS .bzp button.bzgo{width:min(78%,300px);aspect-ratio:485/230;border:0;background:url('+CCA+'ui_btn_green.webp) center/100% 100% no-repeat;color:#fff4d0;font:700 clamp(16px,5vw,24px) Georgia,serif;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 2px 3px #000,0 0 7px #000;cursor:pointer}#bzS .bzp button.bzgo:disabled{filter:grayscale(.85) brightness(.7)}',
+'#bzS .bzx{position:absolute;z-index:3;top:10px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid #b99a52;background:#0a0704cc;color:#ffe9b0;font-size:22px;cursor:pointer}'
+].join('');document.head.appendChild(bzs);
+const bzS=document.createElement('div');bzS.id='bzS';bzS.className='ccfx';bzS.innerHTML='<div class="bzbg"></div><div class="bzsh"></div><button class="bzx" aria-label="Close">✕</button><div class="bzp"><small>You’ve come across</small><h2></h2><button class="bzgo">Continue</button></div>';document.body.appendChild(bzS);
+function bzHide(){bzS.style.display='none'}
+bzS.querySelector('.bzx').onclick=bzHide;
+bzS.querySelector('.bzgo').onclick=async function(){const b=this;if(b.disabled)return;b.disabled=true;try{const r=await act('bestiary',{op:'engage'});if(r&&r.result&&r.result.fight){bzHide();cbShow(r.result.fight)}else if(act.err&&/cold|nothing here/i.test(act.err))bzHide()}finally{b.disabled=false}};
+function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,'');bzS.querySelector('.bzbg').style.backgroundImage='url('+CCA+'bg_'+loc+'.webp)';bzS.querySelector('h2').textContent=z.name||'the wilds';bzS.style.display='flex'}
+async function bzOpen(it){if(it.used||it.busy)return;if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));it.busy=true;
+ try{const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL}));if(r&&r.result&&r.result.bz)bzShow(r.result.bz)}finally{it.busy=false}}
 async function cbOp(op,k){return ccOp(op,k)}   // every blow is resolved on the server
 {const nv=document.querySelector('.bottom-nav');if(nv)['click','pointerdown','touchstart'].forEach(ev=>nv.addEventListener(ev,e=>{if(cb.style.display==='flex'){e.stopPropagation();e.preventDefault()}},true))}   // the header and footer stay visible during a fight, but the footer is locked until it ends
 {const tb=document.querySelector('.topbar');if(tb)['click','pointerdown','touchstart'].forEach(ev=>tb.addEventListener(ev,e=>{if($('ccF').style.display==='flex'||document.querySelector('#lmOv.open')){e.stopPropagation();e.preventDefault()}},true))}   // the header is on show under the Defeated screen, but locked
@@ -3174,7 +3187,7 @@ function devPage(){
  return '<h2>Developer Mode</h2><div class="sdesc">Ignores real GPS and frees the camera. Move with the on-screen pad, arrow keys or WASD, or double-tap the map to jump there. Walking here earns no step credit.</div>'+onoff('dev','Developer Mode')+'<div class="setnote">Player ID (for the server\'s DEV_UIDS secret, so spawned markers can be claimed):<br><b style="user-select:all;-webkit-user-select:all;word-break:break-all">'+(()=>{try{return realmCloud.uid()||'not signed in'}catch(e){return 'not signed in'}})()+'</b></div><button class="m-btn ghost" data-dev="lock">Lock &amp; Forget Passcode</button><button class="m-btn ghost" data-sp="home">← Back</button>'}
 let devSpd=0,devHold={},devT=0,devSaved=0;const DEV_SPEEDS=[['Walk',4],['Run',16],['Fast',60]];
 function devPad(){let el=$('devPad');if(el)return el;el=document.createElement('div');el.id='devPad';
- el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="nature" aria-label="Spawn nature">🌿</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="bestiary" aria-label="Spawn creature">🐾</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
+ el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="nature" aria-label="Spawn nature">🌿</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="bestiary" aria-label="Spawn bestiary trail">🐾</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
  const bar=document.querySelector('.bottom-nav');(bar&&bar.parentNode||document.body).appendChild(el);
  const stop=()=>{devHold={}};
  el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
@@ -3196,7 +3209,7 @@ function devSpawn(t){if(!DEV())return;
    if(!k){   // the server accepted the call but gave back no live lair (e.g. its lair window is closed, so S.lairs.end is already past): place the marker ourselves so the dev tool always shows something
     const key='lair'+ll[0],it={t:'boss',ll,exp:now+30*6e4,key,dev:1};if(!items.some(i=>i.key===key))addItem(it)}
    updateCards();toast('Spawned: Dark Lair')});return}
- const it={t,ll,key:'dev|'+t+'|'+(t==='bestiary'?'forest':'')+now.toString(36)+n,exp:now+30*6e4,dev:1};   // dev creature keys start with the habitat so the server picks the Forest
+ const it={t,ll,key:'dev|'+t+'|'+now.toString(36)+n,exp:now+30*6e4,dev:1};
  if(t==='quest'){const qi=n%DEV_QIDS.length;it.key='dev|quest|'+DEV_QIDS[qi]+now.toString(36)+n;it.name=QN[qi]}
  addItem(it);updateCards();toast('Spawned: '+(LABEL[t]||t))}
 function devTool(op){if(!DEV())return;act('dev',{op}).then(r=>{if(r)toast(op==='keys'?'Keys of the Forsaken filled':'Fully healed')})}   // server-side, DEV_UIDS accounts only
@@ -4326,35 +4339,34 @@ next()})}catch(e){}})();
 /* preload chest art so Treasure Chest -> Chest Opened flips with no blank frame */
 setTimeout(function(){[1,2,3,4,5].forEach(function(n){var i=new Image();i.src='assets/library/lib_0'+n+'.webp'})},3000);
 setTimeout(function(){['assets/library/lib_a_full.webp'].forEach(function(u){var i=new Image();i.src=u})},3500);
-window.TC_PRE=['assets/loot/tc_chest_framed.webp','assets/loot/tc_loot.webp'].map(function(u){var i=new Image();i.src=u;return i.decode?i.decode().catch(function(){}):Promise.resolve()});
+window.TC_PRE=['assets/loot/tc_chest.webp','assets/loot/tc_loot.webp'].map(function(u){var i=new Image();i.src=u;return i.decode?i.decode().catch(function(){}):Promise.resolve()});
 </script>
 <style id="chestArt">
 /* Treasure Chest + Chest Opened: your full illustrated art fills the whole map area. Title and buttons are part of the art; only the body text is live. */
 #modal .skc[data-skin="chest"],#modal .skc[data-skin="loot"]{--A:min(100cqw,calc(100cqh/var(--ar)));--ah:calc(var(--A)*var(--ar));--ax:calc((100cqw - var(--A))/2);--ay:calc((100cqh - var(--ah))/2);position:absolute;inset:0;z-index:1;width:auto;max-width:none;height:auto;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#0a0806;overflow:hidden;container-type:size;filter:none;text-align:center}
-#modal .skc[data-skin="chest"]{--ar:1.47407;--img:url(assets/loot/tc_chest.webp);--bgimg:url(assets/loot/tc_chest_bg.webp)}
+#modal .skc[data-skin="chest"]{--ar:1.47407;--img:url(assets/loot/tc_chest.webp)}
 #modal .skc[data-skin="loot"]{--ar:1.5;--img:url(assets/loot/tc_loot.webp)}
 #modal .skc[data-skin="chest"]::after,#modal .skc[data-skin="loot"]::after{content:"";display:block;position:absolute;left:-8%;right:-8%;top:-8%;bottom:-8%;width:auto;height:auto;z-index:0;background:var(--img) center/cover no-repeat;filter:blur(16px) brightness(.55);pointer-events:none;border:0;font-size:0}
-#modal .skc[data-skin="chest"]::after{background:var(--bgimg) center/cover no-repeat;filter:brightness(.85)}   /* Treasure Chest page background = the dungeon-of-treasure picture */
 #modal .skc[data-skin="chest"]::before,#modal .skc[data-skin="loot"]::before{content:"";display:block;position:absolute;left:var(--ax);top:var(--ay);right:auto;bottom:auto;width:var(--A);height:var(--ah);z-index:1;background:var(--img) 0 0/100% 100% no-repeat;pointer-events:none;border:0;font-size:0;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(to right,transparent,#000 2.5%,#000 97.5%,transparent);mask-composite:intersect}
 #modal .skc[data-skin="chest"] #mIcon,#modal .skc[data-skin="loot"] #mIcon{display:none}
 /* title: baked into the art; shown live (over a dark patch) only if the game sends a different title */
 #modal .skc[data-skin="chest"] #mTitle,#modal .skc[data-skin="loot"] #mTitle{position:absolute;z-index:2;margin:0;padding:0;left:calc(var(--ax) + var(--A)*.17);width:calc(var(--A)*.66);display:flex;align-items:center;justify-content:center;color:transparent;text-shadow:none;background:none;font:700 calc(var(--A)*.06)/1 Georgia,serif;white-space:nowrap;pointer-events:none}
-#modal .skc[data-skin="chest"] #mTitle{top:calc(var(--ay) + var(--ah)*.400);height:calc(var(--ah)*.056)}
-#modal .skc[data-skin="loot"] #mTitle{top:calc(var(--ay) + var(--ah)*.480);height:calc(var(--ah)*.058)}
+#modal .skc[data-skin="chest"] #mTitle{top:calc(var(--ay) + var(--ah)*.433);height:calc(var(--ah)*.05)}
+#modal .skc[data-skin="loot"] #mTitle{top:calc(var(--ay) + var(--ah)*.458);height:calc(var(--ah)*.054)}
 #modal .skc[data-skin="chest"] #mTitle.lt,#modal .skc[data-skin="loot"] #mTitle.lt{color:#f8e9bd;background:#0d0b09;text-shadow:0 2px 3px #000,0 0 14px rgba(255,200,90,.5)}
 #modal .skc[data-skin="chest"] #mTitle::after,#modal .skc[data-skin="loot"] #mTitle::after{display:none}
 /* body text */
 #modal .skc[data-skin="chest"] #mText,#modal .skc[data-skin="loot"] #mText{position:absolute;z-index:2;margin:0;padding:0 2px;display:flex;align-items:center;justify-content:safe center;overflow-y:auto;box-sizing:border-box;font:calc(var(--A)*.029)/1.36 Georgia,'Times New Roman',serif;color:#eadfc7;text-shadow:0 1px 2px #000;text-align:center;white-space:pre-line}
-#modal .skc[data-skin="chest"] #mText{left:calc(var(--ax) + var(--A)*.185);width:calc(var(--A)*.63);top:calc(var(--ay) + var(--ah)*.779);height:calc(var(--ah)*.047);font-size:calc(var(--A)*.0235);line-height:1.18}   /* the new art has no gap above the buttons, so the text sits in the dark panel under Close */
-#modal .skc[data-skin="loot"] #mText{left:calc(var(--ax) + var(--A)*.16);width:calc(var(--A)*.68);top:calc(var(--ay) + var(--ah)*.574);height:calc(var(--ah)*.078);font-size:calc(var(--A)*.0235);line-height:1.2}
+#modal .skc[data-skin="chest"] #mText{left:calc(var(--ax) + var(--A)*.197);width:calc(var(--A)*.605);top:calc(var(--ay) + var(--ah)*.531);height:calc(var(--ah)*.065)}
+#modal .skc[data-skin="loot"] #mText{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.562);height:calc(var(--ah)*.102)}
 /* buttons: invisible tap zones over the buttons in your art */
 #modal .skc[data-skin="chest"] .m-btn,#modal .skc[data-skin="loot"] .m-btn{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;min-height:0;border:0;border-radius:6px;background:none;color:transparent;text-shadow:none;box-shadow:none;font:700 calc(var(--A)*.045)/1.1 Georgia,serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #modal .skc[data-skin="chest"] .m-btn::before,#modal .skc[data-skin="chest"] .m-btn::after,#modal .skc[data-skin="loot"] .m-btn::before,#modal .skc[data-skin="loot"] .m-btn::after{display:none}
 #modal .skc[data-skin="chest"] .m-btn:active,#modal .skc[data-skin="loot"] .m-btn:active{background:rgba(255,230,150,.2);filter:none}
-#modal .skc[data-skin="chest"] #mPrimary{left:calc(var(--ax) + var(--A)*.19);width:calc(var(--A)*.616);top:calc(var(--ay) + var(--ah)*.545);height:calc(var(--ah)*.109)}
-#modal .skc[data-skin="chest"] #mSecondary{left:calc(var(--ax) + var(--A)*.196);width:calc(var(--A)*.605);top:calc(var(--ay) + var(--ah)*.6775);height:calc(var(--ah)*.0975)}
-#modal .skc[data-skin="loot"] #mPrimary{left:calc(var(--ax) + var(--A)*.169);width:calc(var(--A)*.66);top:calc(var(--ay) + var(--ah)*.656);height:calc(var(--ah)*.091)}
-#modal .skc[data-skin="loot"] #mSecondary{left:calc(var(--ax) + var(--A)*.186);width:calc(var(--A)*.63);top:calc(var(--ay) + var(--ah)*.76);height:calc(var(--ah)*.045)}
+#modal .skc[data-skin="chest"] #mPrimary{left:calc(var(--ax) + var(--A)*.165);width:calc(var(--A)*.67);top:calc(var(--ay) + var(--ah)*.609);height:calc(var(--ah)*.083)}
+#modal .skc[data-skin="chest"] #mSecondary{left:calc(var(--ax) + var(--A)*.192);width:calc(var(--A)*.614);top:calc(var(--ay) + var(--ah)*.71);height:calc(var(--ah)*.059)}
+#modal .skc[data-skin="loot"] #mPrimary{left:calc(var(--ax) + var(--A)*.186);width:calc(var(--A)*.63);top:calc(var(--ay) + var(--ah)*.671);height:calc(var(--ah)*.092)}
+#modal .skc[data-skin="loot"] #mSecondary{left:calc(var(--ax) + var(--A)*.186);width:calc(var(--A)*.63);top:calc(var(--ay) + var(--ah)*.775);height:calc(var(--ah)*.055)}
 /* a button whose label differs from the one in the art gets a live gold/dark button drawn over it */
 #modal .skc[data-skin="chest"] .m-btn.lv,#modal .skc[data-skin="loot"] .m-btn.lv{color:#fff0c6;border:1px solid #e3b65e;background:linear-gradient(#b0802d,#74491a 55%,#4f310d);text-shadow:0 2px 3px #000;box-shadow:inset 0 0 0 1px #0009,inset 0 1px 0 #ffe49a99}
 #modal .skc[data-skin="chest"] .m-btn.ghost.lv,#modal .skc[data-skin="loot"] .m-btn.ghost.lv{color:#eadfc7;border-color:#a8864a;background:linear-gradient(#1b2230,#0f141d);font-size:calc(var(--A)*.04)}
@@ -4405,15 +4417,6 @@ window.TC_PRE=['assets/loot/tc_chest_framed.webp','assets/loot/tc_loot.webp'].ma
 @keyframes lbBeam{0%,100%{opacity:.35;scale:1 .8}50%{opacity:.9;scale:1.2 1.1}}
 @keyframes lbSweep{0%{left:-30%}35%,100%{left:120%}}
 .rm #riftOv .rfb.libx[data-lib="6"],.fx-off #riftOv .rfb.libx[data-lib="6"],.rm #libA *,.fx-off #libA *,.rm #riftOv .libx #rfC button::after,.fx-off #riftOv .libx #rfC button::after{animation:none!important}
-</style>
-<style id="chestCard">
-/* Treasure Chest uses the same kind of frame as Chest Opened: the whole page is one painted picture (assets/loot/tc_chest_framed.webp, 1080 x 1624) so the frame sits naturally in the treasure hall, with the chest, title and wood buttons inside it. */
-#modal .skc[data-skin="chest"]{--ar:1.5037;--img:url(assets/loot/tc_chest_framed.webp);--bgimg:url(assets/loot/tc_chest_framed.webp)}
-#modal .skc[data-skin="chest"]::after{filter:blur(16px) brightness(.55)}
-#modal .skc[data-skin="chest"] #mTitle{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.409);height:calc(var(--ah)*.055)}
-#modal .skc[data-skin="chest"] #mText{left:calc(var(--ax) + var(--A)*.2);width:calc(var(--A)*.6);top:calc(var(--ay) + var(--ah)*.714);height:calc(var(--ah)*.06);font-size:calc(var(--A)*.03);line-height:1.2}
-#modal .skc[data-skin="chest"] #mPrimary{left:calc(var(--ax) + var(--A)*.2111);width:calc(var(--A)*.5778);top:calc(var(--ay) + var(--ah)*.4932);height:calc(var(--ah)*.1059)}
-#modal .skc[data-skin="chest"] #mSecondary{left:calc(var(--ax) + var(--A)*.2167);width:calc(var(--A)*.5657);top:calc(var(--ay) + var(--ah)*.609);height:calc(var(--ah)*.093)}
 </style>
 <script>
 /* Chest FX: coin glints over the Treasure Chest art, flickering wall torches over the Chest Opened art.
