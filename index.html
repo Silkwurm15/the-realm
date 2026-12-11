@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.944';window.__BUILD=B;
+(function(){var B='1.945';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1986,9 +1986,31 @@ const ccs=document.createElement('style');ccs.textContent=[
 '#cc .ccp .cpr .cn{font-weight:700;color:#ffe08a;flex:none}#cc .ccp .cpr.dis{opacity:.42;cursor:default}',
 '#cc .ccp .cpm{padding:8px 10px 12px;text-align:center;font-size:15px;line-height:1.45;color:#ead8ac}',
 '#cc .ccp .ccb{margin:8px auto 0;width:min(100%,360px)}'
+,'#cc.nu .ccn{margin-top:calc(env(safe-area-inset-top,0px) + 34px)}',
+'#cc .cctb,#cc .ccpn,#cc .ccfl{display:none}',
+'#cc.nu .cch{display:none}',
+'#cc.nu.tb .ccn,#cc.nu.tb .cce{display:none}#cc.nu.tb .cctb{display:block}',
+'#cc.nu .ccpn{display:block}#cc.nu .ccfl{display:block}',
+'#cc .cctb{position:relative;z-index:2;flex:none;width:min(100%,560px,calc(30vh*var(--tar,2.8)));aspect-ratio:var(--tar,2.8);margin-top:calc(env(safe-area-inset-top,0px) + 26px)}',
+'#cc .cctb>img,#cc .ccpn>img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}',
+'#cc .ccfl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:86px;aspect-ratio:485/230;border:0;background:url('+CCA+'ui_btn_blue.webp) center/100% 100% no-repeat;color:#fff4d0;font:700 15px Georgia,serif;text-shadow:0 2px 3px #000;letter-spacing:.04em;text-transform:uppercase;padding:0}#cc .ccfl:active{transform:scale(.95)}#cc .ccfl:disabled{filter:grayscale(.85) brightness(.7)}',
+'#cc.nu .ccl{min-height:3.5em;max-height:6.6em;font-size:13px;margin:2px 0 4px;padding:6px 10px}#cc.nu .ccl b{font-size:14px}',
+'#cc.nu .ccb{margin:0 0 4px}',
+'#cc .ccpn{position:relative;z-index:3;flex:none;width:min(100%,560px,calc(46vh*var(--ar,1.3)));aspect-ratio:var(--ar,1.3);margin-bottom:env(safe-area-inset-bottom,0px);container-type:inline-size}',
+'#cc .cbar{position:absolute;z-index:2}',
+'#cc .cbar .tk{position:absolute;inset:0;background:#0d1a0b;clip-path:polygon(0 50%,2.5% 0,97.5% 0,100% 50%,97.5% 100%,2.5% 100%);overflow:hidden}#cc .cbar.foe .tk{background:#240a0a}',
+'#cc .cbar .gh,#cc .cbar .fl{position:absolute;inset:0}',
+'#cc .cbar .fl{background:linear-gradient(#a6ff7d,#2fcf2a 45%,#168a17)}#cc .cbar.low .fl{background:linear-gradient(#ff8c7a,#e02a1e 45%,#8f0f0a)}#cc .cbar.foe .fl{background:linear-gradient(#ff8c7a,#e02a1e 45%,#8f0f0a)}',
+'#cc .cbar .gh{background:#fff;opacity:0}#cc .cbar .gh.g{background:#d8ffb8}',
+'#cc .cbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px Georgia,serif;font-size:clamp(9px,2.5cqw,13px);color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap;pointer-events:none}',
+'#cc .cctb .cbar b{font-size:clamp(9px,2.3vw,13px)}',
+'#cc .cbtn{position:absolute;z-index:3;box-sizing:border-box;border:0;padding:0;background:transparent;border-radius:9%;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font:700 clamp(22px,9cqw,44px) Georgia,serif;color:#fff4d0;text-shadow:0 2px 4px #000,0 0 10px #000}',
+'#cc .cbtn:active{background:#fff3}#cc .cbtn.off{background:#000a;cursor:default}#cc .cbtn.off:active{background:#000a}',
+'#cc .cbtn.rdy{animation:ccrdy 1.5s ease-in-out infinite}@keyframes ccrdy{0%,100%{box-shadow:0 0 4px 1px #ffe08a99}50%{box-shadow:0 0 14px 4px #ffe08a}}',
+'#cc .cbtn small{font:700 clamp(8px,2.4cqw,12px) Georgia,serif;letter-spacing:.05em;text-transform:uppercase}'
 ].join('');document.head.appendChild(ccs);
 const cb=document.createElement('div');cb.id='cc';
-cb.innerHTML='<div class="ccbg" id="ccBg"></div><div class="ccsh"></div><div class="ccn"><span id="ccN"></span></div><div class="cce"><div class="cct"><i id="ccEF"></i><b id="ccET"></b></div></div><div class="ccms" id="ccMs"><i></i></div><div class="cca" id="ccA"></div><div class="ccl" id="ccL"></div><div class="ccb" id="ccB"></div><div class="cch"><span>Your Health</span><div class="cct"><i id="ccHF"></i><b id="ccHT"></b></div></div><div class="ccp" id="ccP"></div>';
+cb.innerHTML='<div class="ccbg" id="ccBg"></div><div class="ccsh"></div><button class="ccfl" id="ccFl">Flee</button><div class="cctb" id="ccTB"></div><div class="ccn"><span id="ccN"></span></div><div class="cce"><div class="cct"><i id="ccEF"></i><b id="ccET"></b></div></div><div class="ccms" id="ccMs"><i></i></div><div class="cca" id="ccA"></div><div class="ccl" id="ccL"></div><div class="ccb" id="ccB"></div><div class="cch"><span>Your Health</span><div class="cct"><i id="ccHF"></i><b id="ccHT"></b></div></div><div class="ccpn" id="ccPN"></div><div class="ccp" id="ccP"></div>';
 document.body.appendChild(cb);
 let C=null,cbLast=null,cbBusy=false;
 const MIMIC_IMG='<img alt="Mimic" draggable="false" src="assets/mimic/mimic_img.webp">';
@@ -1998,6 +2020,40 @@ const ccNum=n=>Math.max(0,Math.floor(+n||0)).toLocaleString('en-US');
 const ccEsc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cfImg=src=>'<img alt="" draggable="false" src="'+src+'">';
 // m = {arena, phase, bg, name, art, artKey, eh, ehMax, ehText, hp, mhp, title, log, extra, ms, btns:[[label, colour r|g|b, fn, disabled]]}
+const CCZ={"assassin":{"ar":1.387,"bar":[0.1754,0.3554,0.6471,0.0316],"btn":[0.0193,0.4866,0.9275,0.3324]},"antipaladin":{"ar":1.216,"bar":[0.1754,0.4213,0.6462,0.0284],"btn":[0.0197,0.5404,0.9276,0.2827]},"archer":{"ar":1.2825,"bar":[0.1696,0.4015,0.6587,0.027],"btn":[0.0196,0.5335,0.9268,0.3587]},"barbarian":{"ar":1.3564,"bar":[0.1841,0.391,0.6317,0.0318],"btn":[0.02,0.5033,0.9269,0.3078]},"bard":{"ar":1.2249,"bar":[0.1797,0.5,0.6162,0.0431],"btn":[0.0195,0.6244,0.9277,0.2691]},"druid":{"ar":1.2705,"bar":[0.1777,0.4727,0.6406,0.0385],"btn":[0.0195,0.5993,0.9277,0.2891]},"healer":{"ar":1.46,"bar":[0.1863,0.46,0.6212,0.028],"btn":[0.0199,0.606,0.9267,0.322]},"monk":{"ar":1.4932,"bar":[0.186,0.3791,0.626,0.0312],"btn":[0.0196,0.537,0.9275,0.3343]},"paladin":{"ar":1.3913,"bar":[0.1913,0.4055,0.6126,0.0376],"btn":[0.0196,0.5437,0.927,0.3801]},"scout":{"ar":1.4617,"bar":[0.1876,0.4627,0.6241,0.0373],"btn":[0.02,0.5817,0.9269,0.3065]},"wizard":{"ar":1.3672,"bar":[0.2002,0.243,0.5889,0.0494],"btn":[0.0195,0.4633,0.9277,0.3084]},"warrior":{"ar":1.3509,"bar":[0.1875,0.438,0.624,0.0475],"btn":[0.0195,0.5831,0.9277,0.3008]}},CCT={"wolf":{"ar":2.7919,"bar":[0.2055,0.7716,0.5909,0.0711]},"beetle":{"ar":2.799,"bar":[0.1936,0.7583,0.61,0.0763]},"wisp":{"ar":2.799,"bar":[0.1891,0.7455,0.6209,0.0814]},"boar":{"ar":2.799,"bar":[0.1809,0.7328,0.6382,0.0916]},"rabbit":{"ar":2.799,"bar":[0.1918,0.743,0.6164,0.0814]}};
+const CCUI='assets/combat/ui/';
+// Live HP bar: the lost part flashes white and then slides down; gained life flashes bright green and the bar slowly fills; under 25% the bar turns red.
+function ccBarMk(z,foe){const d=document.createElement('div');d.className='cbar'+(foe?' foe':'');d.style.cssText='left:'+z[0]*100+'%;top:'+z[1]*100+'%;width:'+z[2]*100+'%;height:'+z[3]*100+'%';d.innerHTML='<div class="tk"><i class="gh"></i><i class="fl"></i></div><b></b>';return d}
+function ccBarSet(d,pct,text,low){pct=Math.max(0,Math.min(100,pct));const fl=d.querySelector('.fl'),gh=d.querySelector('.gh'),prev=d._p,clip=p=>'inset(0 '+(100-p)+'% 0 0)';
+ d.querySelector('b').textContent=text;d.classList.toggle('low',!!low);clearTimeout(d._t);
+ const snap=()=>{fl.style.transition='none';gh.style.transition='none';fl.style.clipPath=clip(pct);gh.style.clipPath=clip(pct);gh.style.opacity=0};
+ if(prev==null||prev===pct)snap();
+ else if(pct<prev){gh.className='gh';gh.style.transition='none';gh.style.clipPath=clip(prev);gh.style.opacity=1;fl.style.transition='none';fl.style.clipPath=clip(pct);void d.offsetWidth;
+  gh.style.transition='clip-path .9s ease-out .4s,opacity .25s linear 1.25s';gh.style.clipPath=clip(pct);d._t=setTimeout(()=>{gh.style.opacity=0},1250)}
+ else{gh.className='gh g';gh.style.transition='none';gh.style.clipPath=clip(pct);gh.style.opacity=1;fl.style.transition='none';fl.style.clipPath=clip(prev);void d.offsetWidth;
+  fl.style.transition='clip-path .9s ease-out .35s';fl.style.clipPath=clip(pct);gh.style.transition='opacity .35s linear 1.3s';d._t=setTimeout(()=>{gh.style.opacity=0},1300)}
+ d._p=pct}
+let ccPnKey='',ccTbKey='',ccPB=null,ccEB=null;
+function ccPanelBtn(p,z,i,label,cls,fn){const cw=z[2]/4,b=document.createElement('button');b.className='cbtn '+cls;b.style.cssText='left:'+(z[0]+i*cw+.004)*100+'%;top:'+z[1]*100+'%;width:'+(cw-.008)*100+'%;height:'+z[3]*100+'%';if(label)b.innerHTML=label;b.onclick=fn;p.appendChild(b);return b}
+function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn=$('ccPN');
+ if(!z){cb.classList.remove('nu','tb');return}
+ cb.classList.add('nu');cb.style.setProperty('--ar',z.ar);
+ if(ccPnKey!==cls){ccPnKey=cls;pn.innerHTML='<img alt="" draggable="false" src="'+CCUI+'classes/'+cls+'.webp">';ccPB=ccBarMk(z.bar,false);pn.appendChild(ccPB)}
+ pn.querySelectorAll('.cbtn').forEach(x=>x.remove());
+ const t=CCT[m.tb];
+ if(t){cb.classList.add('tb');cb.style.setProperty('--tar',t.ar);const tk=$('ccTB');
+  if(ccTbKey!==m.tb){ccTbKey=m.tb;tk.innerHTML='<img alt="" draggable="false" src="'+CCUI+'titlebars/'+m.tb+'.webp">';ccEB=ccBarMk(t.bar,true);tk.appendChild(ccEB)}
+  ccBarSet(ccEB,m.ehMax>0?100*m.eh/m.ehMax:0,m.ehText,false)}
+ else{cb.classList.remove('tb');ccTbKey=''}
+ const pct=m.mhp>0?100*m.hp/m.mhp:0;ccBarSet(ccPB,pct,ccNum(m.hp)+' / '+ccNum(m.mhp),pct<25);
+ const P=m.panel,fl=$('ccFl');
+ if(P){fl.style.display='block';fl.onclick=P.flee;
+  ccPanelBtn(pn,z.btn,0,'','',P.atk);
+  ccPanelBtn(pn,z.btn,1,'','off',()=>toast('Defend is not available yet.'));
+  const ab=P.ab,cd=ab?ab.cd|0:0,rdy=!!(ab&&ab.ready&&!ab.lock&&cd<=0);
+  ccPanelBtn(pn,z.btn,2,!ab?'':cd>0?String(cd):ab.lock==='hp'?'<small>Full HP</small>':'',rdy?'rdy':'off',()=>{if(rdy)P.spec();else if(!ab)toast('This ability is not available here.');else if(ab.lock==='hp')toast(ab.n+': you are at full health.');else toast(ab.n+' is ready in '+Math.max(1,cd)+' turn'+(cd>1?'s':'')+'.')});
+  ccPanelBtn(pn,z.btn,3,'','',P.pot)}
+ else fl.style.display='none'}
 function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  $('ccBg').style.backgroundImage='url('+CCA+(String(m.bg).indexOf('loc:')===0?'bg_'+String(m.bg).slice(4).replace(/[^a-z_]/g,''):(CC_BG[m.bg]||CC_BG.mimic))+'.webp)';
  $('ccN').textContent=m.name;
@@ -2006,7 +2062,7 @@ function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  if(ccArtKey!==m.artKey){ccArtKey=m.artKey;$('ccA').innerHTML=m.art}
  $('ccL').innerHTML=(m.title?'<b>'+ccEsc(m.title)+'</b>':'')+ccEsc((m.log||[]).join('\n'))+(m.extra||'');
  const B=$('ccB');B.innerHTML='';(m.btns||[]).forEach(b=>{const x=document.createElement('button');x.className=b[1];x.textContent=b[0];x.disabled=!!b[3];x.onclick=b[2];B.appendChild(x)});
- ccPanel(null);cb.style.display='flex';
+ ccPanel(null);cb.style.display='flex';ccNuDraw(m);if(m.panel)B.style.display='none';else B.style.display='';
  const ms=$('ccMs');
  if(m.ms>0&&m.phase==='choice'&&!m.arena){ms.style.display='block';const i=ms.firstChild;i.style.transition='none';i.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+m.ms+'ms linear';i.style.width='0%'}));
   ccTick=setTimeout(async()=>{if(cb.style.display!=='flex'||!CCM||CCM.phase!=='choice'||CCM.arena||cbBusy)return;cbBusy=true;try{const r=await act('fight',{op:'tick',ll:targetLL,quiet:true});if(r&&r.result&&r.result.fight)cbShow(r.result.fight)}finally{cbBusy=false}},m.ms+400)}   // the Dark Lair boss strikes by itself if you wait: ask the server to catch up
@@ -2022,7 +2078,7 @@ function ccPotions(){const m=CCM;if(!m)return;
 // one move: every blow, drink and purchase is resolved on the server
 async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.arena);
  try{const r=arena?await act('arena_fight',{op,k}):await act('fight',{op,k,ll:targetLL});
-  if(r&&r.result&&r.result.fight){if(op==='attack'||op==='pot'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit')}(arena?arShow:cbShow)(r.result.fight)}
+  if(r&&r.result&&r.result.fight){if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit')}(arena?arShow:cbShow)(r.result.fight)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
   else await cbRecover(op)}
  finally{cbBusy=false}}
@@ -2032,9 +2088,9 @@ function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f
  C={k:f.strong?'smimic':'mimic'};
  const boss=!!f.boss,rift=!!f.rift,cre=f.cre||null,nm=(f.m&&f.m.name)||(f.e&&f.e.n)||'Enemy',key=rift?'rift':cre?'c:'+cre:boss?'b:'+f.bk:f.strong?'smimic':'mimic';
  const art=rift?cfImg('assets/rift/rift_beast_boar.webp'):cre?cfImg(CCA+'creatures/'+String(cre).replace(/[^a-z]/g,'')+'.webp'):boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
- const m={arena:false,phase:f.phase,bg:rift?'rift':cre?'loc:'+(f.loc||'green_grove'):boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,log:(cre&&f.phase==='intro'&&f.locName?[f.locName]:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4))),ms:f.ms|0};
+ const m={arena:false,phase:f.phase,bg:rift?'rift':cre?'loc:'+(f.loc||'green_grove'):boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,tb:cre?String(cre).replace(/[^a-z]/g,''):'',log:(cre&&f.phase==='intro'&&f.locName?[f.locName]:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4))),ms:f.ms|0};
  if(f.phase==='intro'){m.title=f.title;m.btns=[[cre?'Fight!':'Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>{cb.style.visibility='';cbOp('start')},lk);cb.style.visibility='hidden'}catch(e){}}}}
- else if(f.phase==='choice'){m.title='Your move!';m.btns=[['Attack','r',()=>cbOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>cbOp('flee')]];ccRender(m)}
+ else if(f.phase==='choice'){m.title='Your move!';m.btns=[['Attack','r',()=>cbOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>cbOp('flee')]];m.panel={atk:()=>cbOp('attack'),pot:()=>ccPotions(),flee:()=>cbOp('flee'),spec:()=>cbOp('special'),ab:f.ab||null};ccRender(m)}
  else if(f.phase==='fallen'){ccFallen(f,false)}
  else{const done=()=>{ccFHide();cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)};   // Continue (or an instant close after Flee)
   if(ccAuto){ccAuto=false;done();return}
@@ -2218,7 +2274,7 @@ function arDraw(f){
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
  const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name,eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
   log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
- m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.'))ccOp('flee')}]];
+ const arFlee=()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.'))ccOp('flee')};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
  ccRender(m)}
 async function arOp(op,k){return ccOp(op,k)}
 /* ---- class selection + character screen ---- */
