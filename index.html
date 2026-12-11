@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.940';window.__BUILD=B;
+(function(){var B='1.941';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2591,6 +2591,7 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cx-p{position:absolute;left:51.8%;display:flex;pointer-events:none}.cx-p i{flex:0 0 3.38cqw;height:3.38cqw;background:url(assets/codex/pip_off.webp) center/100% 100% no-repeat}.cx-p i.on{background-image:url(assets/codex/pip_on.webp)}
 .cx-i{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .cx-r,.cx-pw{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
+.cx-r.pt{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}   /* the portrait fades into the page instead of ending in a hard square edge */
 .cx-pw{background-size:contain;background-position:center}
 .cx-cnt{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 3.32cqw/1 Georgia,'Times New Roman',serif;color:#180e08;white-space:nowrap}
 .cx-rib{position:absolute;left:28.5%;width:43%;top:12.25%;height:2.7%;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font:700 2.7cqw/1 Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#fff0b8,#f3b94a 55%,#c87a18);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.75))}
@@ -2787,7 +2788,7 @@ function heroRow(k,ic,n,b){
 /* ---- Codex hub: art cut from the approved mockup; the counts, gems and top bar are live ---- */
 const CODEX_TOT={bestiary:null,fauna:null,landmarks:null,artifacts:null,legends:null};   // null shows "??" until the real entry counts are filled in
 const CODEX_SEC=[['bestiary','Bestiary',332,527,438.5,481.5],['fauna','Fauna',546,742,653.5,696.5],['landmarks','Landmarks',762,955,863,908.5],['artifacts','Artifacts',972,1160,1070.5,1113.5],['legends','Legends',1170,1360,1268.5,1312.5]];   // key, name, panel top/bottom, count y, gem-row y (px on the 1024x1536 art)
-const codexFound=k=>{const v=S.codex&&S.codex[k];return Array.isArray(v)?v.length:Math.max(0,+v||0)};
+const codexFound=k=>{if(k==='bestiary'){let n=0;Object.keys(BEST_CRE).forEach(z=>BEST_CRE[z].forEach(id=>{if(bestWins(id)>=1)n++}));return n}const v=S.codex&&S.codex[k];return Array.isArray(v)?v.length:Math.max(0,+v||0)};
 function codexMain(){
  const y=n=>(n/15.36).toFixed(3)+'%',A='assets/codex/',B=window.__BUILD;
  const f=CODEX_SEC.map(c=>codexFound(c[0])),t=CODEX_SEC.map(c=>+CODEX_TOT[c[0]]||0),known=t.every(n=>n>0);
@@ -2826,14 +2827,14 @@ function codexWin(id,n){n=Math.max(1,Math.floor(+n)||1);const c=(S.codex&&typeof
 function codexAch(key){const c=S.codex||{},w=c.wins||{},ids=BEST_FAMS[key]||[key];return{shown:ids.some(i=>(+w[i]||0)>=100),count:+(c.ach&&c.ach[key])||0}}
 window.codexWin=codexWin;window.codexAch=codexAch;
 function crePage(id,B){const g=BEST_PG[id],W=bestWins(id),X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',u=BA+'pg_'+id+'_full.webp?v='+B;
- const reg=r=>{const w=r[2]-r[0],h=r[3]-r[1];return'<i class="cx-r" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(w)+';height:'+Y(h)+';background-image:url('+u+');background-size:'+(102400/w).toFixed(2)+'% '+(153600/h).toFixed(2)+'%;background-position:'+(r[0]/(1024-w)*100).toFixed(3)+'% '+(r[1]/(1536-h)*100).toFixed(3)+'%"></i>'};
+ const reg=(r,c)=>{const w=r[2]-r[0],h=r[3]-r[1];return'<i class="cx-r'+(c?' '+c:'')+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(w)+';height:'+Y(h)+';background-image:url('+u+');background-size:'+(102400/w).toFixed(2)+'% '+(153600/h).toFixed(2)+'%;background-position:'+(r[0]/(1024-w)*100).toFixed(3)+'% '+(r[1]/(1536-h)*100).toFixed(3)+'%"></i>'};
  let o='';
- if(W>=1)o+=reg(g.n)+reg(g.p)+reg(g.d);
+ if(W>=1)o+=reg(g.n)+reg(g.p,'pt')+reg(g.d);
  if(W>=5)o+=reg(g.i);
  g.m.forEach((m,i)=>{if(W>=BEST_TIERS[i+2])o+=reg(m)});
  (g.c||[]).forEach((c,i)=>{if(bestWins(g.f[i])>=1)o+=reg(c)});
  const lit=BEST_TIERS.filter(t=>W>=t).length,d=g.d,ix=d[0]+14,iw=d[2]-d[0]-28,iy=d[1]+44,ih=d[3]-d[1]-52,gx=ix+iw*.68-65,gy=iy+(ih-77)/2;
- o+='<b class="cx-cnt" style="left:'+X(ix+iw*.27-60)+';top:'+Y(gy)+';width:'+X(120)+';height:'+Y(77)+'">'+lit+' / 6</b>';
+ o+='<b class="cx-cnt" style="left:'+X(ix+iw*.27-60)+';top:'+Y(gy)+';width:'+X(120)+';height:'+Y(77)+'">'+(g.f?g.f.filter(x=>bestWins(x)>=1).length+' / 3':Math.min(W,BEST_TIERS[5])+' / '+BEST_TIERS[5])+'</b>';
  for(let i=0;i<6;i++){const r=i/3|0,c=i%3;o+='<i class="cx-pw" style="left:'+X(gx+c*48)+';top:'+Y(gy+r*41)+';width:'+X(34)+';height:'+Y(36)+';background-image:url('+BA+(i<lit?'paw_on':'paw_off')+'.webp?v='+B+')"></i>'}
  return{bg:'pg_'+id+'_lock.webp',o:o}}
 function bestPage(){
