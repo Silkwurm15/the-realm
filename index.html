@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.958';window.__BUILD=B;
+(function(){var B='1.959';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2091,7 +2091,7 @@ const VIC_ROWS=[[.17,.400,.66,.110],[.17,.520,.66,.112],[.19,.643,.62,.117],[.25
 '#cc .ccpn .ccwon{position:absolute;z-index:3;display:block;pointer-events:none;-webkit-user-drag:none}',
 '#cc .ccpn .ccwz{position:absolute;z-index:4;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px}#cc .ccpn .ccwz:active{background:#fff2}',
 '#cc .ccpn .ccwz.gen{left:28%;top:34%;width:44%;height:24%;background:linear-gradient(#8a1c14,#4a0c08);border:2px solid #d8b56a;color:#f6e6c0;font:700 clamp(14px,6cqw,30px) Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 3px #000;box-shadow:0 6px 16px #000b}',
-'#cc.vic .ccl,#cc.vic .ccb{visibility:hidden}'
+'#cc.vic .ccl,#cc.vic .ccb{visibility:hidden}#cc .ccbg,#cc .cctb,#cc .ccn,#cc .cce,#cc .ccms,#cc .cca,#cc .ccfl{transition:filter .35s}#cc.vic .ccbg,#cc.vic .cctb,#cc.vic .ccn,#cc.vic .cce,#cc.vic .ccms,#cc.vic .cca,#cc.vic .ccfl{filter:brightness(.38) saturate(.55)}'
 ].join('');document.head.appendChild(st)})();
 // sort the fight's result lines into the shield's four rows
 function vicRows(lines){const L=(lines||[]).map(x=>String(x).trim()).filter(Boolean),num=x=>+String(x).replace(/,/g,'')||0;let xp=0,sh=0;const it=[],cx=[],ex=[];
