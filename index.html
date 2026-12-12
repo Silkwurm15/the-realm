@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.957';window.__BUILD=B;
+(function(){var B='1.958';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2085,7 +2085,7 @@ const VIC_ROWS=[[.17,.400,.66,.110],[.17,.520,.66,.112],[.19,.643,.62,.117],[.25
 (function(){const st=document.createElement('style');st.textContent=[
 '#cc .ccvic{position:absolute;z-index:6;pointer-events:none;aspect-ratio:1232/1015;background:url(assets/combat/ui/victory/victory.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 22px #000c);animation:ccvicIn .45s cubic-bezier(.2,1.4,.4,1) both;container-type:inline-size}',
 '@keyframes ccvicIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}',
-'#cc .ccvic .vr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.4em;text-align:center;font:700 clamp(11px,6cqw,30px)/1.15 Georgia,serif;color:#ffe08a;text-shadow:0 2px 3px #000,0 0 8px #000;overflow:hidden;padding:0 2%;box-sizing:border-box}',
+'#cc .ccvic .vr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.4em;text-align:center;font:700 clamp(11px,6cqw,30px)/1.15 "TPMenu2",Georgia,serif;color:#ffe08a;text-shadow:0 2px 3px #000,0 0 8px #000;overflow:hidden;padding:0 2%;box-sizing:border-box}',
 '#cc .ccvic .vr.sm{font-size:clamp(10px,4.4cqw,22px)}#cc .ccvic .vr.xs{font-size:clamp(9px,3.4cqw,17px)}#cc .ccvic .vr.no{color:#ffe08a55;font-weight:400}',
 '#cc .ccpn.won>img:first-child{filter:brightness(.38) saturate(.55)}#cc .ccpn.won .cbar,#cc .ccpn.won .cbtn,#cc .ccpn.won .ccsov{display:none}',
 '#cc .ccpn .ccwon{position:absolute;z-index:3;display:block;pointer-events:none;-webkit-user-drag:none}',
