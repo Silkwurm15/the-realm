@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.953';window.__BUILD=B;
+(function(){var B='1.954';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -753,7 +753,8 @@ function dnShow(){let el=document.getElementById('dnPop');
   el.innerHTML='<img alt="You are downed! Rest until 25% to use this marker!" draggable="false" style="width:min(94vw,600px);height:auto;display:block;transform:scale(.92);transition:transform .18s;user-select:none;-webkit-user-select:none;pointer-events:none">';
   el.addEventListener('click',e=>{e.stopPropagation();el.style.opacity='0';el.firstChild.style.transform='scale(.92)';setTimeout(()=>{el.style.display='none'},180)});
   document.body.appendChild(el)}
- const c=DN_CLS.includes(S.cls)?S.cls:'warrior',img=el.firstChild,src='assets/downed/'+c+'.webp?v='+window.__BUILD;   // build stamp on the address, like the other art: a new build always fetches fresh bannersif(!img.src.endsWith(src))img.src=src;
+ const c=DN_CLS.includes(S.cls)?S.cls:'warrior',img=el.firstChild,src='assets/downed/'+c+'.webp?v='+window.__BUILD;
+ if(!img.src.endsWith(src)||(img.complete&&!img.naturalWidth))img.src=src+(img.src.endsWith(src)?'&r='+Date.now():'');   // build stamp keeps banners fresh after each new build; a picture that failed to load is fetched again on the next tap
  el.style.display='flex';requestAnimationFrame(()=>{el.style.opacity='1';img.style.transform='scale(1)'})}
 function openPoi(it){if(it.gone)return;if(it.t!=='nature'&&lowHp()){dnShow();return}   // under 25% HP (or downed): every marker except Nature Discovery shows the class's 'You are downed!' window
  const d=dist(targetLL,it.ll);  if(d>RANGE){tooFar(d);return}
