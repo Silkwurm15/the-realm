@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.956';window.__BUILD=B;
+(function(){var B='1.957';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1082,7 +1082,8 @@ function qpData(tr,i){const T=S[tr],M=MULT[tr];
  if(i==='ms'){const m=T.ms,pots=Object.keys(MSPOT[tr]).filter(k=>MSPOT[tr][k]).map(k=>{const n=MSPOT[tr][k];return '+'+n+' '+PN[k]+' Potion'+(n>1?'s':'')}).concat(tr==='daily'?['+1 Key of the Forsaken']:[]).join(', ');
   return{kind:tr,title:MS[tr],hint:'Finish all 5 quests on this tab.',prog:m.p+' / 5',pct:100*m.p/5,xp:Math.round(m.xp*M*lvlScale()),pots,done:!!m.done,ready:!!m.ready&&!m.done}}
  const q=T.q[i];if(!q)return null;
- return{kind:tr,title:q.title,hint:HINT[q.kind]||'',prog:q.kind==='walk'?`${(q.p/1609.344).toFixed(2)} / ${mi(q.goal)}`:`${Math.floor(q.p)} / ${q.goal}`,pct:Math.min(100,100*q.p/q.goal),xp:Math.round(q.xp*M*lvlScale()),pots:'',done:!!q.done,ready:!!q.ready&&!q.done,photo:q.kind==='photo'&&!q.done&&!q.ready}}
+ const fx=!!(q.sh||q.xpp),fxXp=S.lvl>=100?0:Math.max(1,Math.round((S.need||0)*(+q.xpp||0)/100));   // fixed-pay dailies (Codex, Arena, Social, Dark Lairs, Equipment): % of next-level XP + Rift Shards, worked out by the server on turn-in
+ return{kind:tr,title:q.title,hint:(q.cn?q.cn+' quest. ':'')+(HINT[q.kind]||''),prog:q.kind==='walk'?`${(q.p/1609.344).toFixed(2)} / ${mi(q.goal)}`:`${Math.floor(q.p)} / ${q.goal}`,pct:Math.min(100,100*q.p/q.goal),xp:fx?fxXp:Math.round(q.xp*M*lvlScale()),pots:fx&&q.sh?'+'+q.sh+' Rift Shards':'',done:!!q.done,ready:!!q.ready&&!q.done,photo:q.kind==='photo'&&!q.done&&!q.ready}}
 /* what the pop-up shows: quest slips (daily / weekly / monthly) or a plain action (explorable quests: Abandon) */
 function qpModel(){if(!qpS)return null;
  if(qpS.gen){const o=qpS.gen;return{kind:'expl',title:o.title,desc:o.desc,note:typeof o.note==='function'?o.note():o.note||'',btn:o.btn,mode:'gen',enabled:!!o.on}}
@@ -1130,7 +1131,7 @@ function renderList(){const T=S[tab],M=MULT[tab],v='?v='+window.__BUILD,tn={dail
  h+=cardH({title:MS[tab],p:T.ms.p,goal:5,done:T.ms.done,ready:T.ms.ready,kind:'ms'},{xp:Math.round(T.ms.xp*M*lvlScale()),act:'ms'},7);
  h+='<div class="qnav"><div class="bk" data-act="qhome" role="button" aria-label="Quests">Quests</div>'+Object.keys(tn).map(k=>'<div class="'+(k===tab?'on':'')+'" data-act="tab" data-i="'+k+'">'+tn[k]+'</div>').join('')+'</div></div></div>';
  panel.innerHTML=h}
-const HINT={chest:'Open treasure chests on the map.',quest:'Complete quest markers on the map.',nature:'Gather nature discoveries on the map.',walk:'Walk on public paths and sidewalks.',rift:'Close arcane rifts on the map.',boss:'Challenge dark lairs on the map.',explore:'Finish explorable quests.',photo:'Photograph a public scene from a safe spot.',chaos:'Tempt Fate with the dice button.'};
+const HINT={codex:'Defeat creatures from Bestiary markers. Fleeing or losing does not count.',arena:'Finish Arena battles, win or lose.',gift:'Send gifts to friends in Hero > Social.',lairWin:'Defeat Dark Lairs on the map.',dismantle:'Dismantle gear from your Backpack or Equipped slots.',chest:'Open treasure chests on the map.',quest:'Complete quest markers on the map.',nature:'Gather nature discoveries on the map.',walk:'Walk on public paths and sidewalks.',rift:'Close arcane rifts on the map.',boss:'Challenge dark lairs on the map.',explore:'Finish explorable quests.',photo:'Photograph a public scene from a safe spot.',chaos:'Tempt Fate with the dice button.'};
 function popup(o){showModal('quest',{icon:o.icon,title:o.title,text:o.text,primary:o.btn,onPrimary:()=>{if(!o.on)return;hideModal('quest');o.on()},secondary:'Close',onSecondary:()=>hideModal('quest')});const b=$('mPrimary');b.disabled=!o.on;b.style.opacity=o.on?'':'.45'}
 panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act)return;const a=b.dataset.act,i=b.dataset.i;
  if(a==='qhome'){QV='home';panel.scrollTop=0;render();return}
@@ -3194,7 +3195,7 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(
  if(a==='reload')return friendsLoad();
  if(a==='share')return frShare();
  if(a==='add')return frAdd();
- if(a==='gift'){if(FR.busy||!id)return;FR.busy=true;const r=await supCall('friend_gift',{id});FR.busy=false;toast(r&&r.ok?'Gift sent to '+r.name+'!':((r&&r.error)||'Could not send the gift.'));friendsLoad(true,true);return}
+ if(a==='gift'){if(FR.busy||!id)return;FR.busy=true;const r=await supCall('friend_gift',{id});FR.busy=false;toast(r&&r.ok?'Gift sent to '+r.name+'!':((r&&r.error)||'Could not send the gift.'));if(r&&r.ok&&r.gid)act('giftsent',{id:r.gid}).catch(()=>{});friendsLoad(true,true);return}
  if(a==='open'||a==='openall'){if(FR.busy)return;FR.busy=true;const r=await act('gift',a==='open'?{op:'claim',id}:{op:'claim'});FR.busy=false;if(r&&r.result&&r.result.lines)toast(r.result.lines.join('  '));friendsLoad(true,true);return}
  const find=l=>l.find(x=>x.id===id),nm=(find(FR.f)||find(FR.inc)||find(FR.out)||find(FR.blk)||{}).name||'this player';
  const T={accept:['friend_respond',{id,accept:true},null],decline:['friend_respond',{id,accept:false},null],remove:['friend_remove',{id},null],unblock:['friend_unblock',{id},null],
