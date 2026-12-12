@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.955';window.__BUILD=B;
+(function(){var B='1.956';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2075,6 +2075,50 @@ function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn
   ccPanelBtn(pn,z.btn,2,!ab||cdArt?'':cd>0?String(cd):ab.lock==='hp'?'<small>Full HP</small>':'',rdy?'rdy':cdArt?'cdart':'off',()=>{if(rdy)P.spec();else if(!ab)toast('This ability is not available here.');else if(ab.lock==='hp')toast(ab.n+': you are at full health.');else toast(ab.n+' is ready in '+Math.max(1,cd)+' turn'+(cd>1?'s':'')+'.')});
   ccPanelBtn(pn,z.btn,3,'','',P.pot)}
  else fl.style.display='none'}
+/* ===== VICTORY SCREEN (every fight you win): the class plate turns into its "Continue" version (dimmed buttons + Continue banner),
+   and the painted Victory shield appears in the middle of the free space above it, filled in with what the fight gave you:
+   row 1 XP, row 2 items, row 3 Rift Shards, row 4 the Codex kill count (Codex fights) or any other loot (potions and so on).
+   Classes without their own Continue plate yet get their normal plate dimmed with a Continue button over it. ===== */
+const CCWON={antipaladin:{r:[-0.005331089708355981, -0.0001049996020142601, 1.0059788142823776, 1.0013653990000366],z:[0.2462, 0.3003, 0.503, 0.4306]}};   // class -> Continue plate: r = where the picture sits on the plate [left,top,width,height], z = the Continue tap area
+const VIC_ROWS=[[.17,.400,.66,.110],[.17,.520,.66,.112],[.19,.643,.62,.117],[.25,.772,.50,.125]];   // the four rows inside the shield [left,top,width,height]
+(function(){const st=document.createElement('style');st.textContent=[
+'#cc .ccvic{position:absolute;z-index:6;pointer-events:none;aspect-ratio:1232/1015;background:url(assets/combat/ui/victory/victory.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 22px #000c);animation:ccvicIn .45s cubic-bezier(.2,1.4,.4,1) both;container-type:inline-size}',
+'@keyframes ccvicIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}',
+'#cc .ccvic .vr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.4em;text-align:center;font:700 clamp(11px,6cqw,30px)/1.15 Georgia,serif;color:#ffe08a;text-shadow:0 2px 3px #000,0 0 8px #000;overflow:hidden;padding:0 2%;box-sizing:border-box}',
+'#cc .ccvic .vr.sm{font-size:clamp(10px,4.4cqw,22px)}#cc .ccvic .vr.xs{font-size:clamp(9px,3.4cqw,17px)}#cc .ccvic .vr.no{color:#ffe08a55;font-weight:400}',
+'#cc .ccpn.won>img:first-child{filter:brightness(.38) saturate(.55)}#cc .ccpn.won .cbar,#cc .ccpn.won .cbtn,#cc .ccpn.won .ccsov{display:none}',
+'#cc .ccpn .ccwon{position:absolute;z-index:3;display:block;pointer-events:none;-webkit-user-drag:none}',
+'#cc .ccpn .ccwz{position:absolute;z-index:4;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px}#cc .ccpn .ccwz:active{background:#fff2}',
+'#cc .ccpn .ccwz.gen{left:28%;top:34%;width:44%;height:24%;background:linear-gradient(#8a1c14,#4a0c08);border:2px solid #d8b56a;color:#f6e6c0;font:700 clamp(14px,6cqw,30px) Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 3px #000;box-shadow:0 6px 16px #000b}',
+'#cc.vic .ccl,#cc.vic .ccb{visibility:hidden}'
+].join('');document.head.appendChild(st)})();
+// sort the fight's result lines into the shield's four rows
+function vicRows(lines){const L=(lines||[]).map(x=>String(x).trim()).filter(Boolean),num=x=>+String(x).replace(/,/g,'')||0;let xp=0,sh=0;const it=[],cx=[],ex=[];
+ L.forEach(t=>{let m;
+  if((m=t.match(/\+([\d,]+)\s*XP/i))){xp+=num(m[1]);return}
+  if((m=t.match(/\+([\d,]+)\s*Rift Shards?/i))){sh+=num(m[1]);return}
+  if(t.startsWith('★')){it.push(t.replace(/^★\s*/,''));return}
+  if(t.indexOf('📖')>=0){cx.push(t.replace('📖','').trim());return}
+  if(/^🎲|falls!|yields!|scatter!|^The |^Reward:|HP/.test(t))return;
+  if(/^(⚗️|✨|🪙|🗝|Bonus:)|Potion|Key|Coin/i.test(t))ex.push(t.replace(/^Bonus:\s*/,''))});
+ return[xp?'+'+ccNum(xp)+' XP':'',it.join(' · '),sh?'💠 +'+ccNum(sh)+' Rift Shards':'',cx.length?cx.join(' · '):ex.join(' · ')]}
+function vicApply(m){const pn=$('ccPN');let v=cb.querySelector('.ccvic');
+ pn.classList.remove('won');pn.querySelectorAll('.ccwon,.ccwz').forEach(x=>x.remove());
+ if(!m||!m.vic){cb.classList.remove('vic');if(v)v.remove();return}
+ const V=m.vic,cls=(typeof S!=='undefined'&&S.cls)||'',w=CCWON[cls];cb.classList.add('vic');
+ if(cb.classList.contains('nu')){pn.classList.add('won');
+  if(w){const im=document.createElement('img');im.className='ccwon';im.alt='';im.draggable=false;im.src='assets/combat/ui/victory/'+cls+'_won.webp?v='+window.__BUILD;im.style.cssText='left:'+w.r[0]*100+'%;top:'+w.r[1]*100+'%;width:'+w.r[2]*100+'%;height:'+w.r[3]*100+'%';pn.appendChild(im)}
+  const z=document.createElement('button');z.className='ccwz'+(w?'':' gen');z.setAttribute('aria-label','Continue');if(w)z.style.cssText='left:'+w.z[0]*100+'%;top:'+w.z[1]*100+'%;width:'+w.z[2]*100+'%;height:'+w.z[3]*100+'%';else z.textContent='CONTINUE';
+  z.onclick=e=>{e.stopPropagation();vicApply(null);V.done()};pn.appendChild(z)}
+ else cb.classList.remove('vic');   // the old-style screen (no class plate): keep its own Continue button
+ if(V.noShield){if(v)v.remove();return}
+ if(!v){v=document.createElement('div');v.className='ccvic';cb.appendChild(v)}
+ const R=vicRows(V.lines);v.innerHTML=R.map((t,i)=>{const r=VIC_ROWS[i],len=String(t).length;return'<div class="vr'+(!t?' no':len>34?' xs':len>18?' sm':'')+'" style="left:'+r[0]*100+'%;top:'+r[1]*100+'%;width:'+r[2]*100+'%;height:'+r[3]*100+'%">'+(t?ccEsc(t):'—')+'</div>'}).join('');
+ const place=()=>{if(!v.isConnected)return;const cr=cb.getBoundingClientRect(),pr=pn.getBoundingClientRect(),nu=cb.classList.contains('nu');
+  const top=cr.top+Math.max(10,(window.visualViewport?0:0)+12),bot=nu&&pr.height?pr.top+pr.height*.27:cr.bottom-140,ar=1232/1015;
+  const ww=Math.max(160,Math.min(cr.width*.94,560,(bot-top)*ar)),hh=ww/ar;
+  v.style.width=ww+'px';v.style.left=(cr.width-ww)/2+'px';v.style.top=Math.max(4,(top-cr.top)+((bot-top)-hh)/2)+'px'};
+ requestAnimationFrame(place);if(!vicApply._rs){vicApply._rs=1;addEventListener('resize',()=>{const x=cb.querySelector('.ccvic');if(x&&CCM&&CCM.vic)vicApply(CCM)})}}
 function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  $('ccBg').style.backgroundImage='url('+CCA+(String(m.bg).indexOf('loc:')===0?'bg_'+String(m.bg).slice(4).replace(/[^a-z_]/g,''):(CC_BG[m.bg]||CC_BG.mimic))+'.webp)';
  $('ccN').textContent=m.name;
@@ -2083,7 +2127,7 @@ function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  if(ccArtKey!==m.artKey){ccArtKey=m.artKey;$('ccA').innerHTML=m.art}
  $('ccL').innerHTML=(m.title?'<b>'+ccEsc(m.title)+'</b>':'')+ccEsc((m.log||[]).join('\n'))+(m.extra||'');
  const B=$('ccB');B.innerHTML='';(m.btns||[]).forEach(b=>{const x=document.createElement('button');x.className=b[1];x.textContent=b[0];x.disabled=!!b[3];x.onclick=b[2];B.appendChild(x)});
- ccPanel(null);cb.style.display='flex';ccNuDraw(m);if(m.panel)B.style.display='none';else B.style.display='';
+ ccPanel(null);cb.style.display='flex';ccNuDraw(m);vicApply(m);if(m.panel)B.style.display='none';else B.style.display='';
  const ms=$('ccMs');
  if(m.ms>0&&m.phase==='choice'&&!m.arena){ms.style.display='block';const i=ms.firstChild;i.style.transition='none';i.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.transition='width '+m.ms+'ms linear';i.style.width='0%'}));
   ccTick=setTimeout(async()=>{if(cb.style.display!=='flex'||!CCM||CCM.phase!=='choice'||CCM.arena||cbBusy)return;cbBusy=true;try{const r=await act('fight',{op:'tick',ll:targetLL,quiet:true});if(r&&r.result&&r.result.fight)cbShow(r.result.fight)}finally{cbBusy=false}},m.ms+400)}   // the Dark Lair boss strikes by itself if you wait: ask the server to catch up
@@ -2120,7 +2164,7 @@ function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f
  else if(f.phase==='fallen'){ccFallen(f,false)}
  else{const done=()=>{ccFHide();cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)};   // Continue (or an instant close after Flee)
   if(ccAuto){ccAuto=false;done();return}
-  m.title=f.title;m.btns=[['Continue','g',done]];ccRender(m)}}
+  m.title=f.title;m.btns=[['Continue','g',done]];if(/victory/i.test(f.title||''))m.vic={lines:f.log||[],done,noShield:!!f.riftResult};ccRender(m)}}   // a win: Continue plate + Victory shield (a Rift win keeps its own result screen after Continue)
 /* ===== THE DEFEATED SCREEN (shown whenever you fall, in every fight) + the buy popup + THE GIFT (video, "The Price of the Gift", and its two detail windows) ===== */
 const ccfs=document.createElement('style');ccfs.textContent=[
 '.ccfx{position:fixed;inset:calc(max(0px,env(safe-area-inset-top)) + var(--hudh,92px) + 4px) 0 calc(72px + env(safe-area-inset-bottom,0px)) 0;overflow:hidden;display:none;align-items:center;justify-content:center;background:#0b0705;font-family:Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}',
@@ -2300,7 +2344,7 @@ function arDraw(f){
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
  const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name,eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
   log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
- const arFlee=async()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.')){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
+ const arFlee=async()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.')){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};if(end&&f.result==='win')m.vic={lines:f.lines||[],done:arClose};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
  ccRender(m)}
 async function arOp(op,k){return ccOp(op,k)}
 /* ---- class selection + character screen ---- */
