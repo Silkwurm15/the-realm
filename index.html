@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.959';window.__BUILD=B;
+(function(){var B='1.960';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -3761,7 +3761,8 @@ function shopQty(id,d){const o=SHOP_POTS.find(x=>x.id===id);if(!o)return;const q
  const e=document.getElementById('shq_'+id);if(e){e.textContent=q;const r=e.previousElementSibling,n=e.nextElementSibling;if(r)r.classList.toggle('off',!q);if(n)n.classList.toggle('off',q>=SHOP_QMAX)}shopTotalDraw()}
 function shopPotInfo(id){const o=SHOP_POTS.find(x=>x.id===id);if(!o)return;
  showModal('shopdone',{icon:'🧪',iconHtml:'<img alt="" draggable="false" src="'+SHA('shp_pot_'+o.id)+'" style="height:84px;width:auto;filter:drop-shadow(0 2px 4px #000a)">',title:shopFull(o),text:o.d+'\n\nPrice: '+priceTxt(o.price),color:'#e5c77b',primary:'Close',onPrimary:()=>hideModal('shopdone')})}
-function shopPotionBuy(list){toast('Potion purchases go live with the next server update.')}   // HOOK: potions are server-authoritative. Call the server here (like act('buy',...)) once it knows these potion ids; list = [{id,n,q}]
+function shopPotionBuy(list){act('buypot',{list:list.map(l=>({id:l.id,q:l.q}))}).then(r=>{if(!r)return;shopQ={};if(shopCat)shopCategory(shopCat,true);   // the server checks ids, amounts and price (A.buypot) and adds them to your bought potions
+ showModal('shopdone',{icon:'🧪',title:'Purchase complete',text:list.map(l=>l.q+' x '+l.n).join('\n')+'\n\nAdded to your potions.',color:'#e5c77b',primary:'Nice!',onPrimary:()=>hideModal('shopdone')})})}
 function shopCatBuy(){const T=shopTotals();if(!T.n)return toast('Pick at least one potion first.');
  const list=shopPotsOf(shopCat).filter(o=>shopQ[o.id]).map(o=>({id:o.id,n:shopFull(o),q:shopQ[o.id]}));
  showModal('shop',{icon:'🧪',title:'Buy potions?',text:list.map(l=>l.q+' x '+l.n).join('\n')+'\n\nPrice: '+priceTxt(T.t),color:'#e5c77b',primary:T.t>0?'Buy ('+priceTxt(T.t)+')':'Get (Free)',onPrimary:()=>{hideModal('shop');if(shopSpend(T.t))shopPotionBuy(list)},secondary:'Cancel',onSecondary:()=>hideModal('shop')})}
