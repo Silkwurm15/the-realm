@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.960';window.__BUILD=B;
+(function(){var B='1.961';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -513,7 +513,8 @@ window.LOOK_IMG={"red": "assets/looks/look_img_red.webp", "green": "assets/looks
    classes : [{id,name,desc,pros:[...],cons:[...]}]      looks : ['red','green',...]
    lookUrl : id => image URL                              submit: async({name,cls,look}) => ({}) or ({error:'message'}) */
 (function (g) {
-  const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9 _'-]{1,14}[A-Za-z0-9]$/;
+  const NAME_RE = /^[A-Za-z0-9 ]{5,12}$/;   // 5-12 letters, numbers and spaces (same rule as the game and the server)
+  const NAME_MSG = n => /[^A-Za-z0-9 ]/.test(n) ? 'Invalid Character' : n.length < 5 ? 'Not Enough Characters' : n.length > 12 ? 'Too Many Characters' : '';
   const GROUPS = { // which classes appear under which type. "Nothing Specific" shows all of them.
     fighter: ['warrior', 'paladin', 'antipaladin', 'archer', 'assassin', 'barbarian', 'monk', 'wizard', 'healer'],
     explorer: ['scout', 'druid', 'bard', 'healer'] };
@@ -580,13 +581,13 @@ window.LOOK_IMG={"red": "assets/looks/look_img_red.webp", "green": "assets/looks
         async name() {
           const links = (o.terms || o.privacy) ? ` the ${o.terms ? `<a href="${esc(o.terms)}" target="_blank" rel="noopener">Terms</a>` : ''}${o.terms && o.privacy ? ' and ' : ''}${o.privacy ? `<a href="${esc(o.privacy)}" target="_blank" rel="noopener">Privacy Policy</a>` : ''}` : ' the Terms and Privacy Policy';
           await show(`<h1>Who are you?</h1><p class="sub">Choose the name the Realm will remember.</p>
-            <input type="text" id="obn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Player name" value="${esc(st.name)}">
-            <p class="err" id="obe" role="alert">${esc(st.nameErr)}</p><p class="hint">3 to 16 letters, numbers, spaces, _ - '</p>
+            <input type="text" id="obn" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="Player name" value="${esc(st.name)}">
+            <p class="err" id="obe" role="alert">${esc(st.nameErr)}</p><p class="hint">5 to 12 letters, numbers and spaces</p>
             <label class="chk"><input type="checkbox" id="oba" ${st.agree ? 'checked' : ''}><span>I am ${minAge} or older and I agree to${links}.</span></label>
             <button class="obb" id="obc" disabled>Continue</button>`, el => {
             const inp = q(el, '#obn'), chk = q(el, '#oba'), btn = q(el, '#obc'), err = q(el, '#obe');
             const clean = () => inp.value.trim().replace(/\s+/g, ' ');
-            const upd = () => { st.name = clean(); st.agree = chk.checked; st.nameErr = ''; err.textContent = (st.name && !NAME_RE.test(st.name)) ? 'Use 3 to 16 letters, numbers, spaces, _ - or \'.' : ''; btn.disabled = !(NAME_RE.test(st.name) && st.agree); };
+            const upd = () => { st.name = clean(); st.agree = chk.checked; st.nameErr = ''; err.textContent = st.name ? NAME_MSG(st.name) : ''; btn.disabled = !(NAME_RE.test(st.name) && st.agree); };
             const keep = st.nameErr; inp.oninput = upd; chk.onchange = upd; upd(); if (keep) err.textContent = keep;
             const next = () => { if (!btn.disabled) go(o.hasClass ? 'look' : 'type'); };
             btn.onclick = next; inp.onkeydown = e => { if (e.key === 'Enter') next(); };
@@ -627,7 +628,7 @@ window.LOOK_IMG={"red": "assets/looks/look_img_red.webp", "green": "assets/looks
               else if (e.target.id === 'ob-ok') {
                 ok.disabled = true; ok.textContent = 'Entering the Realm…'; err.textContent = '';
                 let r; try { r = await o.submit({ name: st.name, cls: st.cls, look: st.look }); } catch (x) { r = { error: 'Connection problem. Please try again.' }; }
-                if (r && r.error) { ok.disabled = false; ok.textContent = 'Begin your journey'; if (/name/i.test(r.error)) { st.nameErr = r.error; go('name'); } else err.textContent = r.error; return; }
+                if (r && r.error) { ok.disabled = false; ok.textContent = 'Begin your journey'; if (r.nameErr || /name/i.test(r.error)) { st.nameErr = r.error; go('name'); } else err.textContent = r.error; return; }
                 cur.classList.remove('in'); root.classList.remove('on'); await wait(850); root.remove(); resolve({ name: st.name, cls: st.cls, look: st.look });
               }
             };
@@ -784,9 +785,9 @@ async function runOnboarding(){
  const CL=Object.keys(CLASSES).map(id=>{const c=CLASSES[id],i=clsInfo(c);return{id,name:c.n,desc:c.d,pros:i.P,cons:i.N}});
  await Onboarding.run({classes:CL,looks:['red','green','blue','orange','pink','purple','black','brown','yellow'],lookUrl:id=>window.LOOK_IMG[id],terms:'terms.html',privacy:'privacy.html',
   name:S.name||'',cls:S.cls||null,look:S.look||'black',hasClass:!!S.cls,
-  submit:async d=>{const r=await act('profile',{name:d.name,cls:d.cls,look:d.look,quiet:true});if(r)return{};
-   if(act.err==='Unknown action.'){   // server not updated yet: keep working locally until it is
-    if(!setName(d.name))return{error:'That name is not allowed. Try another.'};
+  submit:async d=>{const ne=await setName(d.name,true);if(ne)return{error:ne,nameErr:true};   // the server checks the name (rules, blocked and reserved words) and stores it
+   const r=await act('profile',{name:d.name,cls:d.cls,look:d.look,quiet:true});if(r)return{};
+   if(act.err==='Unknown action.'){   // no profile action on the server: set the class and look here
     if(!S.cls){const c=await act('setclass',{cls:d.cls,quiet:true});if(!c)return{error:act.err||'Could not set your class.'}}
     S.look=d.look;S.onboarded=true;save();return{}}
    return{error:act.err||'Something went wrong. Try again.'}}});
@@ -1419,8 +1420,16 @@ function hudPlus(){const pt=document.querySelector('.portrait'),c=CLASSES[S.cls]
  if(hf){hf.style.width=pct+'%';hf.style.background=pct>50?'linear-gradient(180deg,#4ee05f,#17a02c 55%,#0c6d1d)':pct>25?'linear-gradient(180deg,#f0cc5a,#c4901e 55%,#855c0e)':'linear-gradient(180deg,#f0705a,#b3301f 55%,#771a10)'}
  if(ht)ht.textContent=(h.downed?'DOWNED · ':'')+hp+' / '+mx+' HP'}
 /* ---- character name (cosmetic) ---- */
-function cleanName(v){v=String(v||'').replace(/\s+/g,' ').trim();return /^[A-Za-z0-9][A-Za-z0-9 '\-]{1,14}[A-Za-z0-9]$/.test(v)?v:null}
-function setName(v){const n=cleanName(v);if(!n){toast('Names are 3-16 letters, numbers, spaces, - or \'.');return false}S.name=n;try{localStorage.setItem('realm_name',n)}catch(e){}save();hud();return true}
+// Names: 5-12 characters, English letters A-Z, numbers and spaces (extra spaces are squeezed). The server checks the same rules plus blocked and reserved words.
+const NAME_MIN=5,NAME_MAX=12,NAME_HINT='5 to 12 letters, numbers and spaces';
+const nameTidy=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+function nameErr(v){const n=nameTidy(v);if(/[^A-Za-z0-9 ]/.test(n))return'Invalid Character';if(n.length<NAME_MIN)return'Not Enough Characters';if(n.length>NAME_MAX)return'Too Many Characters';return''}
+function cleanName(v){return nameErr(v)?null:nameTidy(v)}
+// Saves a new name through the server. Returns '' when it worked, or the message to show.
+async function setName(v,quiet){const e=nameErr(v);if(e){if(!quiet)toast(e);return e}
+ const r=await supCall('name_set',{name:nameTidy(v)});
+ if(!r||r.error||!r.ok){const m=(r&&r.error)||'Could not save your name. Try again.';if(!quiet)toast(m);return m}
+ S.name=r.name;try{localStorage.setItem('realm_name',r.name)}catch(e){}save();hud();try{ccNameRefresh()}catch(e){}return''}
 /* ---- rewards: chest + boss ---- */
 // Server-authoritative: the server verifies the marker, rolls the d20, fights the boss, grants loot and XP. This only shows the answer.
 function retire(it){it.used=true;if(it.key)S.taken[it.key]=it.exp;const i=items.indexOf(it);if(markers[i])markers[i].remove();save()}
@@ -2053,10 +2062,33 @@ function ccBarSet(d,pct,text,low){pct=Math.max(0,Math.min(100,pct));const fl=d.q
  d._p=pct}
 let ccPnKey='',ccTbKey='',ccPB=null,ccEB=null;
 function ccPanelBtn(p,z,i,label,cls,fn){const cw=z[2]/4,b=document.createElement('button');b.className='cbtn '+cls;b.style.cssText='left:'+(z[0]+i*cw+.004)*100+'%;top:'+z[1]*100+'%;width:'+(cw-.008)*100+'%;height:'+z[3]*100+'%';if(label)b.innerHTML=label;b.onclick=fn;p.appendChild(b);return b}
+// ===== CHARACTER NAME ON THE CLASS PLATE: a stretchy nameplate (assets/combat/ui/nameplate.webp) covers the painted class name and shows the character's name.
+// The ends and the middle point keep their shape; only the two plain sections either side of the point stretch to fit the name.
+const CCNM={"antipaladin":[0.3127,0.3017,0.3764,0.0564],"archer":[0.3891,0.2855,0.2209,0.0536],"assassin":[0.3718,0.2358,0.2655,0.0479],"barbarian":[0.3509,0.2959,0.2991,0.0419],"bard":[0.4238,0.4031,0.1309,0.0538],"druid":[0.4219,0.3697,0.1562,0.0546],"healer":[0.4118,0.34,0.1764,0.0598],"monk":[0.4282,0.2673,0.1436,0.0543],"paladin":[0.4009,0.3072,0.1955,0.0556],"scout":[0.4255,0.3506,0.1564,0.0598],"warrior":[0.3936,0.3443,0.2129,0.0501],"wizard":[0.4023,0.1615,0.1865,0.0401]};   // where the class name is painted on each plate [left,top,width,height]
+const NP={ar:2129/527,ends:0.6618,mid:.381,inner:.42,pad:.7,cap:.66};   // plate width/height, the fixed parts' share of the width (both ends + middle point), text centre line, painted-text height / plate height, text inset from each end, cap height / font size
+let ccNpCtx=null,ccNpRO=null;
+function ccNameFit(){const pn=$('ccPN'),cls=(typeof S!=='undefined'&&S.cls)||'',r=CCNM[cls];if(!pn)return;let np=pn.querySelector('.ccnp');
+ if(!r){if(np)np.remove();return}
+ if(!np){np=document.createElement('div');np.className='ccnp';np.innerHTML='<i class="s0"></i><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><b></b>';pn.appendChild(np)}
+ if(!ccNpRO&&window.ResizeObserver){ccNpRO=new ResizeObserver(()=>{try{ccNameFit()}catch(e){}});ccNpRO.observe(pn)}   // refits on rotation, resizing and when the plate first appears
+ const W=pn.clientWidth,Hh=pn.clientHeight;if(!W||!Hh)return;
+ const name=S.name||(CLASSES[cls]?CLASSES[cls].n:''),t=np.querySelector('b');if(t.textContent!==name)t.textContent=name;
+ const th=Math.max(r[3],.048)*Hh,H=th/NP.inner;let fs=th/NP.cap;   // a minimum size so short painted names (Barbarian, Wizard) still get readable text
+ ccNpCtx=ccNpCtx||document.createElement('canvas').getContext('2d');ccNpCtx.font='700 '+fs+'px TPMenu2, Georgia, serif';
+ let tw=ccNpCtx.measureText(name).width;const pad=2*NP.pad*H,maxW=W*.96;
+ let w=Math.max(r[2]*W+pad,tw+pad,H*NP.ar*NP.ends);   // always wide enough to hide the painted class name
+ if(w>maxW){fs*=Math.max(.5,(maxW-pad)/tw);w=maxW}   // very wide names shrink a little instead of running off the plate
+ const cx=(r[0]+r[2]/2)*W,cy=(r[1]+r[3]/2)*Hh;
+ np.style.cssText='left:'+(cx-w/2)+'px;top:'+(cy-NP.mid*H)+'px;width:'+w+'px;height:'+H+'px';
+ const pw=f=>H*NP.ar*f+'px';np.children[0].style.width=pw(0.2442);np.children[2].style.width=pw(0.1738);np.children[4].style.width=pw(0.2438);
+ t.style.fontSize=fs+'px'}
+function ccNameRefresh(){try{ccNameFit()}catch(e){}}
+try{document.fonts&&document.fonts.load('700 20px TPMenu2').then(ccNameRefresh,()=>{})}catch(e){}
 function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn=$('ccPN');
  if(!z){cb.classList.remove('nu','tb');return}
  cb.classList.add('nu');cb.style.setProperty('--ar',z.ar);
  if(ccPnKey!==cls){ccPnKey=cls;pn.innerHTML='<img alt="" draggable="false" src="'+CCUI+'classes/'+cls+'.webp">';ccPB=ccBarMk(z.bar,false);pn.appendChild(ccPB)}
+ ccNameFit();
  pn.querySelectorAll('.cbtn').forEach(x=>x.remove());
  const t=CCT[m.tb];
  if(t){cb.classList.add('tb');cb.style.setProperty('--tar',t.ar);const tk=$('ccTB');
@@ -2080,7 +2112,9 @@ function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn
    and the painted Victory shield appears in the middle of the free space above it, filled in with what the fight gave you:
    row 1 XP, row 2 items, row 3 Rift Shards, row 4 the Codex kill count (Codex fights) or any other loot (potions and so on).
    Classes without their own Continue plate yet get their normal plate dimmed with a Continue button over it. ===== */
-const CCWON={antipaladin:{r:[-0.005331089708355981, -0.0001049996020142601, 1.0059788142823776, 1.0013653990000366],z:[0.2462, 0.3003, 0.503, 0.4306]}};   // class -> Continue plate: r = where the picture sits on the plate [left,top,width,height], z = the Continue tap area
+const CCWON={};   // class -> Continue plate: r = where the picture sits on the plate [left,top,width,height], z = the Continue tap area
+const CCBAN_AR=1742/743,CCBAN_W=.86;   // shared Continue banner (victory/continue.webp): its width/height, and how much of the plate's width it spans
+const CCDIM=new Set([]);   // classes with their own dimmed plate: victory/<class>_dim.webp — add a class here when its art is uploaded, e.g. new Set(['druid'])
 const VIC_ROWS=[[.17,.400,.66,.110],[.17,.520,.66,.112],[.19,.643,.62,.117],[.25,.772,.50,.125]];   // the four rows inside the shield [left,top,width,height]
 (function(){const st=document.createElement('style');st.textContent=[
 '#cc .ccvic{position:absolute;z-index:6;pointer-events:none;aspect-ratio:1232/1015;background:url(assets/combat/ui/victory/victory.webp) center/100% 100% no-repeat;filter:drop-shadow(0 10px 22px #000c);animation:ccvicIn .45s cubic-bezier(.2,1.4,.4,1) both;container-type:inline-size}',
@@ -2088,8 +2122,14 @@ const VIC_ROWS=[[.17,.400,.66,.110],[.17,.520,.66,.112],[.19,.643,.62,.117],[.25
 '#cc .ccvic .vr{position:absolute;display:flex;align-items:center;justify-content:center;gap:.4em;text-align:center;font:700 clamp(11px,6cqw,30px)/1.15 "TPMenu2",Georgia,serif;color:#ffe08a;text-shadow:0 2px 3px #000,0 0 8px #000;overflow:hidden;padding:0 2%;box-sizing:border-box}',
 '#cc .ccvic .vr.sm{font-size:clamp(10px,4.4cqw,22px)}#cc .ccvic .vr.xs{font-size:clamp(9px,3.4cqw,17px)}#cc .ccvic .vr.no{color:#ffe08a55;font-weight:400}',
 '#cc .ccpn.won>img:first-child{filter:brightness(.38) saturate(.55)}#cc .ccpn.won .cbar,#cc .ccpn.won .cbtn,#cc .ccpn.won .ccsov{display:none}',
+'#cc .ccnp{position:absolute;z-index:2;display:flex;pointer-events:none;filter:drop-shadow(0 3px 5px #000b);transition:filter .35s}#cc .ccpn.won .ccnp{filter:brightness(.38) saturate(.55)}',
+'#cc .ccnp i{display:block;height:100%;flex:none;background-image:url(assets/combat/ui/nameplate.webp);background-repeat:no-repeat}#cc .ccnp i+i{margin-left:-1px}#cc .ccnp .s1,#cc .ccnp .s3{flex:1 1 0;min-width:0}',
+'#cc .ccnp .s0{background-size:409.423% 100%;background-position:0.000% 0}#cc .ccnp .s1{background-size:591.389% 100%;background-position:29.395% 0}#cc .ccnp .s2{background-size:575.405% 100%;background-position:50.028% 0}#cc .ccnp .s3{background-size:591.389% 100%;background-position:70.661% 0}#cc .ccnp .s4{background-size:410.212% 100%;background-position:100.000% 0}',
+'#cc .ccnp b{position:absolute;left:0;right:0;top:38.1%;transform:translateY(-50%);text-align:center;white-space:nowrap;font-weight:700;font-family:"TPMenu2",Georgia,serif;line-height:1.15;background:linear-gradient(#fff7dc,#ecd08a 55%,#b88a3e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 0 3px #000c)}',
 '#cc .ccpn .ccwon{position:absolute;z-index:3;display:block;pointer-events:none;-webkit-user-drag:none}',
 '#cc .ccpn .ccwz{position:absolute;z-index:4;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:14px}#cc .ccpn .ccwz:active{background:#fff2}',
+'#cc .ccpn .ccwz.ban{border-radius:0;animation:ccbanIn .5s .2s cubic-bezier(.2,1.5,.4,1) both}#cc .ccpn .ccwz.ban:active{background:transparent}#cc .ccpn .ccwz.ban>img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 8px 14px #000d);transition:filter .1s}#cc .ccpn .ccwz.ban:active>img{filter:drop-shadow(0 8px 14px #000d) brightness(1.25)}',
+'@keyframes ccbanIn{from{transform:translateY(-30%);opacity:0}to{transform:none;opacity:1}}',
 '#cc .ccpn .ccwz.gen{left:28%;top:34%;width:44%;height:24%;background:linear-gradient(#8a1c14,#4a0c08);border:2px solid #d8b56a;color:#f6e6c0;font:700 clamp(14px,6cqw,30px) Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 3px #000;box-shadow:0 6px 16px #000b}',
 '#cc.vic .ccl,#cc.vic .ccb{visibility:hidden}#cc .ccbg,#cc .cctb,#cc .ccn,#cc .cce,#cc .ccms,#cc .cca,#cc .ccfl{transition:filter .35s}#cc.vic .ccbg,#cc.vic .cctb,#cc.vic .ccn,#cc.vic .cce,#cc.vic .ccms,#cc.vic .cca,#cc.vic .ccfl{filter:brightness(.38) saturate(.55)}'
 ].join('');document.head.appendChild(st)})();
@@ -2109,7 +2149,12 @@ function vicApply(m){const pn=$('ccPN');let v=cb.querySelector('.ccvic');
  const V=m.vic,cls=(typeof S!=='undefined'&&S.cls)||'',w=CCWON[cls];cb.classList.add('vic');
  if(cb.classList.contains('nu')){pn.classList.add('won');
   if(w){const im=document.createElement('img');im.className='ccwon';im.alt='';im.draggable=false;im.src='assets/combat/ui/victory/'+cls+'_won.webp?v='+window.__BUILD;im.style.cssText='left:'+w.r[0]*100+'%;top:'+w.r[1]*100+'%;width:'+w.r[2]*100+'%;height:'+w.r[3]*100+'%';pn.appendChild(im)}
-  const z=document.createElement('button');z.className='ccwz'+(w?'':' gen');z.setAttribute('aria-label','Continue');if(w)z.style.cssText='left:'+w.z[0]*100+'%;top:'+w.z[1]*100+'%;width:'+w.z[2]*100+'%;height:'+w.z[3]*100+'%';else z.textContent='CONTINUE';
+  else if(CCDIM.has(cls)){const di=document.createElement('img');di.className='ccwon';di.alt='';di.draggable=false;di.src='assets/combat/ui/victory/'+cls+'_dim.webp?v='+window.__BUILD;di.style.cssText='left:0;top:0;width:100%;height:100%';pn.appendChild(di)}   // this class's own dimmed plate (same canvas as its normal plate)
+  const z=document.createElement('button');z.setAttribute('aria-label','Continue');
+  if(w){z.className='ccwz';z.style.cssText='left:'+w.z[0]*100+'%;top:'+w.z[1]*100+'%;width:'+w.z[2]*100+'%;height:'+w.z[3]*100+'%'}
+  else{const cz=CCZ[cls],bh=CCBAN_W*cz.ar/CCBAN_AR,top=Math.max(0,Math.min(1-bh,cz.btn[1]-bh/2));   // shared banner, centred on the top edge of the button row so it covers the bar and the buttons
+   z.className='ccwz ban';z.style.cssText='left:'+(1-CCBAN_W)/2*100+'%;top:'+top*100+'%;width:'+CCBAN_W*100+'%;height:'+bh*100+'%';
+   z.innerHTML='<img alt="" draggable="false" src="assets/combat/ui/victory/continue.webp?v='+window.__BUILD+'">'}
   z.onclick=e=>{e.stopPropagation();vicApply(null);V.done()};pn.appendChild(z)}
  else cb.classList.remove('vic');   // the old-style screen (no class plate): keep its own Continue button
  if(V.noShield){if(v)v.remove();return}
@@ -2351,8 +2396,8 @@ async function arOp(op,k){return ccOp(op,k)}
 /* ---- class selection + character screen ---- */
 const cl=document.createElement('div');cl.style.cssText='position:absolute;inset:0;z-index:900;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08f8;color:#ead8ac';panel.parentNode.appendChild(cl);
 const lines=c=>{const i=clsInfo(c);return i.P.map(t=>'<div class="qs" style="color:#7be37a">＋ '+t+'</div>').join('')+i.N.map(t=>'<div class="qs" style="color:#ff8a7a">－ '+t+'</div>').join('')};
-function openClass(first){cl.innerHTML='<div class="qh" style="margin-top:6px"><span>Choose Your Class</span>'+(first?'':'<span data-x="1" style="cursor:pointer">✕ Close</span>')+'</div><div class="qcard" style="border-color:#d6b866"><div class="qs" style="color:#ffd27a;font-size:13px;line-height:1.45">🔒 <b>Choose carefully.</b> Your class is locked once you pick it. To change it later you will need a <b>Class Unlock</b> from the Shop.</div></div><div class="qcard"><div class="qs">Character name</div><input id="cName" maxlength="16" placeholder="Your name (3-16 characters)" value="'+(S.name||'')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border:1px solid #6b5a33;border-radius:4px;background:#0b0a08;color:#ffeccb;font:16px Georgia,serif"></div>'+Object.keys(CLASSES).map(k=>'<div class="qcard'+(S.cls===k?' ms':'')+'"><div class="qt"><b><span style="display:inline-block;width:22px;height:22px;vertical-align:middle;margin-right:7px">'+clsIcon(k)+'</span>'+CLASSES[k].n+'</b><span>'+(S.cls===k?'CURRENT':'')+'</span></div><div class="qs">'+CLASSES[k].d+'</div>'+lines(CLASSES[k])+'<button class="qbtn" data-c="'+k+'">Choose '+CLASSES[k].n+'</button></div>').join('');cl.style.display='block';cl.scrollTop=0}
-cl.addEventListener('click',e=>{if(e.target.dataset.x)cl.style.display='none';const k=e.target.dataset.c;if(!k||!CLASSES[k])return;if(S.cls===k)return;if(S.cls&&!(S.cu>0))return toast('Your class is locked. Use a Class Unlock from the Shop to change it.');if(!confirm(S.cls?'Switch to '+CLASSES[k].n+'? This uses 1 Class Unlock. Each class keeps its own level and XP.':'Choose '+CLASSES[k].n+'? Your class will be locked until you use a Class Unlock from the Shop.'))return;const nm=document.getElementById('cName');if((nm&&nm.value.trim())||!S.name){if(!setName(nm?nm.value:''))return}act('setclass',{cls:k}).then(r=>{if(r){cl.style.display='none';invRender();hud();toast('You are now a '+CLASSES[k].n)}})});
+function openClass(first){cl.innerHTML='<div class="qh" style="margin-top:6px"><span>Choose Your Class</span>'+(first?'':'<span data-x="1" style="cursor:pointer">✕ Close</span>')+'</div><div class="qcard" style="border-color:#d6b866"><div class="qs" style="color:#ffd27a;font-size:13px;line-height:1.45">🔒 <b>Choose carefully.</b> Your class is locked once you pick it. To change it later you will need a <b>Class Unlock</b> from the Shop.</div></div><div class="qcard"><div class="qs">Character name</div><input id="cName" maxlength="12" placeholder="Your name (5-12 characters)" value="'+(S.name||'')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border:1px solid #6b5a33;border-radius:4px;background:#0b0a08;color:#ffeccb;font:16px Georgia,serif"></div>'+Object.keys(CLASSES).map(k=>'<div class="qcard'+(S.cls===k?' ms':'')+'"><div class="qt"><b><span style="display:inline-block;width:22px;height:22px;vertical-align:middle;margin-right:7px">'+clsIcon(k)+'</span>'+CLASSES[k].n+'</b><span>'+(S.cls===k?'CURRENT':'')+'</span></div><div class="qs">'+CLASSES[k].d+'</div>'+lines(CLASSES[k])+'<button class="qbtn" data-c="'+k+'">Choose '+CLASSES[k].n+'</button></div>').join('');cl.style.display='block';cl.scrollTop=0}
+cl.addEventListener('click',e=>{if(e.target.dataset.x)cl.style.display='none';const k=e.target.dataset.c;if(!k||!CLASSES[k])return;if(S.cls===k)return;if(S.cls&&!(S.cu>0))return toast('Your class is locked. Use a Class Unlock from the Shop to change it.');if(!confirm(S.cls?'Switch to '+CLASSES[k].n+'? This uses 1 Class Unlock. Each class keeps its own level and XP.':'Choose '+CLASSES[k].n+'? Your class will be locked until you use a Class Unlock from the Shop.'))return;const nm=document.getElementById('cName');(async()=>{if((nm&&nm.value.trim())||!S.name){if(await setName(nm?nm.value:''))return}act('setclass',{cls:k}).then(r=>{if(r){cl.style.display='none';invRender();hud();toast('You are now a '+CLASSES[k].n)}})})()});
 /* ---- inventory / character screen ---- */
 const inv=document.createElement('div');inv.className='qpanel';inv.id='inv';panel.parentNode.appendChild(inv);
 function invToggle(on){inv.classList.toggle('open',on);if(on){heroSec='hub';heroSub={character:'equipped',social:'friends',profile:'classes'};invRender()}}
@@ -3155,11 +3200,11 @@ function heroFriends(){
  o+='<div class="qtabs" style="margin:6px 0">'+tab('friends','Friends '+FR.f.length+'/'+FR.max)+tab('req','Requests'+(FR.inc.length?' ('+FR.inc.length+')':''))+tab('blk','Blocked')+'</div>';
  if(FR.tab==='friends'){if(FR.f.length){const waiting=FR.f.filter(c=>c.gid).length,used=(S.gf&&S.k&&S.gf.d===S.k.daily)?(S.gf.n|0):0;
    o+='<div class="qcard"><div class="qt"><b>Daily gifts</b><span>'+used+' / '+FR.cap+' opened today</span></div><div class="qs">Send each friend one free gift a day. Opening a gift gives you XP. When a friend opens yours, you earn Rift Shards.</div>'+(waiting>1?'<button class="qbtn" data-fr="openall">Open all ('+waiting+')</button>':'')+'</div>'}
-  o+=FR.f.length?FR.f.map(c=>frRow(c,esc(FR_AGO[c.ago]||FR_AGO.older),frWho(c),frGiftBtn(c)+frBtn('remove',c.id,'Remove')+frBtn('block',c.id,'Block',1))).join(''):say('No friends yet. Share your code or enter a friend\'s code above.')}
+  o+=FR.f.length?FR.f.map(c=>frRow(c,esc(FR_AGO[c.ago]||FR_AGO.older),frWho(c),frGiftBtn(c)+frBtn('remove',c.id,'Remove')+frBtn('block',c.id,'Block',1)+frBtn('report',c.id,'Report',1))).join(''):say('No friends yet. Share your code or enter a friend\'s code above.')}
  else if(FR.tab==='req'){
-  o+='<div class="qh"><span>Incoming</span><span>'+FR.inc.length+'</span></div>'+(FR.inc.length?FR.inc.map(c=>frRow(c,'Wants to be friends',frWho(c),frBtn('accept',c.id,'Accept')+frBtn('decline',c.id,'Decline')+frBtn('block',c.id,'Block',1))).join(''):say('No incoming requests.'));
+  o+='<div class="qh"><span>Incoming</span><span>'+FR.inc.length+'</span></div>'+(FR.inc.length?FR.inc.map(c=>frRow(c,'Wants to be friends',frWho(c),frBtn('accept',c.id,'Accept')+frBtn('decline',c.id,'Decline')+frBtn('block',c.id,'Block',1)+frBtn('report',c.id,'Report',1))).join(''):say('No incoming requests.'));
   o+='<div class="qh"><span>Sent</span><span>'+FR.out.length+' / 10</span></div>'+(FR.out.length?FR.out.map(c=>frRow(c,'Waiting',frWho(c),frBtn('remove',c.id,'Cancel request'))).join(''):say('No pending requests. They expire after 30 days.'))}
- else o+=FR.blk.length?FR.blk.map(c=>frRow(c,'Blocked','They cannot send you requests.',frBtn('unblock',c.id,'Unblock'))).join(''):say('Nobody is blocked.');
+ else o+=FR.blk.length?FR.blk.map(c=>frRow(c,'Blocked','They cannot send you requests.',frBtn('unblock',c.id,'Unblock')+frBtn('report',c.id,'Report',1))).join(''):say('Nobody is blocked.');
  return o}
 async function friendsLoad(quiet,nopay){
  if(!quiet){FR.state='loading';invRender()}
@@ -3198,6 +3243,7 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(
  if(a==='gift'){if(FR.busy||!id)return;FR.busy=true;const r=await supCall('friend_gift',{id});FR.busy=false;toast(r&&r.ok?'Gift sent to '+r.name+'!':((r&&r.error)||'Could not send the gift.'));if(r&&r.ok&&r.gid)act('giftsent',{id:r.gid}).catch(()=>{});friendsLoad(true,true);return}
  if(a==='open'||a==='openall'){if(FR.busy)return;FR.busy=true;const r=await act('gift',a==='open'?{op:'claim',id}:{op:'claim'});FR.busy=false;if(r&&r.result&&r.result.lines)toast(r.result.lines.join('  '));friendsLoad(true,true);return}
  const find=l=>l.find(x=>x.id===id),nm=(find(FR.f)||find(FR.inc)||find(FR.out)||find(FR.blk)||{}).name||'this player';
+ if(a==='report'){if(id)openReport(id,nm);return}
  const T={accept:['friend_respond',{id,accept:true},null],decline:['friend_respond',{id,accept:false},null],remove:['friend_remove',{id},null],unblock:['friend_unblock',{id},null],
   block:['friend_block',{id},'Block '+nm+'? They will no longer be able to send you requests, and any friendship ends.']};
  const t=T[a];if(!t||!id||FR.busy)return;
@@ -3206,6 +3252,28 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(
  FR.busy=true;const r=await supCall(t[0],t[1]);FR.busy=false;
  if(!r||r.error||!r.ok)toast((r&&r.error)||'Something went wrong.');else if(a==='accept')toast('You are now friends with '+nm+'!');
  friendsLoad(true)});
+/* ---- Report a player (Friends, Requests and Blocked lists): sends a support ticket; the server works out who it is from the friendship ---- */
+const RP_REASONS=[['name','Offensive name'],['cheat','Cheating'],['harass','Harassment'],['other','Other']];
+const rp=document.createElement('div');rp.style.cssText='position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;padding:16px;background:#000b';document.body.appendChild(rp);
+function openReport(fid,nm){rp.dataset.fid=fid;rp.dataset.why='';
+ rp.innerHTML='<div class="qcard" style="width:min(100%,420px);max-height:90vh;overflow-y:auto;background:#120d07;border:1px solid #8b6937;color:#ead8ac">'
+  +'<div class="qt"><b>Report '+esc(nm)+'</b><span data-rp="x" style="cursor:pointer">✕</span></div>'
+  +'<div class="qs">Your report goes to the support team. '+esc(nm)+' is not told who reported them.</div>'
+  +RP_REASONS.map(([k,t])=>'<button class="qbtn" data-rp="why" data-k="'+k+'" style="margin-top:6px">'+t+'</button>').join('')
+  +'<textarea id="rpTxt" maxlength="1000" placeholder="Anything else we should know? (optional)" style="'+SUPIN+';min-height:80px;resize:vertical"></textarea>'
+  +'<div id="rpErr" style="min-height:1.2em;margin-top:6px;color:#ff8a7a;font:14px Georgia,serif"></div>'
+  +'<button class="qbtn" data-rp="send" style="border-color:#ff5a4d;background:linear-gradient(180deg,#6a1f1a,#2c0f0c)">Send report</button>'
+  +'<button class="qbtn" data-rp="x">Cancel</button></div>';
+ rp.style.display='flex'}
+rp.addEventListener('click',async e=>{if(e.target===rp){rp.style.display='none';return}const b=e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;
+ if(a==='x'){rp.style.display='none';return}
+ if(a==='why'){rp.dataset.why=b.dataset.k;rp.querySelectorAll('[data-rp="why"]').forEach(x=>{const on=x===b;x.style.borderColor=on?'#ffd27a':'';x.style.boxShadow=on?'0 0 10px #ffd27a88':''});return}
+ if(a==='send'){const er=document.getElementById('rpErr');if(!rp.dataset.why){if(er)er.textContent='Pick a reason first.';return}if(rp.dataset.busy)return;
+  rp.dataset.busy='1';b.disabled=true;const t=document.getElementById('rpTxt');
+  const r=await supCall('support_create',{category:'report',fid:+rp.dataset.fid,reason:rp.dataset.why,message:t?t.value.trim():'',meta:{build:window.__BUILD}});
+  rp.dataset.busy='';b.disabled=false;
+  if(!r||r.error||!r.ok){if(er)er.textContent=(r&&r.error)||'Could not send the report.';return}
+  rp.style.display='none';toast('Report sent. Thank you.')}});
 let mailState='idle',mailOpenId=null;
 const mailD=t=>{try{return new Date(t).toLocaleDateString()}catch(x){return''}};
 function heroMail(){
@@ -3585,7 +3653,7 @@ async function deleteAccount(){
  try{await window.realmCloud.sb.auth.signOut()}catch(x){}location.reload()}
 /* ---------- Help & Safety: Support tickets ---------- */
 const SUPIN='width:100%;box-sizing:border-box;margin-top:6px;padding:9px;border-radius:5px;border:1px solid #77552b;background:#120d07;color:#f6e6b4;font:14px Georgia,serif;outline:none';
-const SUP_CATS=[['bug','Bug report'],['account','Account or login'],['shards','Shards or purchases'],['feedback','Feedback or idea'],['other','Other']];
+const SUP_CATS=[['bug','Bug report'],['account','Account or login'],['shards','Shards or purchases'],['feedback','Feedback or idea'],['report','Report a player'],['other','Other']];
 const SUP_ST={open:['Waiting for reply','#e5c77b'],answered:['Reply from support','#6fdc7a'],closed:['Closed','#9a8c66']};
 const supCall=async(action,args)=>{try{const{data,error}=await window.realmCloud.sb.functions.invoke('realm',{body:{action,build:window.__BUILD,...args}});if(error)return{error:'Could not reach support. Check your connection and try again.'};return data||{error:'No response.'}}catch(x){return{error:'Could not reach support. Check your connection and try again.'}}};
 function menuHelp(){
@@ -3826,9 +3894,13 @@ sp.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.di
 /* ---- Character Rename: confirm popup -> rename window. Cancel/No just closes and leaves you where you were. ---- */
 const rn=document.createElement('div');rn.style.cssText='position:absolute;inset:0;z-index:890;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08;color:#ead8ac';panel.parentNode.appendChild(rn);
 function askRename(){showModal('rename',{icon:'✏️',title:'Rename Character?',text:'Do you want to change your character name?\n\nPrice: '+priceTxt(SHOP_PRICE.rename),color:'#e5c77b',primary:SHOP_PRICE.rename>0?'Rename ('+priceTxt(SHOP_PRICE.rename)+')':'Rename (Free)',onPrimary:()=>{hideModal('rename');if(shopSpend(SHOP_PRICE.rename))openRename()},secondary:'Cancel',onSecondary:()=>hideModal('rename')})}
-function openRename(){rn.innerHTML='<div class="qh" style="margin-top:6px"><span>Rename Character</span><span data-r="x" style="cursor:pointer">✕ Close</span></div><div class="qcard"><div class="qs">New name (3-16 letters, numbers, spaces, - or \')</div><input id="rnName" maxlength="16" placeholder="Your name" value="'+esc(S.name||'')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border:1px solid #6b5a33;border-radius:4px;background:#0b0a08;color:#ffeccb;font:16px Georgia,serif"></div><button class="m-btn" data-r="save">Save Name</button><button class="m-btn ghost" data-r="x">Cancel</button>';rn.style.display='block';setTimeout(()=>{const i=document.getElementById('rnName');if(i){i.focus();i.select()}},50)}
+function openRename(forced){rn.dataset.forced=forced?'1':'';rn.innerHTML='<div class="qh" style="margin-top:6px"><span>'+(forced?'Choose a New Name':'Rename Character')+'</span>'+(forced?'':'<span data-r="x" style="cursor:pointer">✕ Close</span>')+'</div>'+(forced?'<div class="qcard"><div class="qs">'+(forced==='reset'?'Your character name was reset by the support team. Please choose a new name to keep playing.':'Name rules have changed and your current name no longer fits them. Please choose a new name to keep playing.')+'</div></div>':'')+'<div class="qcard"><div class="qs">New name ('+NAME_HINT+')</div><input id="rnName" maxlength="12" placeholder="Your name" value="'+(forced?'':esc(S.name||''))+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border:1px solid #6b5a33;border-radius:4px;background:#0b0a08;color:#ffeccb;font:16px Georgia,serif"></div><button class="m-btn" data-r="save">Save Name</button><div id="rnErr" style="min-height:1.2em;margin:6px 2px 0;color:#ff8a7a;font:14px Georgia,serif"></div>'+(forced?'':'<button class="m-btn ghost" data-r="x">Cancel</button>')+'';rn.style.display='block';setTimeout(()=>{const i=document.getElementById('rnName');if(i){i.focus();i.select()}},50)}
 rn.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='x'){rn.style.display='none';return}
- const i=document.getElementById('rnName');if(i&&setName(i.value)){rn.style.display='none';toast('Your name is now '+S.name);}});
+ if(b.dataset.r!=='save'||rn.dataset.busy)return;const i=document.getElementById('rnName'),er=document.getElementById('rnErr');if(!i)return;
+ rn.dataset.busy='1';b.disabled=true;setName(i.value,true).then(m=>{rn.dataset.busy='';b.disabled=false;if(m){if(er)er.textContent=m;return}rn.style.display='none';rn.dataset.forced='';toast('Your name is now '+S.name)})});
+rn.addEventListener('input',e=>{if(e.target&&e.target.id==='rnName'){const er=document.getElementById('rnErr');if(er)er.textContent=e.target.value.trim()?nameErr(e.target.value):''}});
+// On launch: the server says whether this player must pick a new name (staff reset, or an old name that breaks the new rules)
+window.nameStatusCheck=async function(){if(!S.onboarded&&!S.cls)return;const r=await supCall('name_status');if(r&&r.ok&&(r.rename||!S.name)){S.name='';hud();openRename(r.why==='reset'?'reset':'rules')}};
 /* ---- Switch Class window (Character screen) ---- */
 const sw=document.createElement('div');sw.style.cssText='position:absolute;inset:0;z-index:880;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08;color:#ead8ac';panel.parentNode.appendChild(sw);
 function switchRender(){const o=shopOwned();sw.innerHTML='<div class="qh" style="margin-top:6px"><span>Switch Class</span><span data-w="x" style="cursor:pointer">✕ Close</span></div><div class="cgrid">'
@@ -4435,7 +4507,7 @@ async function begin(session){if(started)return;started=true;uid=session.user.id
   const sr=await api('sync');if(sr.error)throw new Error(sr.error);   // XP, loot and quests come from the server, never from the saved file
   let cur=null;try{cur=JSON.parse(localStorage.getItem(QK))}catch(e){}localStorage.setItem(QK,JSON.stringify({...(cur||{}),...sr.core}));                                     // (an old unowned local save is adopted by the first account)
  }catch(e){started=false;busyUi(false);say(e&&e.message&&e.message.length<120?e.message:'Could not load your save. Check your connection and try again.',1);return}
- window.realmCloud={queue,flush,signOut,api,sb,uid:()=>uid};el('auth').style.display='none';try{window.showLoadScreen&&window.showLoadScreen()}catch(e){}window.startRealm();setTimeout(()=>{try{window.friendLinkCheck&&window.friendLinkCheck()}catch(e){}},3500)}
+ window.realmCloud={queue,flush,signOut,api,sb,uid:()=>uid};el('auth').style.display='none';try{window.showLoadScreen&&window.showLoadScreen()}catch(e){}window.startRealm();setTimeout(()=>{try{window.friendLinkCheck&&window.friendLinkCheck()}catch(e){}try{window.nameStatusCheck&&window.nameStatusCheck()}catch(e){}},3500)}
 async function run(fn){if(busy)return;busy=true;busyUi(true);say('');try{await fn()}catch(e){say(e.message||'Something went wrong.',1)}busy=false;if(!started)busyUi(false)}
 const creds=()=>{const email=el('aEmail').value.trim(),password=el('aPass').value;if(!email||password.length<8)throw new Error('Enter your email and a password of 8+ characters.');return{email,password}};
 el('aGoogle').onclick=()=>run(async()=>{const{data,error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:back,skipBrowserRedirect:true}});if(error)throw error;if(data&&data.url){window.location.replace(data.url);await new Promise(()=>{})}});
