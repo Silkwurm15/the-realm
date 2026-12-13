@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.961';window.__BUILD=B;
+(function(){var B='1.962';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2014,7 +2014,7 @@ const ccs=document.createElement('style');ccs.textContent=[
 '#cc.nu .ccpn{display:block}#cc.nu .ccfl{display:block}',
 '#cc .cctb{position:relative;z-index:2;flex:none;width:min(100%,560px,calc(30vh*var(--tar,2.8)));aspect-ratio:var(--tar,2.8);margin-top:calc(env(safe-area-inset-top,0px) + 26px)}',
 '#cc .cctb>img,#cc .ccpn>img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}',
-'#cc .ccfl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:86px;aspect-ratio:485/230;border:0;background:url('+CCA+'ui_btn_blue.webp) center/100% 100% no-repeat;color:#fff4d0;font:700 15px Georgia,serif;text-shadow:0 2px 3px #000;letter-spacing:.04em;text-transform:uppercase;padding:0}#cc .ccfl:active{transform:scale(.95)}#cc .ccfl:disabled{filter:grayscale(.85) brightness(.7)}',
+'#cc .ccfl{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 6px);right:8px;width:128px;aspect-ratio:657/200;border:0;background:url(assets/combat/ui/flee.webp) center/100% 100% no-repeat;color:transparent;font-size:0;text-shadow:none;padding:0;filter:drop-shadow(0 3px 5px #000a)}#cc .ccfl:active{transform:scale(.95)}#cc .ccfl:disabled{filter:grayscale(.85) brightness(.7) drop-shadow(0 3px 5px #000a)}',
 '#cc.nu .ccl{min-height:3.5em;max-height:6.6em;font-size:13px;margin:2px 0 4px;padding:6px 10px}#cc.nu .ccl b{font-size:14px}',
 '#cc.nu .ccb{margin:0 0 4px}',
 '#cc .ccpn{position:relative;z-index:3;flex:none;width:min(100%,560px,calc(46vh*var(--ar,1.3)));aspect-ratio:var(--ar,1.3);margin-bottom:env(safe-area-inset-bottom,0px);container-type:inline-size}',
