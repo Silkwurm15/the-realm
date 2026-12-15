@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.963';window.__BUILD=B;
+(function(){var B='1.964';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -4662,27 +4662,46 @@ const mult=()=>rt.contains('fx-low')?.5:1;
 function mk(){const c=document.createElement('canvas');c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';c.setAttribute('aria-hidden','true');modal.appendChild(c);return c}
 function fit(){if(!cv)return;const d=devicePixelRatio||1,w=modal.clientWidth,h=modal.clientHeight;cv.width=Math.max(1,w*d);cv.height=Math.max(1,h*d);x.setTransform(d,0,0,d,0,0)}
 function star(px,py,r,a){if(a<.02)return;x.globalAlpha=a;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'#fff8d0');g.addColorStop(.3,'rgba(255,215,90,.6)');g.addColorStop(1,'rgba(255,190,50,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();x.strokeStyle='#fff6c8';x.lineWidth=1.2;x.beginPath();x.moveTo(px-r*1.6,py);x.lineTo(px+r*1.6,py);x.moveTo(px,py-r*1.6);x.lineTo(px,py+r*1.6);x.stroke()}
-function flame(px,py,s,t,seed){const n=Math.sin(t*9+seed)*.5+Math.sin(t*14.3+seed*2)*.3+Math.sin(t*23+seed*3)*.2,k=1+.18*n;
- let g=x.createRadialGradient(px,py,0,px,py,s*5*k);g.addColorStop(0,'rgba(255,150,40,.35)');g.addColorStop(1,'rgba(255,100,20,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,s*5*k,0,6.283);x.fill();
- const sw=Math.sin(t*6+seed)*s*.25;
- [['rgba(255,110,20,.75)',1,1],['rgba(255,190,60,.85)',.65,.8],['rgba(255,245,190,.9)',.32,.55]].forEach(([c,sc,hh])=>{x.fillStyle=c;x.beginPath();x.ellipse(px+sw*sc,py-s*.5*k*hh,s*.55*sc*(1+.08*n),s*1.1*k*sc,0,0,6.283);x.fill()})}
+/* Flames: the painted flames themselves are animated. Each flame is cut from the art, bent sideways in thin strips (more at the tip, none at the bowl), stretched a little up and down,
+   feathered at the edges and laid back over the painting, so it moves like fire instead of a drawn blob. A soft light pulse and a few sparks go on top. */
+const ARTSRC={chest:'assets/loot/tc_chest_v2.webp',loot:'assets/loot/tc_loot_v2.webp'},AIMG={};
+function aimg(sk){let i=AIMG[sk];if(!i){i=AIMG[sk]=new Image();i.src=ARTSRC[sk]}return i.complete&&i.naturalWidth?i:null}
+const oc=document.createElement('canvas'),ox=oc.getContext('2d');
+function flame(img,G,f,t,seed){const sc=G.w/1024,d=devicePixelRatio||1,[fx,fb,hw,fh]=f;
+ const sx=fx-hw*1.35,sy=fb-fh*1.2,sw=hw*2.7,sh=fh*1.2+2,k=sc*d,W=Math.ceil(sw*k),H=Math.ceil(sh*k);if(W<2||H<2)return;
+ if(oc.width<W||oc.height<H){oc.width=Math.max(oc.width,W);oc.height=Math.max(oc.height,H)}
+ ox.setTransform(1,0,0,1,0,0);ox.globalCompositeOperation='source-over';ox.clearRect(0,0,oc.width,oc.height);
+ const n=Math.sin(t*7.3+seed)*.5+Math.sin(t*12.9+seed*2.1)*.3+Math.sin(t*19.7+seed*3.3)*.2,st=1+.07*n,step=2;
+ for(let y=sy;y<fb;y+=step){const u=(fb-y)/fh,amp=hw*.11*Math.min(1,u*1.1)*Math.min(1,u*1.1);
+  const dx=(Math.sin(t*6.1-y*.11+seed)*.65+Math.sin(t*10.7-y*.19+seed*1.7)*.35)*amp,ny=fb-(fb-y)*st;
+  ox.drawImage(img,sx,y,sw,step,(sx+dx-sx)*k,(ny-sy)*k,sw*k,step*st*k+1)}
+ ox.globalCompositeOperation='destination-in';ox.setTransform(1,0,0,(fh*1.25)/(hw*1.5),0,0);
+ const cxo=(fx-sx)*k,cyo=((fb-fh*.5)-sy)*k/((fh*1.25)/(hw*1.5)),R0=hw*1.3*k;
+ const g=ox.createRadialGradient(cxo,cyo,0,cxo,cyo,R0);g.addColorStop(0,'#000');g.addColorStop(.6,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ox.fillStyle=g;ox.fillRect(0,0,W,H/((fh*1.25)/(hw*1.5))+R0);
+ ox.setTransform(1,0,0,1,0,0);
+ const X0=G.cx+sx*sc,Y0=G.cy+sy*sc;
+ x.globalCompositeOperation='source-over';x.globalAlpha=1;x.drawImage(oc,0,0,W,H,X0,Y0,W/d,H/d);
+ const fl=.5+.5*n;x.globalCompositeOperation='lighter';x.globalAlpha=.06+.12*fl;x.drawImage(oc,0,0,W,H,X0,Y0,W/d,H/d);   // the flame brightens and dims a little
+ const px=G.cx+fx*sc,py=G.cy+(fb-fh*.45)*sc,r=hw*3.2*sc;x.globalAlpha=1;
+ const hg=x.createRadialGradient(px,py,0,px,py,r);hg.addColorStop(0,'rgba(255,150,50,'+(.06+.07*fl)+')');hg.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=hg;x.fillRect(px-r,py-r,r*2,r*2)}   // warm light on the wall
 const ZONES=[[.38,.62,.325,.36,2],[.02,.34,.42,.52,4],[.62,.98,.42,.50,3],[0,.15,.60,.72,1.5],[.88,1,.62,.72,1],[0,.32,.86,1,3],[.72,1,.85,1,3]];
-const TORCH=[[.093,.19,1.5],[.904,.19,1.5],[.291,.231,.8],[.705,.231,.8],[.372,.182,.5],[.416,.202,.4],[.589,.204,.4],[.627,.182,.5]],CTORCH=[[.098,.196,1.5],[.908,.198,1.5]];
+const TORCH=[[102,297,40,105],[935,298,36,100],[300,362,14,38],[722,360,14,38],[381,280,10,26],[426,316,8,20],[603,316,8,20],[645,280,10,26]],CTORCH=[[108,312,48,120],[932,316,40,105]];   // art px of the painted flames: [center x, bowl rim y, half width, height]
 function geo(sk,r,mr){const A=ART[sk],ar=A.H/A.W,W=r.width,H=r.height,aw=Math.min(W,H/ar),ah=aw*ar;return{cx:r.left-mr.left+(W-aw)/2,cy:r.top-mr.top+(H-ah)/2,w:aw,h:ah}}
 function coins(t,G){const{cx,cy,w,h}=G,p=.5+.5*Math.sin(t*1.6);x.globalCompositeOperation='lighter';
  const gy=cy+h*.34;let g=x.createRadialGradient(cx+w*.5,gy,0,cx+w*.5,gy,w*.3);g.addColorStop(0,'rgba(255,190,60,'+(.12+.12*p)+')');g.addColorStop(1,'rgba(255,160,30,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(cx,gy-w*.3,w,w*.6);
  glints.forEach(q=>star(cx+q.u*w,cy+q.v*h,q.r*w,Math.pow(Math.max(0,Math.sin(t*q.s+q.p)),10)));
  x.globalCompositeOperation='source-over';x.globalAlpha=1}
-function torches(t,dt,G,L){const{cx,cy,w,h}=G;x.globalCompositeOperation='lighter';x.globalAlpha=1;
- (L||TORCH).forEach((q,i)=>{const px=cx+q[0]*w,py=cy+q[1]*h;flame(px,py,w*.014*q[2],t,i*1.7);if(R()<dt*5*mult())embers.push({x:px,y:py-w*.01,vx:(R()-.5)*.02*w,vy:(-.04-R()*.06)*w,l:0,m:1.2+R()*1.6,r:w*(.0015+R()*.003)})});
- for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.l+=dt;e.x+=e.vx*dt+Math.sin(t*3+i)*.15;e.y+=e.vy*dt;if(e.l>e.m){embers.splice(i,1);continue}x.globalAlpha=1-e.l/e.m;x.fillStyle='#ffb347';x.beginPath();x.arc(e.x,e.y,e.r,0,6.283);x.fill()}
+function torches(t,dt,G,L,sk){const img=aimg(sk),sc=G.w/1024;
+ (L||TORCH).forEach((f,i)=>{if(img)flame(img,G,f,t,i*1.7);if(f[2]>=30&&R()<dt*2.5*mult())embers.push({x:G.cx+(f[0]+(R()-.5)*f[2])*sc,y:G.cy+(f[1]-f[3]*.7)*sc,vx:(R()-.5)*14*sc,vy:(-25-R()*30)*sc,l:0,m:.9+R()*1.3,r:(.8+R()*1.4)*sc})});
+ x.globalCompositeOperation='lighter';
+ for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.l+=dt;e.x+=e.vx*dt+Math.sin(t*3+i)*.15;e.y+=e.vy*dt;if(e.l>e.m){embers.splice(i,1);continue}x.globalAlpha=(1-e.l/e.m)*.9;x.fillStyle='#ffc46a';x.beginPath();x.arc(e.x,e.y,e.r,0,6.283);x.fill()}
  x.globalCompositeOperation='source-over';x.globalAlpha=1}
 function frame(ms){const t=ms/1000,dt=Math.min(.05,t-last||.016);last=t;
  const w=modal.clientWidth,h=modal.clientHeight;if(!w){raf=requestAnimationFrame(frame);return}
  if(cv.width!==Math.round(w*(devicePixelRatio||1)))fit();
  x.clearRect(0,0,w,h);
  const card=modal.firstElementChild,G=geo(card.dataset.skin==='loot'?'loot':'chest',card.getBoundingClientRect(),modal.getBoundingClientRect());
- if(mode==='coins'){torches(t,dt,G,CTORCH);coins(t,G)}else torches(t,dt,G);
+ if(mode==='coins'){torches(t,dt,G,CTORCH,'chest');coins(t,G)}else torches(t,dt,G,TORCH,'loot');
  raf=requestAnimationFrame(frame)}
 function stop(){cancelAnimationFrame(raf);raf=0;embers=[];if(cv)x.clearRect(0,0,cv.width,cv.height)}
 function start(){if(!cv){cv=mk();x=cv.getContext('2d')}fit();
