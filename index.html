@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.967';window.__BUILD=B;
+(function(){var B='1.968';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2397,7 +2397,7 @@ const bzs=document.createElement('style');bzs.textContent=[
 '#bzS{z-index:1650;background:#05070a}',
 '#bzS .bzbg{position:absolute;left:-8%;right:-8%;top:-8%;bottom:-8%;background:#0a0d10 center/cover no-repeat;filter:blur(18px) brightness(.5)}',
 '#bzS .bzart{position:absolute;left:50%;top:50%;width:min(100vw,calc(100dvh*2/3));aspect-ratio:2/3;transform:translate(-50%,-50%);background:center/100% 100% no-repeat}',
-'#bzS button.bzgo{position:absolute;border:0;background:transparent;border-radius:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}#bzS button.bzgo:active{background:#fff3}#bzS button.bzgo:disabled{background:#0007}',
+'#bzS button.bzgo{position:absolute;border:0;background-color:transparent;background-repeat:no-repeat;border-radius:30px;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0;outline:0;transition:transform .09s ease-out,filter .09s ease-out;-webkit-mask-image:radial-gradient(closest-side,#000 80%,#0000 100%);mask-image:radial-gradient(closest-side,#000 80%,#0000 100%)}#bzS button.bzgo:active{transform:scale(.94);filter:brightness(.8)}#bzS button.bzgo:disabled{transform:scale(.96);filter:brightness(.72) saturate(.85);cursor:default}',
 '#bzS .bzerr{position:absolute;left:6%;right:6%;bottom:3%;min-height:1.3em;text-align:center;color:#ffb3a0;font-size:15px;text-shadow:0 1px 3px #000,0 0 8px #000}',
 '#bzS .bzx{position:absolute;z-index:3;top:10px;right:12px;width:42px;height:42px;border-radius:50%;border:1px solid #b99a52;background:#0a0704cc;color:#ffe9b0;font-size:22px;cursor:pointer}'
 ].join('');document.head.appendChild(bzs);
@@ -2414,7 +2414,8 @@ bzS.querySelector('.bzgo').onclick=async function(){const b=this,er=bzS.querySel
   er.textContent=msg;if(/cold|nothing here/i.test(msg))setTimeout(bzHide,2500)}   // the message shows here, on top of the screen, so it cannot be missed
  finally{b.disabled=false}};
 const BZ_HOT={great_mother_tree:[.07,.67,.87,.16],green_grove:[.09,.625,.82,.155],whispering_hollow:[.06,.62,.88,.16],old_hunters_camp:[.12,.70,.78,.14],thornveil_clearing:[.05,.61,.91,.19]};   // where the painted CONTINUE sits on each 1024 x 1536 picture (x, y, width, height as fractions)
-function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,''),u='url('+CCA+'trail_'+loc+'.webp)',h=BZ_HOT[loc]||BZ_HOT.green_grove,b=bzS.querySelector('.bzgo');bzS.querySelector('.bzbg').style.backgroundImage=u;bzS.querySelector('.bzart').style.backgroundImage=u;b.style.cssText='left:'+h[0]*100+'%;top:'+h[1]*100+'%;width:'+h[2]*100+'%;height:'+h[3]*100+'%';bzS.querySelector('.bzerr').textContent='';bzS.style.display='flex'}
+/* the Continue button carries its own copy of the painted CONTINUE, so pressing it sinks the painted button itself (no box) */
+function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,''),u='url('+CCA+'trail_'+loc+'.webp)',h=BZ_HOT[loc]||BZ_HOT.green_grove,b=bzS.querySelector('.bzgo');bzS.querySelector('.bzbg').style.backgroundImage=u;bzS.querySelector('.bzart').style.backgroundImage=u;b.style.cssText='left:'+h[0]*100+'%;top:'+h[1]*100+'%;width:'+h[2]*100+'%;height:'+h[3]*100+'%;background-image:'+u+';background-size:'+(100/h[2])+'% '+(100/h[3])+'%;background-position:'+(h[2]<1?100*h[0]/(1-h[2]):0)+'% '+(h[3]<1?100*h[1]/(1-h[3]):0)+'%';bzS.querySelector('.bzerr').textContent='';bzS.style.display='flex'}
 async function bzOpenUnused(it){if(it.used||it.busy)return;if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));it.busy=true;
  try{const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL}));if(r&&r.result&&r.result.bz)bzShow(r.result.bz)}finally{it.busy=false}}
 async function cbOp(op,k){return ccOp(op,k)}   // every blow is resolved on the server
