@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.966';window.__BUILD=B;
+(function(){var B='1.967';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1971,6 +1971,97 @@ function sqnGo(){const o=SQN.o;if(!o)return;SQN.o=null;sqnHide();if(o.onGo)o.onG
 const mimicArt=strong=>{const B=strong?'#3d2a52':'#7a4a1f',D=strong?'#24162f':'#4a2b10',G=strong?'#b8a0d8':'#d6b050',E=strong?'#ff3b30':'#ffd83a',T='#f6f1e3',sp=strong?'<path d="M45 22l8-24 8 24zM85 14l10-30 10 30zM125 22l8-24 8 24z" fill="'+G+'"/>':'',tt=(a,y,d,n)=>Array.from({length:n},(_,i)=>'<path d="M'+(a+i*22)+' '+y+'l7 '+d+' 7 '+(-d)+'z" fill="'+T+'"/>').join('');
  return'<svg viewBox="0 0 200 150" width="100%" style="max-width:230px"><ellipse cx="100" cy="142" rx="78" ry="6" fill="#0007"/><rect x="30" y="82" width="140" height="54" rx="7" fill="'+B+'" stroke="'+D+'" stroke-width="3"/><rect x="30" y="104" width="140" height="9" fill="'+G+'"/><rect x="92" y="98" width="16" height="20" rx="3" fill="'+G+'" stroke="'+D+'" stroke-width="2"/><ellipse cx="100" cy="83" rx="70" ry="13" fill="#2b0a12"/><path d="M78 84q22 36 44 0z" fill="#d6304a"/>'+tt(40,84,-17,7)+sp+'<path d="M28 62Q28 12 100 12T172 62z" fill="'+B+'" stroke="'+D+'" stroke-width="3"/><path d="M28 40Q100 28 172 40" stroke="'+G+'" stroke-width="7" fill="none"/>'+tt(37,62,17,7)+'<circle cx="72" cy="40" r="11" fill="'+E+'" stroke="#000" stroke-width="2"/><circle cx="128" cy="40" r="11" fill="'+E+'" stroke="#000" stroke-width="2"/><rect x="70" y="32" width="4" height="16" rx="2" fill="#000"/><rect x="126" y="32" width="4" height="16" rx="2" fill="#000"/><path d="M58 26l26 8M142 26l-26 8" stroke="#000" stroke-width="4"/></svg>'};
 /* ===== COMBAT SCREEN (one screen for every fight: mimics, Dark Lairs, quests, Arcane Rift beasts, the Arena). Everything it shows comes from the server. ===== */
+/* ===== CREATURE RIGS (skeletal animation for Codex creatures). One shared player for every screen that shows a rigged creature.
+   Files: assets/combat/rigs/<id>/rig.json (Spine 4.1 subset: bones, region + weighted mesh slots, rotate/translate/scale/rgba/attachment/deform timelines)
+   plus the part pictures next to it and poster.webp (the still picture shown while loading, and kept if WebGL is missing).
+   RigPlayer.html(id) gives the markup; RigPlayer.mount(el) starts it. Animations: idle (loop), attack (then back to idle), death (holds the last frame). ===== */
+const RigPlayer=(()=>{const BASE='assets/combat/rigs/',IDS=new Set(['wolf','wisp','rabbit','beetle','boar']),cache={},live=new Set();
+ const PAD=[.30,.22,.30,.08];   // room around the still picture for lunges and tendrils: left, top, right, bottom (fraction of its size)
+ function load(id){if(cache[id])return cache[id];const v='?v='+(window.__BUILD||'');
+  return cache[id]=fetch(BASE+id+'/rig.json'+v).then(r=>{if(!r.ok)throw new Error('rig '+r.status);return r.json()}).then(d=>Promise.all(d.files.map(f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([f.replace(/\.\w+$/,''),im]);im.onerror=()=>no(new Error('rig part '+f));im.src=BASE+id+'/'+f+v}))).then(L=>{d.img=Object.fromEntries(L);return d})).catch(e=>{delete cache[id];throw e})}
+ function html(id){return'<span class="rgw" data-rig="'+id+'"><img class="rgp" alt="" draggable="false" src="'+BASE+id+'/poster.webp?v='+(window.__BUILD||'')+'"></span>'}
+ function has(id){return IDS.has(id)}
+ function make(wrap,D){const RIG=D.rig,BOX=D.box,TRACK1=D.track1,bones={},BL=RIG.bones.map(b=>b.name),slotA={},slotD={},slotAt={};
+  RIG.bones.forEach(b=>bones[b.name]=Object.assign({x:0,y:0,rotation:0,scaleX:1,scaleY:1},b));
+  const cv=document.createElement('canvas');cv.className='rgc';
+  cv.style.cssText='position:absolute;pointer-events:none;left:0;top:0;width:1px;height:1px';const img=wrap.querySelector('.rgp');let lay='';
+  function place(){const L=img.offsetLeft,T=img.offsetTop,W=img.offsetWidth,H=img.offsetHeight,k=L+','+T+','+W+','+H;if(k===lay)return;lay=k;   // the canvas sits over the still picture, PAD bigger on each side
+   cv.style.left=(L-PAD[0]*W)+'px';cv.style.top=(T-PAD[1]*H)+'px';cv.style.width=(W*(1+PAD[0]+PAD[2]))+'px';cv.style.height=(H*(1+PAD[1]+PAD[3]))+'px'}
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:true});if(!gl)return null;
+  function bz(a,b,t,ch,f){const c=a.curve;if(!c||typeof c==='string')return c==='stepped'?a[f]:a[f]+(b[f]-a[f])*(t-a.time)/(b.time-a.time);
+   const x1=c[ch*4],y1=c[ch*4+1],x2=c[ch*4+2],y2=c[ch*4+3],v0=a[f],v1=b[f];let lo=0,hi=1,s=.5;
+   for(let k=0;k<22;k++){s=(lo+hi)/2;const u=1-s,x=u*u*u*a.time+3*u*u*s*x1+3*u*s*s*x2+s*s*s*b.time;if(x<t)lo=s;else hi=s}
+   const u=1-s;return u*u*u*v0+3*u*u*s*y1+3*u*s*s*y2+s*s*s*v1}
+  function ev(K,t,f,ch){if(t<=K[0].time)return K[0][f];const n=K.length;if(t>=K[n-1].time)return K[n-1][f];
+   let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(K[m].time<=t)lo=m;else hi=m}return bz(K[lo],K[hi],t,ch,f)}
+  if(!RIG._norm){RIG._norm=1;const DEF={rotate:{value:0},translate:{x:0,y:0},scale:{x:1,y:1}};   // Spine leaves out default values: fill them in once
+   for(const an in RIG.animations){const A=RIG.animations[an];for(const b in A.bones||{})for(const k in A.bones[b])A.bones[b][k].forEach(x=>{x.time=x.time||0;Object.keys(DEF[k]||{}).forEach(f=>{if(x[f]==null)x[f]=DEF[k][f]})});
+    for(const s in A.slots||{})for(const k in A.slots[s])A.slots[s][k].forEach(x=>{x.time=x.time||0});const DF=(A.deform||{}).default||{};for(const s in DF)for(const k in DF[s])DF[s][k].forEach(x=>{x.time=x.time||0});(A.events||[]).forEach(x=>{x.time=x.time||0})}}
+  const aOf=c=>parseInt(c.slice(6,8),16)/255;
+  function evA(K,t){if(t<=(K[0].time||0))return aOf(K[0].color);const n=K.length;if(t>=K[n-1].time)return aOf(K[n-1].color);let i=0;while(K[i+1].time<t)i++;const a=K[i],b=K[i+1],f=(t-(a.time||0))/(b.time-(a.time||0));return aOf(a.color)+(aOf(b.color)-aOf(a.color))*f}
+  function reset(){for(const n in bones){const b=bones[n];b.ax=b.x;b.ay=b.y;b.ar=b.rotation;b.asx=b.scaleX;b.asy=b.scaleY}for(const s of RIG.slots){slotD[s.name]=null;slotAt[s.name]=s.attachment;slotA[s.name]=s.color?aOf(s.color):1}}
+  function apply(an,t){const A=RIG.animations[an];if(!A)return;
+   for(const n in A.bones||{}){const b=bones[n],tl=A.bones[n];if(!b)continue;
+    if(tl.rotate)b.ar=b.rotation+ev(tl.rotate,t,'value',0);
+    if(tl.translate){b.ax=b.x+ev(tl.translate,t,'x',0);b.ay=b.y+ev(tl.translate,t,'y',1)}
+    if(tl.scale){b.asx=b.scaleX*ev(tl.scale,t,'x',0);b.asy=b.scaleY*ev(tl.scale,t,'y',1)}}
+   for(const n in A.slots||{}){if(A.slots[n].rgba)slotA[n]=evA(A.slots[n].rgba,t);const ak=A.slots[n].attachment;if(ak){let nm=ak[0].name;for(const k of ak){if((k.time||0)<=t)nm=k.name;else break}slotAt[n]=nm}}
+   const DF=(A.deform||{}).default||{};
+   for(const n in DF){const ks=DF[n][Object.keys(DF[n])[0]];if(t<(ks[0].time||0)&&!(ks[0].vertices&&ks[0].vertices.some(v=>v)))continue;let a,b,f;
+    if(t<=(ks[0].time||0)){a=b=ks[0];f=0}else if(t>=ks[ks.length-1].time){a=b=ks[ks.length-1];f=0}else{let i=0;while(ks[i+1].time<t)i++;a=ks[i];b=ks[i+1];f=(t-(a.time||0))/(b.time-(a.time||0))}
+    const off=a.offset||0,va=a.vertices||[],vb=b.vertices||[],offb=b.offset||0,L=Math.max(off+va.length,offb+vb.length),o=slotD[n]&&slotD[n].length===L?slotD[n]:new Float32Array(L);
+    for(let i=0;i<L;i++){const x=va[i-off]||0,y=vb[i-offb]||0;o[i]=x+(y-x)*f}slotD[n]=o}}
+  function snap(){const o={};for(const n in bones){const b=bones[n];o[n]=[b.ax,b.ay,b.ar,b.asx,b.asy]}return[o,Object.assign({},slotA)]}
+  function world(b){const r=b.ar*Math.PI/180,c=Math.cos(r),s=Math.sin(r),l=[c*b.asx,-s*b.asy,s*b.asx,c*b.asy,b.ax,b.ay];
+   if(!b.parent){b.w=l;return}const P=bones[b.parent].w;b.w=[P[0]*l[0]+P[1]*l[2],P[0]*l[1]+P[1]*l[3],P[2]*l[0]+P[3]*l[2],P[2]*l[1]+P[3]*l[3],P[0]*l[4]+P[1]*l[5]+P[4],P[2]*l[4]+P[3]*l[5]+P[5]]}
+  const durs={};const dur=an=>{if(durs[an]!=null)return durs[an];let d=0;const A=RIG.animations[an];if(!A)return 0;const DF=(A.deform||{}).default||{};
+   for(const s in DF)for(const k in DF[s])d=Math.max(d,DF[s][k][DF[s][k].length-1].time||0);for(const b in A.bones||{})for(const k in A.bones[b])d=Math.max(d,A.bones[b][k][A.bones[b][k].length-1].time||0);
+   for(const s in A.slots||{})for(const k in A.slots[s])d=Math.max(d,(A.slots[s][k][A.slots[s][k].length-1].time||0)+(k==='attachment'?1/24:0));return durs[an]=d};
+  const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;attribute vec2 t;uniform vec4 v;varying vec2 q;void main(){q=t;gl_Position=vec4(p*v.xy+v.zw,0.,1.);}'));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 q;uniform sampler2D s;uniform float a;void main(){gl_FragColor=texture2D(s,q)*a;}'));gl.linkProgram(pr);gl.useProgram(pr);
+  const LP=gl.getAttribLocation(pr,'p'),LT=gl.getAttribLocation(pr,'t'),UV=gl.getUniformLocation(pr,'v'),UA=gl.getUniformLocation(pr,'a'),vb=gl.createBuffer(),ib=gl.createBuffer();
+  gl.enableVertexAttribArray(LP);gl.enableVertexAttribArray(LT);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  gl.vertexAttribPointer(LP,2,gl.FLOAT,false,16,0);gl.vertexAttribPointer(LT,2,gl.FLOAT,false,16,8);gl.enable(gl.BLEND);
+  const tex={};gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  for(const n in D.img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,D.img[n]);
+   [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));tex[n]=t}
+  const att=RIG.skins[0].attachments,QI=new Uint16Array([0,1,2,0,2,3]),buf={};
+  function drawSlot(s){const an=slotAt[s.name]||s.attachment;if(!an)return;const a=(att[s.name]||{})[an],al=slotA[s.name],tx=tex[(a&&a.path)||an]||tex[an]||tex[s.name];if(al<=.003||!tx||!a)return;let data,idx;
+   if(a.type==='mesh'){const V=a.vertices,n=a.uvs.length/2,Df=slotD[s.name];data=buf[s.name]||(buf[s.name]=new Float32Array(n*4));idx=a._i||(a._i=new Uint16Array(a.triangles));
+    if(V.length===n*2){const m=bones[s.bone].w;for(let i=0;i<n;i++){const lx=V[2*i]+(Df?Df[2*i]:0),ly=V[2*i+1]+(Df?Df[2*i+1]:0);data[i*4]=m[0]*lx+m[1]*ly+m[4];data[i*4+1]=m[2]*lx+m[3]*ly+m[5];data[i*4+2]=a.uvs[2*i];data[i*4+3]=a.uvs[2*i+1]}}
+    else for(let i=0,p=0,e=0;i<n;i++){const c=V[p++];let x=0,y=0;for(let j=0;j<c;j++,e++){const m=bones[BL[V[p]]].w,lx=V[p+1]+(Df?Df[2*e]:0),ly=V[p+2]+(Df?Df[2*e+1]:0),w=V[p+3];p+=4;x+=w*(m[0]*lx+m[1]*ly+m[4]);y+=w*(m[2]*lx+m[3]*ly+m[5])}
+     data[i*4]=x;data[i*4+1]=y;data[i*4+2]=a.uvs[2*i];data[i*4+3]=a.uvs[2*i+1]}}
+   else{const m=bones[s.bone].w,sx=a.scaleX||1,sy=a.scaleY||1,r=(a.rotation||0)*Math.PI/180,cr=Math.cos(r),sr=Math.sin(r),hw=(a.width||0)/2,hh=(a.height||0)/2;data=buf[s.name+'#q']||(buf[s.name+'#q']=new Float32Array(16));idx=QI;
+    [[-hw,hh,0,0],[hw,hh,1,0],[hw,-hh,1,1],[-hw,-hh,0,1]].forEach((c,i)=>{const px=c[0]*sx,py=c[1]*sy,lx=(a.x||0)+px*cr-py*sr,ly=(a.y||0)+px*sr+py*cr;data[i*4]=m[0]*lx+m[1]*ly+m[4];data[i*4+1]=m[2]*lx+m[3]*ly+m[5];data[i*4+2]=c[2];data[i*4+3]=c[3]})}
+   gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform1f(UA,al);if(s.blend==='additive')gl.blendFunc(gl.ONE,gl.ONE);else gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+   gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0)}
+  // world view: the still picture's box (BOX = x, bottom y, w, h) fills the wrapper; the canvas is PAD bigger on each side
+  const vx0=BOX[0]-PAD[0]*BOX[2],vx1=BOX[0]+BOX[2]*(1+PAD[2]),vy0=BOX[1]-PAD[3]*BOX[3],vy1=BOX[1]+BOX[3]*(1+PAD[1]);
+  function render(){place();const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.max(1,Math.round(r.width*dpr)),H=Math.max(1,Math.round(r.height*dpr));
+   if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+   const sx=2/(vx1-vx0),sy=2/(vy1-vy0);gl.uniform4f(UV,sx,sy,-1-vx0*sx,-1-vy0*sy);for(const s of RIG.slots)drawSlot(s)}
+  const MIX=.25,D1=(RIG.animations[TRACK1]?dur(TRACK1):0)||1;let anim='idle',t=0,t1=0,prev=null,mixT=1,queue=null,raf=0,last=0,dead=false,onHit=null,hitDone=false;
+  function play(a,hit){if(!RIG.animations[a])return;if(a!==anim){prev={anim,t};mixT=0}anim=a;t=0;onHit=hit||null;hitDone=false}
+  function pose(){reset();apply(TRACK1,t1%D1);let mixed=null;if(prev&&mixT<1){apply(prev.anim,prev.t);mixed=snap();reset();apply(TRACK1,t1%D1)}apply(anim,t);
+   if(mixed){const f=mixT*mixT*(3-2*mixT),[o,sa]=mixed;for(const n in bones){const b=bones[n],q=o[n],dr=((b.ar-q[2])%360+540)%360-180;b.ax=q[0]+(b.ax-q[0])*f;b.ay=q[1]+(b.ay-q[1])*f;b.ar=q[2]+dr*f;b.asx=q[3]+(b.asx-q[3])*f;b.asy=q[4]+(b.asy-q[4])*f}
+    for(const n in slotA)slotA[n]=sa[n]+(slotA[n]-sa[n])*f}
+   for(const b of RIG.bones)world(bones[b.name])}
+  function tick(now){raf=0;if(dead)return;if(!wrap.isConnected){destroy();return}const dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+   t+=dt;t1+=dt;if(prev){prev.t+=dt;mixT=Math.min(1,mixT+dt/MIX);if(mixT>=1)prev=null}
+   const A=RIG.animations[anim],Dn=dur(anim);if(!hitDone&&A.events&&A.events.length&&t>=A.events[0].time){hitDone=true;if(onHit)try{onHit()}catch(e){}}
+   if(t>=Dn){if(anim==='death')t=Dn;else if(anim!=='idle')play('idle');else t%=Dn||1}
+   if(!document.hidden&&cv.offsetParent!==null){pose();render()}raf=requestAnimationFrame(tick)}
+  function destroy(){dead=true;cancelAnimationFrame(raf);live.delete(api);try{const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}cv.remove()}
+  const hitAt=an=>{const A=RIG.animations[an];return A&&A.events&&A.events[0]?A.events[0].time:0};
+  const api={wrap,play,destroy,hitAt,get anim(){return anim},
+   attack(hit){if(anim==='death')return;play('attack',hit)},
+   die(){if(anim!=='death')play('death')},
+   idle(){if(anim!=='idle')play('idle')}};
+  wrap.appendChild(cv);pose();render();wrap.classList.add('on');raf=requestAnimationFrame(tick);live.add(api);return api}
+ function mount(el){const w=el&&(el.matches&&el.matches('.rgw')?el:el.querySelector('.rgw'));if(!w||w._rig)return w?w._rig:null;const id=w.dataset.rig;
+  w._rig=load(id).then(D=>{if(!w.isConnected)return null;const p=make(w,D);w._api=p;return p}).catch(e=>{console.warn('rig',id,e);return null});return w._rig}
+ return{html,mount,has,load,get:el=>{const w=el&&el.querySelector&&el.querySelector('.rgw');return w&&w._api||null},stopAll(){live.forEach(a=>a.destroy())}}})();
 const CCA='assets/combat/';
 // Placeholder: the background follows the kind of fight until each creature has its own location. To swap one, change the file name here (files live in assets/combat/).
 const CC_BG={mimic:'bg_old_hunters_camp',smimic:'bg_thornveil_clearing',boss:'bg_whispering_hollow',rift:'bg_great_mother_tree',arena:'bg_old_hunters_camp'};
@@ -1988,6 +2079,7 @@ const ccs=document.createElement('style');ccs.textContent=[
 '#cc .ccms{position:relative;z-index:2;width:min(86%,500px);height:5px;flex:none;border-radius:3px;background:#0009;margin-top:4px;overflow:hidden;display:none}#cc .ccms i{display:block;height:100%;width:100%;background:#ffb43a}',
 '#cc .cca{position:relative;z-index:1;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:4px 10px}',
 '#cc .cca img{max-width:min(92%,520px);max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
+'#cc .cca .rgw{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}#cc .cca .rgw .rgp{animation:none}#cc .cca .rgw.on .rgp{visibility:hidden}#cc .cca .rgc{filter:drop-shadow(0 10px 14px #000c)}',   // rigged creatures: the still picture keeps the size, the animated canvas covers it
 '#cc .cca .ccemo{font-size:min(44vw,190px);line-height:1;filter:drop-shadow(0 8px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
 '#cc .cca .ccsv{width:min(46vw,200px);filter:drop-shadow(0 8px 14px #000c)}#cc .cca .ccsv img{max-width:100%;animation:none}',
 '#cc .cca.hit>*{animation:cchit .32s}',
@@ -2175,7 +2267,8 @@ function ccRender(m){CCM=m;clearTimeout(ccTick);ccFHide();
  $('ccN').textContent=m.name;
  $('ccEF').style.setProperty('--r',(100-(m.ehMax>0?Math.max(0,Math.min(100,100*m.eh/m.ehMax)):0))+'%');$('ccET').textContent=m.ehText;
  $('ccHF').style.setProperty('--r',(100-(m.mhp>0?Math.max(0,Math.min(100,100*m.hp/m.mhp)):0))+'%');$('ccHT').textContent=ccNum(m.hp)+' / '+ccNum(m.mhp);
- if(ccArtKey!==m.artKey){ccArtKey=m.artKey;$('ccA').innerHTML=m.art}
+ if(ccArtKey===m.artKey&&m.phase!=='end'){const ra=RigPlayer.get($('ccA'));if(ra&&ra.anim==='death')ccArtKey=''}   // a new fight against the same creature starts from a fresh, standing rig
+ if(ccArtKey!==m.artKey){ccArtKey=m.artKey;$('ccA').innerHTML=m.art;if(/class="rgw"/.test(m.art||''))RigPlayer.mount($('ccA'))}
  $('ccL').innerHTML=(m.title?'<b>'+ccEsc(m.title)+'</b>':'')+ccEsc((m.log||[]).join('\n'))+(m.extra||'');
  const B=$('ccB');B.innerHTML='';(m.btns||[]).forEach(b=>{const x=document.createElement('button');x.className=b[1];x.textContent=b[0];x.disabled=!!b[3];x.onclick=b[2];B.appendChild(x)});
  ccPanel(null);cb.style.display='flex';ccNuDraw(m);vicApply(m);if(m.panel)B.style.display='none';else B.style.display='';
@@ -2197,6 +2290,7 @@ async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.a
   if(r&&r.result&&r.result.fight){const f=r.result.fight,show=arena?arShow:cbShow;
    if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
     const md=f.mid;   // turn by turn: your move lands first, then the enemy answers
+    {const ra=RigPlayer.get(a);if(ra&&md&&md.n>0&&f.eh>0)setTimeout(()=>ra.attack(),Math.max(0,950-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
     if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null});await new Promise(res=>setTimeout(res,950));cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420)}}
    show(f)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
@@ -2207,7 +2301,7 @@ function ccRiftResult(x){try{rfDraw({icon:x.ic||(x.ok?'✨':'💥'),title:x.ttl|
 function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f.rift?'battle_rift':f.strong?'battle_strongmimic':'battle_mimic');else if(f.phase==='fallen')Sound.sfx('lose');else if(f.phase==='end'||!['intro','choice','fallen'].includes(f.phase)){Sound.music('map');if(/victory/i.test(f.title||''))Sound.sfx('win');else if(/defeat/i.test(f.title||''))Sound.sfx('lose')}}catch(e){}
  C={k:f.strong?'smimic':'mimic'};
  const boss=!!f.boss,rift=!!f.rift,cre=f.cre||null,nm=(f.m&&f.m.name)||(f.e&&f.e.n)||'Enemy',key=rift?'rift':cre?'c:'+cre:boss?'b:'+f.bk:f.strong?'smimic':'mimic';
- const art=rift?cfImg('assets/rift/rift_beast_boar.webp'):cre?cfImg(CCA+'creatures/'+String(cre).replace(/[^a-z]/g,'')+'.webp'):boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
+ const art=rift?cfImg('assets/rift/rift_beast_boar.webp'):cre?(RigPlayer.has(String(cre).replace(/[^a-z]/g,''))?RigPlayer.html(String(cre).replace(/[^a-z]/g,'')):cfImg(CCA+'creatures/'+String(cre).replace(/[^a-z]/g,'')+'.webp')):boss?'<div class="ccemo">'+(f.icon||'👹')+'</div>':cfImg(f.strong?'assets/mimic/mimic_strong_img.webp':'assets/mimic/mimic_img.webp');
  const m={arena:false,phase:f.phase,bg:rift?'rift':cre?'loc:'+(f.loc||'green_grove'):boss?'boss':f.strong?'smimic':'mimic',name:nm,art,artKey:key,eh:f.eh,ehMax:f.e.hp,ehText:ccNum(f.eh)+' / '+ccNum(f.e.hp),hp:f.hp,mhp:f.mhp,tb:cre?String(cre).replace(/[^a-z]/g,''):'',log:(cre&&f.phase==='intro'&&f.locName?[f.locName]:(f.phase==='end'?f.log.slice(-6):f.log.slice(-4))),ms:f.ms|0};
  if(f.phase==='intro'&&cre){setTimeout(()=>cbOp('start'),0);return}
  if(f.phase==='intro'){m.title=f.title;m.btns=[[cre?'Fight!':'Defend Yourself!','r',()=>cbOp('start')]];ccRender(m);{const lk=f.strong?'strong':(/mimic/i.test(((f.e&&f.e.n)||'')+' '+((f.m&&f.m.name)||''))?'mimic':null);if(lk){try{lmOpen(()=>{cb.style.visibility='';cbOp('start')},lk);cb.style.visibility='hidden'}catch(e){}}}}
@@ -2215,7 +2309,10 @@ function cbShow(f){cbLast=f;fighting=true;try{if(f.phase==='intro')Sound.music(f
  else if(f.phase==='fallen'){ccFallen(f,false)}
  else{const done=()=>{ccFHide();cb.style.display='none';C=null;fighting=false;hud();if(inv.classList.contains('open'))invRender();if(f.riftResult)ccRiftResult(f.riftResult);if(f.bonusChoice)showBonusChoice(f.bonusChoice,f.log,false)};   // Continue (or an instant close after Flee)
   if(ccAuto){ccAuto=false;done();return}
-  m.title=f.title;m.btns=[['Continue','g',done]];if(/victory/i.test(f.title||''))m.vic={lines:f.log||[],done,noShield:!!f.riftResult};ccRender(m)}}   // a win: Continue plate + Victory shield (a Rift win keeps its own result screen after Continue)
+  m.title=f.title;m.btns=[['Continue','g',done]];if(/victory/i.test(f.title||''))m.vic={lines:f.log||[],done,noShield:!!f.riftResult};
+  const ra=cre&&m.vic&&ccArtKey===m.artKey?RigPlayer.get($('ccA')):null;   // rigged creature beaten: show the collapse first, then the Victory screen
+  if(ra&&ra.anim!=='death'){ra.die();const m0=Object.assign({},m,{vic:null,btns:[],title:''});ccRender(m0);setTimeout(()=>{if(CCM===m0&&cb.style.display==='flex')ccRender(m)},1500);return}
+  ccRender(m)}}   // a win: Continue plate + Victory shield (a Rift win keeps its own result screen after Continue)
 /* ===== THE DEFEATED SCREEN (shown whenever you fall, in every fight) + the buy popup + THE GIFT (video, "The Price of the Gift", and its two detail windows) ===== */
 const ccfs=document.createElement('style');ccfs.textContent=[
 '.ccfx{position:fixed;inset:calc(max(0px,env(safe-area-inset-top)) + var(--hudh,92px) + 4px) 0 calc(72px + env(safe-area-inset-bottom,0px)) 0;overflow:hidden;display:none;align-items:center;justify-content:center;background:#0b0705;font-family:Georgia,serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}',
