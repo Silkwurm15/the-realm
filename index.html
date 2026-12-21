@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.983';window.__BUILD=B;
+(function(){var B='1.986';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2944,21 +2944,23 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cx-r.pt{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}   /* the portrait fades into the page instead of ending in a hard square edge */
 .cx-pw{background-size:contain;background-position:center}
 .cx-cnt{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 3.32cqw/1 Georgia,'Times New Roman',serif;color:#180e08;white-space:nowrap}
+.fl-nm>*,.fl-cap,.fl-cnt,.fl-say>*,.fl-slc,.fl-bio p{text-box:trim-both cap alphabetic}.fl-nm>*,.fl-say>*{display:inline-block}
 .fl-nm,.fl-cap,.fl-cnt,.fl-say,.fl-slc,.fl-lock{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;font-family:Georgia,'Times New Roman',serif;color:#2a1708}
-.fl-nm span{font-weight:700;white-space:nowrap;letter-spacing:.02em;text-shadow:0 .2cqw 0 rgba(255,236,190,.55)}
+.fl-nm span{font-family:TPMenu1,Georgia,serif;font-weight:700;white-space:nowrap;letter-spacing:.02em;text-shadow:0 .2cqw 0 rgba(255,236,190,.55)}
 .fl-pic,.fl-slot,.fl-sk{position:absolute;overflow:hidden;pointer-events:none;border-radius:.6cqw}
 .fl-pic img,.fl-slot img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
 .fl-pic::after,.fl-slot::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 1.6cqw rgba(40,20,5,.55);border-radius:.6cqw}
 .fl-unk{display:flex;align-items:center;justify-content:center}.fl-unk b{font:700 12cqw/1 Georgia,serif;color:rgba(90,55,20,.28)}.fl-slot.fl-unk b{font-size:7cqw}
 .fl-slot.on{box-shadow:0 0 0 .45cqw #f2c55a,0 0 1.6cqw .3cqw rgba(255,214,110,.8)}
-.fl-cap{font-size:1.85cqw;font-weight:700;letter-spacing:.02em}
-.fl-cnt{font-size:3.6cqw;font-weight:700}
-.fl-cnt.done{color:#7a4a00;text-shadow:0 0 1cqw rgba(255,206,90,.95),0 .2cqw 0 rgba(255,240,200,.8)}
-.fl-bio{position:absolute;display:flex;align-items:center;pointer-events:none}
-.fl-bio p{margin:0;font-family:Georgia,'Times New Roman',serif;line-height:1.38;color:#2a1708;text-align:left}
+.fl-cap.q-Common{color:#fff8e6;text-shadow:0 0 .25cqw #000,0 .15cqw .3cqw #000}.fl-cap.q-Uncommon{color:#5fd14a;text-shadow:0 0 .25cqw #0b2a06,0 .15cqw .3cqw #000}.fl-cap.q-Rare{color:#5fb0ff;text-shadow:0 0 .25cqw #061a33,0 .15cqw .3cqw #000}
+.fl-cap{font-family:TPMenu1,Georgia,serif;font-size:3cqw;font-weight:700;letter-spacing:.12em;letter-spacing:.02em}
+.fl-cnt{font-family:TPMenu1,Georgia,serif;font-size:5cqw;font-weight:700;color:#2a1708;text-shadow:0 .25cqw 0 rgba(255,240,205,.7)}
+.fl-cnt.done{color:#4a2a00;text-shadow:0 0 1cqw rgba(255,206,90,.95),0 .2cqw 0 rgba(255,240,200,.8)}
+.fl-bio{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:0 1.4cqw;box-sizing:border-box}
+.fl-bio p{margin:0;font-family:TPMenu2,Georgia,serif;font-weight:700;line-height:1.3;color:#2a1708;text-align:center}
 .fl-lock{font-style:italic;font-size:2cqw;color:rgba(60,35,12,.6);padding:0 3cqw}
-.fl-say span{font-style:italic;white-space:nowrap}
-.fl-slc{font-size:1.5cqw;font-weight:700;white-space:nowrap}
+.fl-say span{font-family:TPMenu2,Georgia,serif;font-weight:700;font-style:italic;white-space:nowrap}
+.fl-slc{font-family:TPMenu,Georgia,serif;font-size:1.75cqw;font-weight:700;white-space:nowrap}
 .fl-sk{overflow:visible}.fl-sk img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:rotate(-2deg);filter:drop-shadow(0 .5cqw .6cqw rgba(40,20,5,.55))}
 .fl-sk::after{content:'';position:absolute;left:12%;top:4%;width:3.4cqw;height:3.4cqw;margin-left:-1.7cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#d9a23a 45%,#7a4c12 80%);box-shadow:0 .4cqw .5cqw rgba(0,0,0,.55)}
 .fl-note{position:absolute;display:flex;align-items:center;pointer-events:none;transform:rotate(-5deg)}
@@ -3314,9 +3316,9 @@ function floraAch(key){const ids=FL_FAM[key]||[key],p=FL_BY[ids[0]];if(!p)return
 window.floraGather=floraGather;window.floraAch=floraAch;window.floraDone=flDone;
 // page rects on the 1024x1536 templates: name banner, picture, caption bar, bio, Times Gathered box, folklore strip; variants page: 3 slot pictures + 3 captions; notes page: sketch paper + lined paper
 const FL_PG={
- v:{nm:[176,262,848,346],pic:[150,404,528,778],cap:[152,796,528,834],bio:[592,410,888,682],cnt:[622,772,852,830],say:[170,898,856,966],
-    slot:[[158,1114,366,1310],[412,1114,615,1310],[662,1114,868,1310]],slc:[[158,1326,366,1362],[412,1326,615,1362],[662,1326,868,1362]]},
- n:{nm:[176,260,848,346],pic:[152,400,533,778],cap:[154,796,535,834],bio:[592,406,890,682],cnt:[624,770,858,832],say:[166,894,862,960],
+ v:{nm:[157,269,867,343],pic:[150,404,528,778],cap:[148,786,529,823],bio:[571,393,900,679],cnt:[622,772,852,830],say:[148,891,873,951],   // text boxes = the painted faces' inner edges (measured), so text centres on them
+    slot:[[158,1114,366,1310],[412,1114,615,1310],[662,1114,868,1310]],slc:[[157,1325,367,1362],[413,1325,616,1362],[662,1325,868,1362]]},
+ n:{nm:[157,264,867,348],pic:[152,400,533,778],cap:[148,786,527,824],bio:[570,394,896,683],cnt:[624,770,858,832],say:[147,893,870,953],
     sk:[150,1108,528,1424],note:[556,1128,872,1418]}};
 function flFit(txt,w,h,k,mn,mx){const c=Math.max(1,txt.length);return Math.max(mn,Math.min(mx,Math.sqrt(w*h*.82/(c*k))))}
 function floraPage(){
@@ -3324,13 +3326,14 @@ function floraPage(){
  const p=FL_BY[cxView.id]||FLORA[0],N=floraN(p.id),notes=p.q!=='Common',g=FL_PG[notes?'n':'v'],L=FL_LAD[p.q],done=N>=L.full;
  const box=(r,cls,inner,st)=>'<div class="'+cls+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+(st?';'+st:'')+'">'+inner+'</div>';
  const hit=(a,x0,y0,x1,y1,lbl)=>'<div class="cx-b" data-fl="'+a+'" role="button" aria-label="'+lbl+'" style="left:'+X(x0)+';top:'+Y(y0)+';width:'+X(x1-x0)+';height:'+Y(y1-y0)+'"></div>';
- let o='<img class="cx-i" alt="" draggable="false" src="'+FA+'headers/flora_hdr_'+p.r+'.webp?v='+B+'" style="left:'+X(82)+';top:'+Y(96)+';width:'+X(860)+'">';
+ let o='<img class="cx-i" alt="" draggable="false" src="'+FA+'headers/flora_hdr_'+p.r+'.webp?v='+B+'" style="left:'+X(82)+';top:'+Y(21)+';width:'+X(860)+'">';   // taller-ribbon headers (2121x552), bottom kept where the old ones ended
+ if(!notes)o+='<img class="cx-i" alt="" draggable="false" src="'+FA+'fl_rv_ribbon.webp?v='+B+'" style="left:'+X(204)+';top:'+Y(1000)+';width:'+X(618)+'">';   // bigger Regional Variants ribbon over the painted one
  const nm=N>=1?p.n:'Undiscovered';
  o+=box(g.nm,'fl-nm','<span style="font-size:'+C(Math.min(40,640/(nm.length*.6)))+'">'+esc(nm)+'</span>');
  o+=N>=1?box(g.pic,'fl-pic','<img alt="'+esc(p.n)+'" draggable="false" src="'+FA+'plants/'+p.id+'.webp?v='+B+'">'):box(g.pic,'fl-pic fl-unk','<b>?</b>');
- o+=box(g.cap,'fl-cap',N>=1?esc(p.q+' \u00b7 '+FL_REG[p.r]):'');
+ o+=box(g.cap,'fl-cap q-'+p.q,N>=1?esc(p.q):'');   // rarity only, in its rarity colour (the region is already on the header ribbon)
  o+=box(g.cnt,'fl-cnt'+(done?' done':''),String(Math.min(N,99999)));
- if(N>=L.bio){const w=g.bio[2]-g.bio[0],h=g.bio[3]-g.bio[1];o+=box(g.bio,'fl-bio','<p style="font-size:'+C(flFit(p.b,w,h,.5*1.42,13,21))+'">'+esc(p.b)+'</p>')}
+ if(N>=L.bio){const w=g.bio[2]-g.bio[0],h=g.bio[3]-g.bio[1];o+=box(g.bio,'fl-bio','<p style="font-size:'+C(Math.min(24,flFit(p.b,w,h,.5*1.42,13,21)*1.06))+'">'+esc(p.b)+'</p>')}
  else o+=box(g.bio,'fl-lock','Gather '+(N>=1?(L.bio-N)+' more':'it once')+' to learn more.');
  if(N>=L.say)o+=box(g.say,'fl-say','<span style="font-size:'+C(Math.min(25,(g.say[2]-g.say[0]-40)/(p.s.length*.47)))+'">\u201c'+esc(p.s)+'\u201d</span>');
  if(notes){
