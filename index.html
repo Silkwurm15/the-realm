@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.976';window.__BUILD=B;
+(function(){var B='1.977';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1475,7 +1475,7 @@ const NAT_VIEWS=[
   glows:[{x:512,y:412,r:170,c:'150,255,110',a:.22,sp:1.2},{x:320,y:105,r:280,c:'255,240,170',a:.24,sp:.7},{x:155,y:345,r:70,c:'160,255,120',a:.3,sp:2.1},{x:965,y:655,r:70,c:'160,255,120',a:.3,sp:1.8}],
   orbit:{x:512,y:412,r:118,n:5},gems:[],
   flies:24,leaves:7,mist:[{x0:925,x1:1005,y0:380,y1:1290,n:14}],glints:{x0:560,x1:990,y0:1300,y1:1420,n:6}},
- {id:'found',img:'assets/nature/nd_found.webp',panel:[105,200,920,1350],bk:'assets/nature/nd_found_bk.jpg',win:[304,438,718,818],nm:[240,866,785,932],rw:[212,996,816,1130],
+ {id:'found',img:'assets/nature/nd_found.webp',panel:[105,200,920,1350],bk:'assets/nature/nd_found_bk.jpg',win:[304,438,718,818],rib:{box:[200,830,830,980],path:'M 262 889 Q 512 923 762 893',len:470,fs:46},nm:1,rw:[212,996,816,1130],
   zones:[{z:'cont',x:255,y:1180,w:515,h:110,pri:1,l:'Continue'}],
   rays:{x:305,y:75,a0:.35,a1:1.55,n:7,len:1500,al:.12},
   glows:[{x:512,y:182,r:150,c:'150,255,110',a:.22,sp:1.2},{x:305,y:75,r:260,c:'255,240,170',a:.22,sp:.6},{x:58,y:470,r:65,c:'160,255,120',a:.3,sp:2},{x:965,y:615,r:65,c:'160,255,120',a:.3,sp:1.7}],
@@ -1506,10 +1506,21 @@ const NAT_CSS='#natOv{position:absolute;z-index:1100;left:0;right:0;top:calc(max
 +'#natOv .nv.show .nrw{opacity:1;transform:none}'
 +'#natOv .nwin{position:absolute;background:#14261a center/cover no-repeat;pointer-events:none}'
 +'#natOv .nnm{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 calc(44px*var(--s))/1 TPMenu1,Georgia,"Times New Roman",serif;color:#f8efcf;text-shadow:0 2px 2px #0c2a0c,0 0 calc(8px*var(--s)) rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .6s .4s}#natOv .nv.show .nnm{opacity:1}'
++'#natOv svg.nrib{position:absolute;overflow:visible;pointer-events:none;opacity:0;transition:opacity .6s .4s}#natOv .nv.show svg.nrib{opacity:1}'
++'#natOv svg.nrib text{font-family:TPMenu1,Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:1px;paint-order:stroke fill;stroke:#0d2a0b;stroke-width:5px;stroke-linejoin:round}'
 +'#natOv .nrw.fl{flex-direction:column;white-space:normal;text-align:center;line-height:1.3;font-family:TPMenu,Georgia,"Times New Roman",serif;color:#f3ead2;text-shadow:0 2px 2px #000;font-size:calc(30px*var(--s))}#natOv .nrw.fl b{font-size:.92em}'
 +'#natOv .nrw .q-Common{color:#ffffff}#natOv .nrw .q-Uncommon{color:#8ff06a}#natOv .nrw .q-Rare{color:#7cc6ff}#natOv .nrw .q-Mythic{color:#d79bff}#natOv .nrw .q-Legendary{color:#ff6a5a}'
 +'@media(prefers-reduced-motion:reduce){#natOv .nst,#natOv .nz.pri,#natOv .nz.pri::after{animation:none}}';
 const NAT_SPR={};
+/* Plant name on the curved green ribbon: SVG text along the ribbon's own sag (art px), cream-to-gold fill, dark green outline, soft drop shadow, like the painted lettering. */
+function natRibSvg(r,pc){const b=r.box;return'<svg class="nrib" viewBox="'+b[0]+' '+b[1]+' '+(b[2]-b[0])+' '+(b[3]-b[1])+'" style="'+pc(b[0],b[1],b[2]-b[0],b[3]-b[1])+'"><defs>'
+ +'<linearGradient id="natRibG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#f6e7b4"/><stop offset="1" stop-color="#d9b65e"/></linearGradient>'
+ +'<filter id="natRibF" x="-10%" y="-40%" width="120%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#000" flood-opacity=".65"/></filter>'
+ +'<path id="natRibP" d="'+r.path+'" fill="none"/></defs>'
+ +'<text filter="url(#natRibF)" fill="url(#natRibG)" font-size="'+r.fs+'" dominant-baseline="central" text-anchor="middle"><textPath href="#natRibP" startOffset="50%"></textPath></text></svg>'}
+function natRibSet(txt){const v=NAT.v[1],sv=v&&v.el.querySelector('svg.nrib');if(!sv)return;const r=v.cfg.rib,t=sv.querySelector('text'),tp=sv.querySelector('textPath');tp.textContent=txt||'';
+ const fit=()=>{let fs=r.fs;t.setAttribute('font-size',fs);try{while(fs>24&&t.getComputedTextLength()>r.len){fs--;t.setAttribute('font-size',fs)}}catch(e){}};
+ fit();try{document.fonts&&document.fonts.load('700 '+r.fs+'px TPMenu1').then(fit,()=>{})}catch(e){}}
 function natSprite(k,rgb){if(NAT_SPR[k])return NAT_SPR[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba('+rgb+',1)');r.addColorStop(.25,'rgba('+rgb+',.55)');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return NAT_SPR[k]=c}
 function natScene(cfg){
  const R=Math.random,q=NAT.rm?.4:1,s={cfg,flies:[],leaves:[],mist:[],glints:[],motes:[],gems:cfg.gems.map(g=>({x:g[0],y:g[1],ph:R()*6.28,sp:.7+R()*.8}))};
@@ -1571,7 +1582,7 @@ function natBuild(){
   const d=document.createElement('div');d.className='nv';
   d.innerHTML='<img class="nbk" alt="" draggable="false" src="'+(cfg.bk||cfg.img)+'"><div class="nst">'+(cfg.win?'<div class="nwin" style="'+pc(cfg.win[0]-14,cfg.win[1]-14,cfg.win[2]-cfg.win[0]+28,cfg.win[3]-cfg.win[1]+28)+'"></div>':'')+'<img class="nimg" alt="" draggable="false" src="'+cfg.img+'"><canvas></canvas>'
    +cfg.zones.map(z=>'<button type="button" class="nz'+(z.pri?' pri':'')+'" data-z="'+z.z+'" aria-label="'+z.l+'" style="'+pc(z.x,z.y,z.w,z.h)+'">'+z.l+'</button>').join('')
-   +(cfg.id==='found'?(cfg.nm?'<div class="nnm" style="'+pc(cfg.nm[0],cfg.nm[1],cfg.nm[2]-cfg.nm[0],cfg.nm[3]-cfg.nm[1])+'"></div><div class="nrw fl" style="'+pc(cfg.rw[0],cfg.rw[1],cfg.rw[2]-cfg.rw[0],cfg.rw[3]-cfg.rw[1])+'"></div>':'<div class="nrw"></div>'):'')+'<div class="nflash"></div></div>';
+   +(cfg.id==='found'?(cfg.nm?(cfg.rib?natRibSvg(cfg.rib,pc):'')+'<div class="nrw fl" style="'+pc(cfg.rw[0],cfg.rw[1],cfg.rw[2]-cfg.rw[0],cfg.rw[3]-cfg.rw[1])+'"></div>':'<div class="nrw"></div>'):'')+'<div class="nflash"></div></div>';
   ov.appendChild(d);
   const cv=d.querySelector('canvas');
   NAT.v.push({cfg,el:d,st:d.querySelector('.nst'),cv,ctx:cv.getContext('2d'),k:1,scene:natScene(cfg),live:false});
@@ -1617,9 +1628,9 @@ async function natGather(){
 function natFound(lines){
  const [a,b]=NAT.v;
  const p=natFl&&FL_BY[natFl.id],nm=b.el.querySelector('.nnm'),rw=b.el.querySelector('.nrw'),w=b.el.querySelector('.nwin');
- if(p&&nm){nm.textContent=p.n;w.style.backgroundImage='url('+FA+'plants/'+p.id+'.webp?v='+window.__BUILD+')';
+ if(p){natRibSet(p.n);w.style.backgroundImage='url('+FA+'plants/'+p.id+'.webp?v='+window.__BUILD+')';
   const rest=lines.filter(l=>!/^Gathered /.test(l));rw.innerHTML='<b><span class="q-'+esc(p.q)+'">'+esc(p.q)+'</span>'+esc(' \u00b7 '+FL_REG[p.r])+'</b>'+rest.map(l=>'<div>'+esc(l)+'</div>').join('')}
- else{if(nm)nm.textContent='Gathered';if(w)w.style.backgroundImage='';rw.textContent=lines.length?lines.join(' · '):'Gathered'}
+ else{natRibSet('Gathered');if(w)w.style.backgroundImage='';rw.textContent=lines.length?lines.join(' · '):'Gathered'}
  b.live=true;NAT.fit&&NAT.fit();
  const fl=a.el.querySelector('.nflash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
  b.el.classList.add('show');a.el.classList.remove('show');NAT.state='found';
