@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.974';window.__BUILD=B;
+(function(){var B='1.976';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1465,23 +1465,23 @@ async function gatherNature(it){natFl=null;const pre=H().hp,r=await useMarker(it
    Both fill the area between the player header and the footer buttons. Effects are drawn live over the painted art. */
 const NAT={el:null,v:[],raf:0,last:0,it:null,state:'idle',open:false,rm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
 const NAT_W=1024,NAT_H=1536;
-/* Flora gathering screens (assets/nature/flora_ask.webp, flora_found.webp): the frame window is see-through; .nwin sits behind it.
-   Approach screen: the window shows one of the region's Bestiary location paintings (fixed per pin), never the plant.
-   Result screen: the window shows the gathered plant; its name goes on the banner and the rarity + rewards in the panel below. */
+/* Flora gathering screens (build 1.975, painted green-and-gold art): nd_ask.webp = "Nature Discovery" (Gather / Close), nd_found.webp = "Discovered!".
+   The approach screen has no window. On the result screen the magenta window is cut out (transparent) and .nwin with the plant picture sits behind it;
+   the plant name goes on the green ribbon, rarity (in its rarity colour) + region + rewards go in the dark box under it. */
 const NAT_VIEWS=[
- {id:'ask',img:'assets/nature/flora_ask.webp',panel:[100,1030,925,1420],bk:'assets/nature/flora_ask_bk.jpg',win:[127,309,891,957],
-  zones:[{z:'go',x:140,y:1048,w:745,h:186,pri:1,l:'Gather'},{z:'close',x:262,y:1282,w:500,h:118,l:'Close'}],
-  rays:{x:820,y:20,a0:1.75,a1:2.9,n:7,len:1500,al:.12},
-  glows:[{x:510,y:630,r:200,c:'150,255,110',a:.16,sp:1.2},{x:820,y:40,r:280,c:'255,240,170',a:.22,sp:.7}],
-  orbit:{x:510,y:630,r:150,n:5},gems:[],
-  flies:24,leaves:7,mist:[],glints:{x0:200,x1:820,y0:1060,y1:1220,n:6}},
- {id:'found',img:'assets/nature/flora_found.webp',panel:[90,1030,935,1340],bk:'assets/nature/flora_found_bk.jpg',win:[127,310,892,960],nm:[180,1048,848,1132],rw:[120,1208,906,1326],
-  zones:[{z:'cont',x:190,y:1356,w:648,h:112,pri:1,l:'Continue'}],
-  rays:{x:820,y:20,a0:1.75,a1:2.9,n:7,len:1500,al:.14},
-  glows:[{x:510,y:630,r:240,c:'150,255,70',a:.14,sp:1.2},{x:820,y:40,r:280,c:'255,240,170',a:.22,sp:.6}],
-  orbit:{x:510,y:630,r:160,n:5},gems:[],
-  flies:22,leaves:9,mist:[],glints:{x0:220,x1:800,y0:1360,y1:1460,n:5},
-  motes:{x:510,y:900,w:500,n:24}}];
+ {id:'ask',img:'assets/nature/nd_ask.webp',panel:[105,285,920,1240],bk:'assets/nature/nd_ask_bk.jpg',
+  zones:[{z:'go',x:180,y:862,w:665,h:150,pri:1,l:'Gather'},{z:'close',x:215,y:1050,w:595,h:100,l:'Close'}],
+  rays:{x:320,y:105,a0:.35,a1:1.55,n:7,len:1500,al:.12},
+  glows:[{x:512,y:412,r:170,c:'150,255,110',a:.22,sp:1.2},{x:320,y:105,r:280,c:'255,240,170',a:.24,sp:.7},{x:155,y:345,r:70,c:'160,255,120',a:.3,sp:2.1},{x:965,y:655,r:70,c:'160,255,120',a:.3,sp:1.8}],
+  orbit:{x:512,y:412,r:118,n:5},gems:[],
+  flies:24,leaves:7,mist:[{x0:925,x1:1005,y0:380,y1:1290,n:14}],glints:{x0:560,x1:990,y0:1300,y1:1420,n:6}},
+ {id:'found',img:'assets/nature/nd_found.webp',panel:[105,200,920,1350],bk:'assets/nature/nd_found_bk.jpg',win:[304,438,718,818],nm:[240,866,785,932],rw:[212,996,816,1130],
+  zones:[{z:'cont',x:255,y:1180,w:515,h:110,pri:1,l:'Continue'}],
+  rays:{x:305,y:75,a0:.35,a1:1.55,n:7,len:1500,al:.12},
+  glows:[{x:512,y:182,r:150,c:'150,255,110',a:.22,sp:1.2},{x:305,y:75,r:260,c:'255,240,170',a:.22,sp:.6},{x:58,y:470,r:65,c:'160,255,120',a:.3,sp:2},{x:965,y:615,r:65,c:'160,255,120',a:.3,sp:1.7}],
+  orbit:{x:512,y:182,r:100,n:5},gems:[],
+  flies:22,leaves:9,mist:[{x0:925,x1:1005,y0:180,y1:1330,n:14}],glints:{x0:280,x1:740,y0:1195,y1:1275,n:5},
+  motes:{x:511,y:790,w:360,n:20}}];
 const FL_LOCS={forest:['great_mother_tree','green_grove','whispering_hollow','old_hunters_camp','thornveil_clearing']};   // the region's Bestiary location paintings (assets/combat/bg_<loc>.webp)
 const NAT_CSS='#natOv{position:absolute;z-index:1100;left:0;right:0;top:calc(max(0px,env(safe-area-inset-top)) + var(--hudh) + 2px);bottom:calc(72px + env(safe-area-inset-bottom));display:none;overflow:hidden;background:#07100a;opacity:0;transition:opacity .35s;touch-action:manipulation;-webkit-user-select:none;user-select:none}'
 +'#natOv.on{opacity:1}@media(min-width:700px){#natOv{left:50%;right:auto;width:min(700px,90vw);transform:translateX(-50%)}}'
@@ -1505,8 +1505,9 @@ const NAT_CSS='#natOv{position:absolute;z-index:1100;left:0;right:0;top:calc(max
 +'#natOv .nrw{position:absolute;left:17%;width:66%;top:75.2%;height:3.2%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-family:Georgia,"Times New Roman",serif;font-size:calc(27px*var(--s));color:#ffe7a0;text-shadow:0 1px 3px #000,0 0 calc(14px*var(--s)) rgba(120,255,100,.6);opacity:0;transform:translateY(6px);transition:opacity .6s .55s,transform .6s .55s;pointer-events:none}'
 +'#natOv .nv.show .nrw{opacity:1;transform:none}'
 +'#natOv .nwin{position:absolute;background:#14261a center/cover no-repeat;pointer-events:none}'
-+'#natOv .nnm{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 calc(46px*var(--s))/1 Georgia,"Times New Roman",serif;color:#2a1708;text-shadow:0 1px 0 rgba(255,236,190,.6);pointer-events:none;opacity:0;transition:opacity .6s .4s}#natOv .nv.show .nnm{opacity:1}'
-+'#natOv .nrw.fl{flex-direction:column;white-space:normal;text-align:center;line-height:1.3;color:#2a1708;text-shadow:0 1px 0 rgba(255,236,190,.6);font-size:calc(30px*var(--s))}#natOv .nrw.fl b{font-size:.92em}'
++'#natOv .nnm{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 calc(44px*var(--s))/1 TPMenu1,Georgia,"Times New Roman",serif;color:#f8efcf;text-shadow:0 2px 2px #0c2a0c,0 0 calc(8px*var(--s)) rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .6s .4s}#natOv .nv.show .nnm{opacity:1}'
++'#natOv .nrw.fl{flex-direction:column;white-space:normal;text-align:center;line-height:1.3;font-family:TPMenu,Georgia,"Times New Roman",serif;color:#f3ead2;text-shadow:0 2px 2px #000;font-size:calc(30px*var(--s))}#natOv .nrw.fl b{font-size:.92em}'
++'#natOv .nrw .q-Common{color:#ffffff}#natOv .nrw .q-Uncommon{color:#8ff06a}#natOv .nrw .q-Rare{color:#7cc6ff}#natOv .nrw .q-Mythic{color:#d79bff}#natOv .nrw .q-Legendary{color:#ff6a5a}'
 +'@media(prefers-reduced-motion:reduce){#natOv .nst,#natOv .nz.pri,#natOv .nz.pri::after{animation:none}}';
 const NAT_SPR={};
 function natSprite(k,rgb){if(NAT_SPR[k])return NAT_SPR[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba('+rgb+',1)');r.addColorStop(.25,'rgba('+rgb+',.55)');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return NAT_SPR[k]=c}
@@ -1580,7 +1581,7 @@ function natBuild(){
  addEventListener('resize',()=>{if(NAT.open)natLayout()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&NAT.open&&NAT.state!=='busy')natClose()});
  NAT.fit=()=>{const v=NAT.v[1],s=parseFloat(v.st.style.getPropertyValue('--s'))||1,nm=v.el.querySelector('.nnm'),rw=v.el.querySelector('.nrw');
-  if(nm&&nm.textContent){let fs=46;nm.style.fontSize='';while(fs>22&&nm.scrollWidth>nm.clientWidth+1){fs--;nm.style.fontSize=(fs*s)+'px'}}
+  if(nm&&nm.textContent){let fs=44;nm.style.fontSize='';while(fs>22&&nm.scrollWidth>nm.clientWidth+1){fs--;nm.style.fontSize=(fs*s)+'px'}}
   if(rw&&rw.textContent){const fl=rw.classList.contains('fl');let fs=fl?30:27;rw.style.fontSize='';while(fs>15&&(rw.scrollWidth>rw.clientWidth+1||rw.scrollHeight>rw.clientHeight+1)){fs--;rw.style.fontSize=(fs*s)+'px'}}}}
 async function natOpen(it){
  if(NAT.open)return;
@@ -1617,7 +1618,7 @@ function natFound(lines){
  const [a,b]=NAT.v;
  const p=natFl&&FL_BY[natFl.id],nm=b.el.querySelector('.nnm'),rw=b.el.querySelector('.nrw'),w=b.el.querySelector('.nwin');
  if(p&&nm){nm.textContent=p.n;w.style.backgroundImage='url('+FA+'plants/'+p.id+'.webp?v='+window.__BUILD+')';
-  const rest=lines.filter(l=>!/^Gathered /.test(l));rw.innerHTML='<b>'+esc(p.q+' \u00b7 '+FL_REG[p.r])+'</b>'+rest.map(l=>'<div>'+esc(l)+'</div>').join('')}
+  const rest=lines.filter(l=>!/^Gathered /.test(l));rw.innerHTML='<b><span class="q-'+esc(p.q)+'">'+esc(p.q)+'</span>'+esc(' \u00b7 '+FL_REG[p.r])+'</b>'+rest.map(l=>'<div>'+esc(l)+'</div>').join('')}
  else{if(nm)nm.textContent='Gathered';if(w)w.style.backgroundImage='';rw.textContent=lines.length?lines.join(' · '):'Gathered'}
  b.live=true;NAT.fit&&NAT.fit();
  const fl=a.el.querySelector('.nflash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
