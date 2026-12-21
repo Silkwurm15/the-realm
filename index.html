@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.982';window.__BUILD=B;
+(function(){var B='1.983';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2932,6 +2932,14 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cp-var b{position:relative;width:100%;padding:.7cqw 0 .8cqw;background:linear-gradient(transparent,rgba(20,10,4,.85) 35%);font:700 2.35cqw/1 TPMenu,Georgia,serif;color:#f3e6c0}
 .cp-vq i{position:absolute;inset:0 0 18% 0;display:flex;align-items:center;justify-content:center;font:700 10cqw/1 Georgia,serif;font-style:normal;color:rgba(70,40,15,.45)}
 .cp-vq b{background:none;color:#2a1708;text-shadow:none}
+.flb{position:relative;width:96%;margin:0 auto .8%;aspect-ratio:1100/232;container-type:inline-size;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:filter .08s}
+.flb:active{filter:brightness(.82)}
+.flb .pic{position:absolute;left:3%;top:11.5%;width:41%;height:77%;object-fit:cover;border-radius:12cqw 1.5cqw 1.5cqw 12cqw;pointer-events:none}
+.flb .frm{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
+.flb .tx{position:absolute;left:45%;width:41%;top:12%;bottom:12%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#3a2410;pointer-events:none}
+.flb .nm{font:700 5.6cqw/1.05 TPMenu1,Georgia,serif;text-shadow:0 1px 0 rgba(255,240,205,.6)}
+.flb .fm{margin-top:1.4cqw;font:italic 700 4.3cqw/1 Georgia,serif;color:#5a3a18}.flb .fm.q-Uncommon{color:#2f6e1f}.flb .fm.q-Rare{color:#1f4f8a}
+.flb.unk::before{content:'';position:absolute;left:3%;top:11.5%;width:41%;height:77%;border-radius:12cqw 1.5cqw 1.5cqw 12cqw;background:#0b0f0c;filter:blur(1cqw)}.flb.unk .frm{filter:grayscale(1) brightness(.13) blur(1cqw)}.flb.unk .bxu1{font-size:11cqw}.flb.unk .bxu2{font-size:6.5cqw}
 .cx-r,.cx-pw{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
 .cx-r.pt{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}   /* the portrait fades into the page instead of ending in a hard square edge */
 .cx-pw{background-size:contain;background-position:center}
@@ -3332,14 +3340,39 @@ function floraPage(){
   o+=box(g.slot[i],'fl-slot'+(id===p.id?' on':'')+(seen?'':' fl-unk'),seen?'<img alt="'+esc(q.n)+'" draggable="false" src="'+FA+'plants/'+id+'.webp?v='+B+'">':'<b>?</b>');
   o+=box(g.slc[i],'fl-slc',seen?esc(q.n):'???');
   if(seen&&id!==p.id)o+=hit('go:'+id,g.slot[i][0],g.slot[i][1],g.slot[i][2],g.slc[i][3],q.n)})}
- const pv=FLORA[(p.i+FLORA.length-1)%FLORA.length],nx=FLORA[(p.i+1)%FLORA.length];
+ const rg=FLORA.filter(q=>q.r===p.r),ri=rg.indexOf(p),pv=rg[(ri+rg.length-1)%rg.length],nx=rg[(ri+1)%rg.length];
  o+='<i class="fl-arr" style="left:'+X(58)+';top:'+Y(272)+'">\u2039</i><i class="fl-arr" style="left:'+X(902)+';top:'+Y(272)+'">\u203a</i>';
  o+=hit('go:'+pv.id,40,250,130,360,'Previous plant')+hit('go:'+nx.id,894,250,984,360,'Next plant');
  o+='<img class="cx-i" alt="" draggable="false" src="'+BA+'btn_back.webp?v='+B+'" style="left:'+X(14)+';top:'+Y(96)+';width:'+X(64)+';height:'+Y(56)+'">';
- o+=hit('back',8,86,90,160,'Back to Codex');
+ o+=hit('back',8,86,90,160,'Back to '+FL_REG[p.r]);
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+FA+(notes?'pg_flora_notes':'pg_flora_variants')+'.webp?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
-function floraNav(a){if(a==='back')cxView={v:'main'};else if(a.indexOf('go:')===0)cxView={v:'flora',id:a.slice(3)};invRender();inv.scrollTop=0}
-function codexPage(){return cxView.v==='main'?codexMain():cxView.v==='flora'?floraPage():bestPage()}
+function floraNav(a){const v=cxView;
+ if(a==='home')cxView={v:'main'};
+ else if(a==='back')cxView=v.v==='flora'?{v:'flreg',h:(FL_BY[v.id]||FLORA[0]).r}:v.v==='flreg'?{v:'flcov'}:{v:'main'};
+ else if(a.indexOf('reg:')===0)cxView={v:'flreg',h:a.slice(4)};
+ else if(a.indexOf('go:')===0)cxView={v:'flora',id:a.slice(3)};
+ invRender();inv.scrollTop=0}
+/* Flora book (build 1.983): fl_cover.webp = teal book, region rows (rows/flrow_<region>.webp) scroll inside it;
+   fl_region.webp = region page: that region's row as the header, then a scroll list: Common Flora strap, the 3 commons, Rare Flora strap, Uncommon + Rare.
+   Plant banners are built live: fl_banner.webp frame over the plant's own picture (plants/<id>.webp) + name + family. */
+const FL_RORD=['forest','graveyard','caves','swamp','mountains'];
+function floraBook(){const B=window.__BUILD,v=cxView,X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
+ const hit=(a,x0,y0,x1,y1,l)=>'<div class="cx-b" data-fl="'+a+'" role="button" aria-label="'+l+'" style="left:'+X(x0)+';top:'+Y(y0)+';width:'+X(x1-x0)+';height:'+Y(y1-y0)+'"></div>';
+ const nav=hit('back',8,6,130,132,'Back')+hit('home',894,6,1016,132,'Codex home');
+ const lst=(r,h)=>'<div class="bxl" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+'">'+h+'</div>';
+ let bg,o='';
+ if(v.v==='flcov'){bg='fl_cover.webp';
+  o+=lst([150,446,952,1262],FL_RORD.map(r=>{const u=FA+'rows/flrow_'+r+'.webp?v='+B;return'<div class="bxr" data-fl="reg:'+r+'" role="button" aria-label="'+esc(FL_REG[r])+'" style="--m:url('+u+')"><img alt="" draggable="false" src="'+u+'"><i></i></div>'}).join(''))+nav}
+ else{bg='fl_region.webp';const h=FL_REG[v.h]?v.h:'forest',ps=FLORA.filter(p=>p.r===h),cm=ps.filter(p=>p.q==='Common'),rr=ps.filter(p=>p.q!=='Common');
+  o+='<img class="cx-i" alt="" draggable="false" src="'+FA+'rows/flrow_'+h+'.webp?v='+B+'" style="left:'+X(150)+';top:'+Y(330)+';width:'+X(730)+'">';
+  const ban=p=>{const on=floraN(p.id)>=1,fam=p.f?p.f[0].toUpperCase()+p.f.slice(1)+' Family':p.q;
+   return'<div class="flb'+(on?'':' unk')+'" data-fl="go:'+p.id+'" role="button" aria-label="'+esc(on?p.n:'Undiscovered plant')+'">'
+    +(on?'<img class="pic" alt="" draggable="false" src="'+FA+'plants/'+p.id+'.webp?v='+B+'">':'')+'<img class="frm" alt="" draggable="false" src="'+FA+'fl_banner.webp?v='+B+'">'
+    +(on?'<div class="tx"><div class="nm">'+esc(p.n)+'</div><div class="fm q-'+p.q+'">'+esc(fam)+'</div></div>':'<b class="bxu1">?</b><b class="bxu2">???</b>')+'</div>'};
+  const st=n=>'<img class="bxst" alt="" draggable="false" src="'+FA+'fl_strap_'+n+'.webp?v='+B+'">';
+  o+=lst([140,500,906,1272],st('common')+cm.map(ban).join('')+st('rare')+rr.map(ban).join(''))+nav}
+ return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+FA+bg+'?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
+function codexPage(){return cxView.v==='main'?codexMain():cxView.v==='flora'?floraPage():(cxView.v==='flcov'||cxView.v==='flreg')?floraBook():bestPage()}
 function heroHub(){const u=MAILS.filter(x=>!x.read).length+fbN(),ar=achReady();
  const bt=(k,lbl,n,k2)=>{const wd={"inventory": 77.83, "social": 78.82, "hero": 65.16, "profile": 79.3}[k2],dx={"inventory": 0.24, "social": 0.07, "hero": -0.06, "profile": -0.13}[k2];
   const off=false;
@@ -3587,7 +3620,7 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-hm]');if(
 inv.addEventListener('click',e=>{if(e.target.closest('[data-hback]')){if(heroSec==='profile'){const mi=document.querySelector('.nav-item[data-tab="Menu"]');if(mi)mi.click();return}heroSec='hub';cxView={v:'main'};invRender();inv.scrollTop=0;return}
  const bz=e.target.closest('[data-bz]');if(bz)return bestNav(bz.dataset.bz,bz.dataset.k);
  const fl=e.target.closest('[data-fl]');if(fl)return floraNav(fl.dataset.fl);
- const cxb=e.target.closest('[data-cx]');if(cxb){if(cxb.dataset.cx==='bestiary'){cxView={v:'best'};invRender();inv.scrollTop=0;return}if(cxb.dataset.cx==='fauna'){cxView={v:'flora',id:FLORA[0].id};invRender();inv.scrollTop=0;return}const sc=CODEX_SEC.find(x=>x[0]===cxb.dataset.cx);return toast((sc?sc[1]:'This section')+' entries are coming in a later update.')}
+ const cxb=e.target.closest('[data-cx]');if(cxb){if(cxb.dataset.cx==='bestiary'){cxView={v:'best'};invRender();inv.scrollTop=0;return}if(cxb.dataset.cx==='fauna'){cxView={v:'flcov'};invRender();inv.scrollTop=0;return}const sc=CODEX_SEC.find(x=>x[0]===cxb.dataset.cx);return toast((sc?sc[1]:'This section')+' entries are coming in a later update.')}
  const h=e.target.closest('[data-hs]');if(h){heroSec=h.dataset.hs;if(heroSec==='codex')cxView={v:'main'};invRender();inv.scrollTop=0;if(heroSec==='social'&&heroSub.social==='friends')friendsLoad();return}
  const b=e.target.closest('[data-hsub]');if(!b)return;heroSub[heroSec]=b.dataset.hsub;invRender();inv.scrollTop=0;if(heroSec==='social'&&heroSub.social==='mail')heroMailLoad();if(heroSec==='social'&&heroSub.social==='friends')friendsLoad()});
 inv.addEventListener('change',e=>{if(e.target&&e.target.id==='sellSel'){sellPick=e.target.value;invRender()}if(e.target&&e.target.id==='invFilter'){invFilter=e.target.value;try{localStorage.setItem('invFilter',invFilter)}catch(x){}invRender()}});
