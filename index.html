@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.977';window.__BUILD=B;
+(function(){var B='1.978';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1440,7 +1440,7 @@ async function setName(v,quiet){const e=nameErr(v);if(e){if(!quiet)toast(e);retu
 function retire(it){it.used=true;if(it.key)S.taken[it.key]=it.exp;const i=items.indexOf(it);if(markers[i])markers[i].remove();save()}
 async function useMarker(it,call,keep){const r=await call();if(!r){if(['Already claimed.','That marker has vanished.','Marker mismatch.','No marker there.','Unknown marker.'].includes(act.err)||/vanish|disappear|expired|no longer|\bgone\b/i.test(act.err||''))retire(it);return null}if(!(keep&&keep(r.result)))retire(it);return r}
 /* ---- Bestiary map markers (Codex creatures): deterministic grid sites like chests and nature (same sites/odds as the server). Tapping one lets you track it; the server picks the creature from the habitat's list. ---- */
-const BEST_NAME={wolf:'Woodland Wolf',beetle:'Ironback Beetle',wisp:'Glimmer Wisp',rabbit:'Woodland Rabbit',boar:'Briarback Boar'},BEST_ICON={wolf:'🐺',beetle:'🪲',wisp:'✨',rabbit:'🐇',boar:'🐗'},BEST_ZN={forest:'Forests & Woodlands',graveyard:'Graveyards & Crypts',cave:'Caves & Caverns',swamp:'Swamps & Wetlands',mountain:'Mountains & Highlands'};
+const BEST_NAME={wolf:'Woodland Wolf',beetle:'Ironback Beetle',wisp:'Glimmer Wisp',rabbit:'Woodland Rabbit',boar:'Briarback Boar'},BEST_ICON={wolf:'🐺',beetle:'🪲',wisp:'✨',rabbit:'🐇',boar:'🐗'},BEST_ZN={forest:'Forests & Woodlands',graveyard:'Graveyards & Crypts',cave:'Caves & Caverns',swamp:'Swamps & Wetlands',mountain:'Mountains & Cliffs'};
 function bestZoneOf(key){let zs=['forest'];try{zs=Object.keys(BEST_CRE).filter(z=>BEST_CRE[z]&&BEST_CRE[z].length)}catch(e){}const m=/^dev\|bestiary\|(forest|graveyard|cave|swamp|mountain)/.exec(String(key));if(m&&zs.includes(m[1]))return m[1];return zs.length?zs[Math.floor(rnd(key+'|z')*zs.length)]:'forest'}   // same pick as the server's bestZone(), so the marker shows the habitat the creature will come from
 const BEST_MK={forest:'wb_forest',graveyard:'wb_graveyard',cave:'wb_caves',swamp:'wb_swamp',mountain:'wb_mountains'};   // Codex creature markers use their region's emblem (the region's world boss art)
 function bestMkArt(it){const a=BEST_MK[bestZoneOf(it.key)];return a&&MK_ART[a]?a:''}
@@ -2895,6 +2895,16 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cxbox{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1024/1536;background:center/100% 100% no-repeat}
 .cxfill{flex:1 0 0;background:top/100% auto repeat-y}
 .cx-b{position:absolute;cursor:pointer;-webkit-tap-highlight-color:transparent}.cx-b:active{background:rgba(255,230,160,.16)}
+.bxl{position:absolute;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1.2cqw 0 6cqw;box-sizing:border-box;-webkit-mask-image:linear-gradient(transparent,#000 2.5%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 2.5%,#000 92%,transparent)}.bxl::-webkit-scrollbar{display:none}
+.bxr{position:relative;width:97.5%;margin:0 auto -.75%;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.bxr img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;transition:filter .08s}
+.bxr i{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .08s;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.18) 22%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.3))}
+.bxr:active img{filter:brightness(.82)}.bxr:active i{opacity:1}
+.bxp{object-fit:contain;filter:drop-shadow(0 .3cqw .4cqw #000c)}
+.bxq{position:absolute;display:flex;align-items:center;justify-content:center;font:700 9cqw/1 Georgia,serif;color:#e0a443;text-shadow:0 .3cqw .5cqw #000;pointer-events:none}
+.bxn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;color:#3a2410;text-shadow:0 1px 0 rgba(255,236,190,.55)}
+.bxn b{font:700 5.2cqw/1.1 TPMenu1,Georgia,serif}.bxn small{font:700 3.2cqw/1.2 TPMenu,Georgia,serif;margin-top:.6cqw;color:#5a3a18}
+.cx-b.bxs{border-radius:2.2cqw}.cx-b.bxs:active{background:rgba(0,0,0,.22);box-shadow:inset 0 1.2cqw 2cqw rgba(0,0,0,.5)}
 .cx-t{position:absolute;left:0;right:0;transform:translateY(-50%);text-align:center;font:700 3.5cqw/1 Georgia,'Times New Roman',serif;color:#2a1408;text-shadow:0 .2cqw 0 rgba(255,236,190,.55);white-space:nowrap;pointer-events:none}
 .cx-bar{position:absolute;left:20.2%;width:58.7%;top:17.78%;height:1.5%;pointer-events:none}.cx-bar i{display:block;height:100%;border-radius:1.5cqw;background:linear-gradient(180deg,#ffe27a,#f0a91c 60%,#c4780c);box-shadow:inset 0 .2cqw .3cqw rgba(255,255,255,.55)}
 .cx-c{position:absolute;left:50.7%;width:32.6%;transform:translateY(-50%);text-align:center;font:700 2.9cqw/1 Georgia,'Times New Roman',serif;color:#2b1a0c;text-shadow:0 .2cqw 0 rgba(255,236,190,.5);white-space:nowrap;pointer-events:none}
@@ -3137,9 +3147,12 @@ function codexMain(){
 /* ---- Bestiary (Codex > Bestiary): habitat list -> habitat page -> creature page. Art is the approved mockups; the ??? areas get filled in later ---- */
 let cxView={v:'main'};   // v: main (Codex hub) | best (habitat list) | hab (one habitat; h = key) | cre (one creature page; s = slot 0-4)
 const BA='assets/codex/bestiary/';
-const BEST_HAB=[['forest','Forests & Woodlands'],['graveyard','Graveyards & Crypts'],['cave','Caves & Caverns'],['swamp','Swamps & Wetlands'],['mountain','Mountains & Highlands']];
+const BEST_HAB=[['forest','Forests & Woodlands'],['graveyard','Graveyards & Crypts'],['cave','Caves & Caverns'],['swamp','Swamps & Wetlands'],['mountain','Mountains & Cliffs']];
 const BEST_ROWS=[[148,372,915,530],[148,547,915,697],[148,713,915,865],[148,885,915,1038],[148,1053,915,1208]];   // habitat list rows on the 1024x1536 art
-const BEST_SLOT=[[118,437,906,589],[114,598,913,749],[110,761,919,914],[104,977,936,1128],[103,1139,941,1302]];   // creature rows on the habitat page: 3 Regional Variants, then 2 Unique Creatures
+const BEST_SLOT=[[143,586,916,716],[143,723,916,855],[143,862,916,995],[143,1079,916,1212],[143,1218,916,1352]];   // creature rows on the habitat page (bx_region.webp): 3 Regional Variants, then 2 Unique Creatures
+const BEST_PIC=[[160,601,322,701],[160,738,322,840],[160,877,322,980],[160,1094,322,1197],[160,1233,322,1337]];   // dark picture slot inside each row
+const BEST_HDR=[130,304,920,506];   // region header: that region's own row from the cover (rows/row_<habitat>.webp)
+const BEST_LIST=[148,488,944,1302];   // the cover's scrolling region list (rows stack here; more regions = more scrolling)   // creature rows on the habitat page: 3 Regional Variants, then 2 Unique Creatures
 const BEST_CRE={forest:['wolf','beetle','wisp','rabbit','boar']};   // creature art ids per habitat in slot order; habitats not listed stay on the blank template until creatures are added
 const BEST_BANNER=[128,196,888,378];   // habitat banner slot on the habitat page
 const BEST_TIERS=[1,5,10,25,50,100];   // wins that light the 6 paws; 1 = name, portrait, Discovery box, own variant card; 5 = family + description; 10 / 25 / 50 / 100 = material slots 1-4
@@ -3174,14 +3187,18 @@ function bestPage(){
  const nav=hit('back',null,8,6,130,132,'Back')+hit('home',null,894,6,1016,132,'Codex home');
  const hab=BEST_HAB.find(h=>h[0]===v.h)||BEST_HAB[0];
  let bg,o='';
- if(v.v==='best'){bg='hub.webp';
-  o+=img('btn_back.webp',15,12,108,94)+img('btn_home.webp',916,12,1008,94)+nav;
-  BEST_HAB.forEach((h,i)=>{const r=BEST_ROWS[i];o+=hit('hab',h[0],r[0],r[1],r[2],r[3],h[1])})}
- else if(v.v==='hab'){bg='habitat.webp';
-  o+=img('hab_'+hab[0]+'.webp',BEST_BANNER[0],BEST_BANNER[1],BEST_BANNER[2],BEST_BANNER[3]);
+ if(v.v==='best'){bg='bx_cover.webp';   // cover: empty book; each region is its own cut-out row, stacked in a scroll list
+  o+=nav;const L=BEST_LIST;
+  o+='<div class="bxl" style="left:'+X(L[0])+';top:'+Y(L[1])+';width:'+X(L[2]-L[0])+';height:'+Y(L[3]-L[1])+'">'
+   +BEST_HAB.map(h=>{const u=BA+'rows/row_'+h[0]+'.webp?v='+B;return'<div class="bxr" data-bz="hab" data-k="'+h[0]+'" role="button" aria-label="'+esc(h[1])+'" style="--m:url('+u+')"><img alt="" draggable="false" src="'+u+'"><i></i></div>'}).join('')+'</div>'}
+ else if(v.v==='hab'){bg='bx_region.webp';
+  o+='<img class="cx-i" alt="" draggable="false" src="'+BA+'rows/row_'+hab[0]+'.webp?v='+B+'" style="left:'+X(BEST_HDR[0])+';top:'+Y(BEST_HDR[1])+';width:'+X(BEST_HDR[2]-BEST_HDR[0])+';height:'+Y(BEST_HDR[3]-BEST_HDR[1])+'">';
   const cs=BEST_CRE[hab[0]]||[];
-  BEST_SLOT.forEach((s,i)=>{const id=cs[i],on=id&&bestSeen(id);if(on)o+=img('cre_'+id+'.webp',s[0]-3,s[1]-3,s[2]+3,s[3]+3);
-   o+=hit('cre',i,s[0],s[1],s[2],s[3],on?id:'Undiscovered creature')});
+  BEST_SLOT.forEach((s,i)=>{const id=cs[i],on=id&&bestSeen(id),pc=BEST_PIC[i];
+   o+=on?'<img class="cx-i bxp" alt="" draggable="false" src="'+CCA+'creatures/'+id+'.webp?v='+B+'" style="left:'+X(pc[0]+6)+';top:'+Y(pc[1]+4)+';width:'+X(pc[2]-pc[0]-12)+';height:'+Y(pc[3]-pc[1]-8)+'">'
+        :'<b class="bxq" style="left:'+X(pc[0])+';top:'+Y(pc[1])+';width:'+X(pc[2]-pc[0])+';height:'+Y(pc[3]-pc[1])+'">?</b>';
+   o+='<div class="bxn" style="left:'+X(340)+';top:'+Y(s[1])+';width:'+X(490)+';height:'+Y(s[3]-s[1])+'"><b>'+(on?esc(BEST_NAME[id]||id):'???')+'</b>'+(on?'<small>Kills: '+bestWins(id)+'</small>':'')+'</div>';
+   o+='<div class="cx-b bxs" data-bz="cre" data-k="'+i+'" role="button" aria-label="'+(on?esc(BEST_NAME[id]||id):'Undiscovered creature')+'" style="left:'+X(s[0])+';top:'+Y(s[1])+';width:'+X(s[2]-s[0])+';height:'+Y(s[3]-s[1])+'"></div>'});
   o+=nav}
  else if(v.id&&BEST_PG[v.id]){const cp=crePage(v.id,B);bg=cp.bg;o+=cp.o+nav}
  else{bg=v.s<3?'creature_variant.webp':'creature_unique.webp';
@@ -3634,7 +3651,7 @@ function devPage(){
  return '<h2>Developer Mode</h2><div class="sdesc">Ignores real GPS and frees the camera. Move with the on-screen pad, arrow keys or WASD, or double-tap the map to jump there. Walking here earns no step credit.</div>'+onoff('dev','Developer Mode')+(SET.dev?onoff('cxAll','Show Codex pages unlocked','Every Bestiary and Flora page shows fully.'):'')+'<div class="setnote">Player ID (for the server\'s DEV_UIDS secret, so spawned markers can be claimed):<br><b style="user-select:all;-webkit-user-select:all;word-break:break-all">'+(()=>{try{return realmCloud.uid()||'not signed in'}catch(e){return 'not signed in'}})()+'</b></div><button class="m-btn ghost" data-dev="lock">Lock &amp; Forget Passcode</button><button class="m-btn ghost" data-sp="home">← Back</button>'}
 let devSpd=0,devHold={},devT=0,devSaved=0;const DEV_SPEEDS=[['Walk',4],['Run',16],['Fast',60]];
 function devPad(){let el=$('devPad');if(el)return el;el=document.createElement('div');el.id='devPad';
- el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="nature" aria-label="Spawn nature">🌿</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="bestiary" aria-label="Spawn creature">🐾</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="wboss" aria-label="Spawn world boss marker">👑</button><button data-flp="1" aria-label="Spawn a Flora pin for a chosen plant">🌱</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
+ el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="bestiary" aria-label="Spawn creature">🐾</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="wboss" aria-label="Spawn world boss marker">👑</button><button data-flp="1" aria-label="Spawn a Flora pin for a chosen plant">🌱</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
  const bar=document.querySelector('.bottom-nav');(bar&&bar.parentNode||document.body).appendChild(el);
  const stop=()=>{devHold={}};
  el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
