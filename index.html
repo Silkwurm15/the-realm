@@ -2900,6 +2900,11 @@ const invCss=document.createElement('style');invCss.textContent=`
 .bxr img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;transition:filter .08s}
 .bxr i{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .08s;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.18) 22%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.3))}
 .bxr:active img{filter:brightness(.82)}.bxr:active i{opacity:1}
+.bxst{display:block;width:90.5%;height:auto;margin:.6cqw auto .4cqw;pointer-events:none;-webkit-user-drag:none}
+.bxh{padding-top:0}.bxc{margin-bottom:.4%}
+.bxr.unk img{filter:grayscale(1) brightness(.13) blur(1cqw)}.bxr.unk:active img{filter:grayscale(1) brightness(.09) blur(1cqw)}
+.bxu1,.bxu2{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#e0a443;text-shadow:0 .3cqw .6cqw #000;font-family:Georgia,serif;font-weight:700}
+.bxu1{left:3%;width:38%;font-size:11cqw}.bxu2{left:44%;width:42%;font-size:6.5cqw;letter-spacing:.4cqw}
 .bxp{object-fit:contain;filter:drop-shadow(0 .3cqw .4cqw #000c)}
 .bxq{position:absolute;display:flex;align-items:center;justify-content:center;font:700 9cqw/1 Georgia,serif;color:#e0a443;text-shadow:0 .3cqw .5cqw #000;pointer-events:none}
 .bxn{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;color:#3a2410;text-shadow:0 1px 0 rgba(255,236,190,.55)}
@@ -3152,7 +3157,8 @@ const BEST_ROWS=[[148,372,915,530],[148,547,915,697],[148,713,915,865],[148,885,
 const BEST_SLOT=[[143,586,916,716],[143,723,916,855],[143,862,916,995],[143,1079,916,1212],[143,1218,916,1352]];   // creature rows on the habitat page (bx_region.webp): 3 Regional Variants, then 2 Unique Creatures
 const BEST_PIC=[[160,601,322,701],[160,738,322,840],[160,877,322,980],[160,1094,322,1197],[160,1233,322,1337]];   // dark picture slot inside each row
 const BEST_HDR=[130,304,920,506];   // region header: that region's own row from the cover (rows/row_<habitat>.webp)
-const BEST_LIST=[148,488,944,1302];   // the cover's scrolling region list (rows stack here; more regions = more scrolling)   // creature rows on the habitat page: 3 Regional Variants, then 2 Unique Creatures
+const BEST_LIST=[148,488,944,1302];
+const BEST_HLIST=[148,510,944,1356];   // the region page's scrolling creature list (under the region header)   // the cover's scrolling region list (rows stack here; more regions = more scrolling)   // creature rows on the habitat page: 3 Regional Variants, then 2 Unique Creatures
 const BEST_CRE={forest:['wolf','beetle','wisp','rabbit','boar']};   // creature art ids per habitat in slot order; habitats not listed stay on the blank template until creatures are added
 const BEST_BANNER=[128,196,888,378];   // habitat banner slot on the habitat page
 const BEST_TIERS=[1,5,10,25,50,100];   // wins that light the 6 paws; 1 = name, portrait, Discovery box, own variant card; 5 = family + description; 10 / 25 / 50 / 100 = material slots 1-4
@@ -3193,12 +3199,12 @@ function bestPage(){
    +BEST_HAB.map(h=>{const u=BA+'rows/row_'+h[0]+'.webp?v='+B;return'<div class="bxr" data-bz="hab" data-k="'+h[0]+'" role="button" aria-label="'+esc(h[1])+'" style="--m:url('+u+')"><img alt="" draggable="false" src="'+u+'"><i></i></div>'}).join('')+'</div>'}
  else if(v.v==='hab'){bg='bx_region.webp';
   o+='<img class="cx-i" alt="" draggable="false" src="'+BA+'rows/row_'+hab[0]+'.webp?v='+B+'" style="left:'+X(BEST_HDR[0])+';top:'+Y(BEST_HDR[1])+';width:'+X(BEST_HDR[2]-BEST_HDR[0])+';height:'+Y(BEST_HDR[3]-BEST_HDR[1])+'">';
-  const cs=BEST_CRE[hab[0]]||[];
-  BEST_SLOT.forEach((s,i)=>{const id=cs[i],on=id&&bestSeen(id),pc=BEST_PIC[i];
-   o+=on?'<img class="cx-i bxp" alt="" draggable="false" src="'+CCA+'creatures/'+id+'.webp?v='+B+'" style="left:'+X(pc[0]+6)+';top:'+Y(pc[1]+4)+';width:'+X(pc[2]-pc[0]-12)+';height:'+Y(pc[3]-pc[1]-8)+'">'
-        :'<b class="bxq" style="left:'+X(pc[0])+';top:'+Y(pc[1])+';width:'+X(pc[2]-pc[0])+';height:'+Y(pc[3]-pc[1])+'">?</b>';
-   o+='<div class="bxn" style="left:'+X(340)+';top:'+Y(s[1])+';width:'+X(490)+';height:'+Y(s[3]-s[1])+'"><b>'+(on?esc(BEST_NAME[id]||id):'???')+'</b>'+(on?'<small>Kills: '+bestWins(id)+'</small>':'')+'</div>';
-   o+='<div class="cx-b bxs" data-bz="cre" data-k="'+i+'" role="button" aria-label="'+(on?esc(BEST_NAME[id]||id):'Undiscovered creature')+'" style="left:'+X(s[0])+';top:'+Y(s[1])+';width:'+X(s[2]-s[0])+';height:'+Y(s[3]-s[1])+'"></div>'});
+  const cs=BEST_CRE[hab[0]]||[],L=BEST_HLIST;   // painted creature banners (banners/bn_<id>.webp); undiscovered ones show as a dark blurred shadow with a gold ?
+  const ban=i=>{const id=cs[i],on=id&&bestSeen(id),u=BA+'banners/bn_'+(id||'rabbit')+'.webp?v='+B,nm=on?(BEST_NAME[id]||id):'Undiscovered creature';
+   return'<div class="bxr bxc'+(on?'':' unk')+'" data-bz="cre" data-k="'+i+'" role="button" aria-label="'+esc(nm)+'" style="--m:url('+u+')"><img alt="" draggable="false" src="'+u+'"><i></i>'+(on?'':'<b class="bxu1">?</b><b class="bxu2">???</b>')+'</div>'};
+  o+='<div class="bxl bxh" style="left:'+X(L[0])+';top:'+Y(L[1])+';width:'+X(L[2]-L[0])+';height:'+Y(L[3]-L[1])+'">'
+   +'<img class="bxst" alt="Regional Variants" draggable="false" src="'+BA+'bx_strap_variants.webp?v='+B+'">'+ban(0)+ban(1)+ban(2)
+   +'<img class="bxst" alt="Unique Creatures" draggable="false" src="'+BA+'bx_strap_unique.webp?v='+B+'">'+ban(3)+ban(4)+'</div>';
   o+=nav}
  else if(v.id&&BEST_PG[v.id]){const cp=crePage(v.id,B);bg=cp.bg;o+=cp.o+nav}
  else{bg=v.s<3?'creature_variant.webp':'creature_unique.webp';
