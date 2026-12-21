@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.978';window.__BUILD=B;
+(function(){var B='1.982';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1445,7 +1445,7 @@ function bestZoneOf(key){let zs=['forest'];try{zs=Object.keys(BEST_CRE).filter(z
 const BEST_MK={forest:'wb_forest',graveyard:'wb_graveyard',cave:'wb_caves',swamp:'wb_swamp',mountain:'wb_mountains'};   // Codex creature markers use their region's emblem (the region's world boss art)
 function bestMkArt(it){const a=BEST_MK[bestZoneOf(it.key)];return a&&MK_ART[a]?a:''}
 function bestOpen(it){if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));if(it.used||it.busy)return;it.busy=true;bestTrack(it).finally(()=>{it.busy=false})}   // no Creature Tracks pop-up: the marker opens the location screen straight away
-async function bestTrack(it){const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL}));if(!r)return;if(r.result&&r.result.bz)bzShow(r.result.bz);else if(r.result&&r.result.fight)cbShow(r.result.fight)}   // the server picks the creature and starts a normal fight; a win adds to S.codex.wins, which unlocks its Bestiary pages
+async function bestTrack(it){const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL,cr:it.cr||''}));if(!r)return;if(r.result&&r.result.bz)bzShow(r.result.bz);else if(r.result&&r.result.fight)cbShow(r.result.fight)}   // the server picks the creature and starts a normal fight; a win adds to S.codex.wins, which unlocks its Bestiary pages
 async function markerUse(it){const r=await useMarker(it,()=>act('marker',{t:it.t,key:it.key,exp:it.exp,ll:targetLL}));if(r)toast((POI[it.t]?POI[it.t].go:'Done')+' ✓')}
 function showBonusChoice(choice,lines,res){const prior=document.getElementById('bonusChoiceButtons');if(prior)prior.remove();const base=(lines||[]).join('\n'),title='Empower Your '+choice.itemName;showModal('loot',{skin:'loot',icon:'✨',title,text:base+'\n\nChoose which existing attribute receives the bonus. A negative attribute can be improved toward zero.',primary:'Choose an attribute above',onPrimary:()=>{hideModal('loot');if(res)act('usepot',{k:'res'})}});const primary=$('mPrimary'),secondary=$('mSecondary'),host=document.createElement('div');host.id='bonusChoiceButtons';host.style.cssText='display:grid;grid-template-columns:1fr;gap:7px;margin:12px 0';primary.disabled=true;secondary.style.display='none';$('mText').after(host);choice.options.forEach(o=>{const b=document.createElement('button');b.className='qbtn';const sign=v=>(v>0?'+':'')+v+(o.unit||'');b.textContent=o.name+'  ('+sign(o.current)+' → '+sign(o.after)+')';b.onclick=async()=>{if(b.disabled)return;host.querySelectorAll('button').forEach(x=>x.disabled=true);const r=await act('bonus',{stat:o.k});if(!r){host.querySelectorAll('button').forEach(x=>x.disabled=false);return}host.remove();$('mText').textContent=base+'\n\n✦ '+(r.result.lines||[]).join('\n');const next=r.result.bonusChoice;primary.disabled=false;primary.textContent=next?'Next bonus':'Continue';primary.onclick=()=>{hideModal('loot');if(res)act('usepot',{k:'res'});if(next)showBonusChoice(next,['Another equipment bonus is waiting for '+next.itemName+'.'],false)};try{if(inv.classList.contains('open'))invRender()}catch(e){}};host.appendChild(b)})}
 async function lootFrom(it,confirm){const r=await useMarker(it,()=>act('loot',{t:it.t,key:it.key,exp:it.exp,ll:targetLL,...(confirm?{confirm:1}:{})}),o=>!!(o&&o.detect));if(!r)return;const o=r.result;
@@ -2444,7 +2444,7 @@ const BZ_HOT={great_mother_tree:[.07,.67,.87,.16],green_grove:[.09,.625,.82,.155
 /* the Continue button carries its own copy of the painted CONTINUE, so pressing it sinks the painted button itself (no box) */
 function bzShow(z){const loc=String(z.loc||'green_grove').replace(/[^a-z_]/g,''),u='url('+CCA+'trail_'+loc+'.webp)',h=BZ_HOT[loc]||BZ_HOT.green_grove,b=bzS.querySelector('.bzgo');bzS.querySelector('.bzbg').style.backgroundImage=u;bzS.querySelector('.bzart').style.backgroundImage=u;b.style.cssText='left:'+h[0]*100+'%;top:'+h[1]*100+'%;width:'+h[2]*100+'%;height:'+h[3]*100+'%;background-image:'+u+';background-size:'+(100/h[2])+'% '+(100/h[3])+'%;background-position:'+(h[2]<1?100*h[0]/(1-h[2]):0)+'% '+(h[3]<1?100*h[1]/(1-h[3]):0)+'%';bzS.querySelector('.bzerr').textContent='';bzS.style.display='flex'}
 async function bzOpenUnused(it){if(it.used||it.busy)return;if(dist(targetLL,it.ll)>RANGE)return tooFar(dist(targetLL,it.ll));it.busy=true;
- try{const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL}));if(r&&r.result&&r.result.bz)bzShow(r.result.bz)}finally{it.busy=false}}
+ try{const r=await useMarker(it,()=>act('bestiary',{op:'spot',key:it.key,exp:it.exp,ll:targetLL,cr:it.cr||''}));if(r&&r.result&&r.result.bz)bzShow(r.result.bz)}finally{it.busy=false}}
 async function cbOp(op,k){return ccOp(op,k)}   // every blow is resolved on the server
 {const nv=document.querySelector('.bottom-nav');if(nv)['click','pointerdown','touchstart'].forEach(ev=>nv.addEventListener(ev,e=>{if(cb.style.display==='flex'){e.stopPropagation();e.preventDefault()}},true))}   // the header and footer stay visible during a fight, but the footer is locked until it ends
 {const tb=document.querySelector('.topbar');if(tb)['click','pointerdown','touchstart'].forEach(ev=>tb.addEventListener(ev,e=>{if($('ccF').style.display==='flex'||document.querySelector('#lmOv.open')){e.stopPropagation();e.preventDefault()}},true))}   // the header is on show under the Defeated screen, but locked
@@ -2915,6 +2915,23 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cx-c{position:absolute;left:50.7%;width:32.6%;transform:translateY(-50%);text-align:center;font:700 2.9cqw/1 Georgia,'Times New Roman',serif;color:#2b1a0c;text-shadow:0 .2cqw 0 rgba(255,236,190,.5);white-space:nowrap;pointer-events:none}
 .cx-p{position:absolute;left:51.8%;display:flex;pointer-events:none}.cx-p i{flex:0 0 3.38cqw;height:3.38cqw;background:url(assets/codex/pip_off.webp) center/100% 100% no-repeat}.cx-p i.on{background-image:url(assets/codex/pip_on.webp)}
 .cx-i{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.cp{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none;box-sizing:border-box}
+.cp-zone{font:700 4.3cqw/1 TPMenu1,Georgia,serif;letter-spacing:.25cqw;color:#ecca7e;text-shadow:0 .25cqw .3cqw #000,0 0 .8cqw rgba(0,0,0,.6)}
+.cp-name{font:700 5.6cqw/1 TPMenu1,Georgia,serif;color:#2a1708;text-shadow:0 1px 0 rgba(255,240,205,.6)}
+.cp-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.cp-q{font:700 14cqw/1 Georgia,serif;color:rgba(70,40,15,.55)}
+.cp-fam{font:700 3.1cqw/1 TPMenu,Georgia,serif;color:#f3e6c0;text-shadow:0 .2cqw .3cqw #000}
+.cp-desc{padding:0 1cqw;font:italic 600 2.12cqw/1.24 Georgia,serif;color:#2a1708;text-align:left}.cp-dl{font-size:1.95cqw}
+.cp-dq{font:700 6cqw/1 Georgia,serif;color:rgba(70,40,15,.55);text-align:center}
+.cp-cnt{font:700 3.5cqw/1 Georgia,serif;color:#2a1708}
+.cp-mat img{max-width:100%;max-height:100%;mix-blend-mode:multiply;display:block}
+.cp-mq{font:700 8cqw/1 Georgia,serif;color:rgba(70,40,15,.35)}
+.cp-ml{font:700 2.7cqw/1.1 TPMenu,Georgia,serif;color:#2a1708}.cp-mls{font-size:2.25cqw}
+.cp-var{flex-direction:column;justify-content:flex-end;overflow:hidden}
+.cp-var img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cp-var b{position:relative;width:100%;padding:.7cqw 0 .8cqw;background:linear-gradient(transparent,rgba(20,10,4,.85) 35%);font:700 2.35cqw/1 TPMenu,Georgia,serif;color:#f3e6c0}
+.cp-vq i{position:absolute;inset:0 0 18% 0;display:flex;align-items:center;justify-content:center;font:700 10cqw/1 Georgia,serif;font-style:normal;color:rgba(70,40,15,.45)}
+.cp-vq b{background:none;color:#2a1708;text-shadow:none}
 .cx-r,.cx-pw{position:absolute;display:block;pointer-events:none;background-repeat:no-repeat}
 .cx-r.pt{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}   /* the portrait fades into the page instead of ending in a hard square edge */
 .cx-pw{background-size:contain;background-position:center}
@@ -3175,17 +3192,37 @@ function codexWin(id,n){n=Math.max(1,Math.floor(+n)||1);const c=(S.codex&&typeof
  save();if(heroSec==='codex')invRender()}
 function codexAch(key){const c=S.codex||{},w=c.wins||{},ids=BEST_FAMS[key]||[key];return{shown:ids.some(i=>(+w[i]||0)>=100),count:+(c.ach&&c.ach[key])||0}}
 window.codexWin=codexWin;window.codexAch=codexAch;
-function crePage(id,B){const g=BEST_PG[id],W=bestWins(id),X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',u=BA+'pg_'+id+'_full.webp?v='+B;
- const reg=(r,c)=>{const w=r[2]-r[0],h=r[3]-r[1];return'<i class="cx-r'+(c?' '+c:'')+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(w)+';height:'+Y(h)+';background-image:url('+u+');background-size:'+(102400/w).toFixed(2)+'% '+(153600/h).toFixed(2)+'%;background-position:'+(r[0]/(1024-w)*100).toFixed(3)+'% '+(r[1]/(1536-h)*100).toFixed(3)+'%"></i>'};
- let o='';
- if(W>=1)o+=reg(g.n)+reg(g.p,'pt')+reg(g.d);
- if(W>=5)o+=reg(g.i);
- g.m.forEach((m,i)=>{if(W>=BEST_TIERS[i+2])o+=reg(m)});
- (g.c||[]).forEach((c,i)=>{if(bestWins(g.f[i])>=1)o+=reg(c)});
- const lit=BEST_TIERS.filter(t=>W>=t).length,d=g.d,ix=d[0]+14,iw=d[2]-d[0]-28,iy=d[1]+44,ih=d[3]-d[1]-52,gx=ix+iw*.68-65,gy=iy+(ih-77)/2;
- o+='<b class="cx-cnt" style="left:'+X(ix+iw*.27-60)+';top:'+Y(gy)+';width:'+X(120)+';height:'+Y(77)+'">'+(g.f?g.f.filter(x=>bestWins(x)>=1).length+' / 3':Math.min(W,BEST_TIERS[5])+' / '+BEST_TIERS[5])+'</b>';
- for(let i=0;i<6;i++){const r=i/3|0,c=i%3;o+='<i class="cx-pw" style="left:'+X(gx+c*48)+';top:'+Y(gy+r*41)+';width:'+X(34)+';height:'+Y(36)+';background-image:url('+BA+(i<lit?'paw_on':'paw_off')+'.webp?v='+B+')"></i>'}
- return{bg:'pg_'+id+'_lock.webp',o:o}}
+/* Creature pages (build 1.981): painted templates bx_page_v.webp (with Regional Variants) / bx_page_u.webp (unique, no variants); everything on them is drawn live.
+   Pieces cut from the old painted pages live in pg/: pt_<id> portrait, mt_<id>_<n> material icons (white background, multiplied onto the parchment), vr_<variant> variant pictures.
+   Unlocks: 1 win = name, portrait, progress; 5 = family + description; materials at 10/25/50/100; each variant card once that variant is beaten. */
+const BEST_TXT={
+ wolf:{fam:'Wolf Family',d:'A common hunter of the woodlands, the Woodland Wolf is agile, intelligent, and travels in packs. It is highly territorial and will fiercely defend its domain.',m:['Wolf Fur','Wolf Fang','Wolf Claw','Wolf Hide']},
+ beetle:{fam:'Beetle Family',d:'A heavily armored beetle found throughout the woodlands. The Ironback Beetle is resilient, methodical, and can endure hardships that fell lesser creatures.',m:['Beetle Carapace','Beetle Horn','Beetle Resin','Beetle Leg']},
+ wisp:{fam:'Wisp Family',d:'A small, ethereal spirit that drifts through the woodlands, the Glimmer Wisp radiates gentle light and gathers the ambient magic of nature.',m:['Wisp Essence','Luminous Tendril','Spirit Core','Glimmer Dust']},
+ rabbit:{fam:'Rabbit Family',d:'A common creature of the woodlands, the Woodland Rabbit is quick, alert, and highly elusive. It travels through the undergrowth with remarkable speed and agility.',m:['Rabbit Fur','Rabbit Tooth','Rabbit Foot','Rabbit Whisker']},
+ boar:{fam:'Boar Family',d:'A powerful and stubborn beast of the woodlands, the Briarback Boar is heavily built, fiercely protective of its territory, and known for the thorny brambles that grow along its hide.',m:['Boar Bristle','Boar Tusk','Briar Vine','Boar Hide']}};
+const BEST_VNAME={wolf:'Woodland Wolf',wolf_frost:'Frostwood Wolf',wolf_shadow:'Shadowfang Wolf',beetle:'Ironback Beetle',beetle_obsidian:'Obsidian Beetle',beetle_glimmer:'Glimmer Beetle',wisp:'Glimmer Wisp',wisp_grave:'Grave Wisp',wisp_marsh:'Marsh Wisp'};
+const CP={zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[552,594,902,740],disc:[544,828,912,902],
+ matU:{box:[125,1052,910,1365],ic:[1078,1288],lb:[1294,1346]},matV:{box:[125,955,912,1105],ic:[962,1066],lb:[1066,1100]},
+ var:[[162,1200,368,1395],[420,1200,626,1395],[678,1200,882,1395]]};
+function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA+'pg/',X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
+ const box=(r,c,h)=>'<div class="cp '+c+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+'">'+h+'</div>';
+ let hab='forest';for(const k in BEST_CRE)if((BEST_CRE[k]||[]).indexOf(id)>=0)hab=k;
+ let o=box(CP.zone,'cp-zone',esc(BEST_ZN[hab]||''));
+ o+=box(CP.name,'cp-name',W>=1?esc(BEST_NAME[id]||id):'???');
+ o+=W>=1?box(CP.pic,'cp-pic','<img alt="" draggable="false" src="'+P+'pt_'+id+'.webp?v='+B+'">'):box(CP.pic,'cp-q','?');
+ o+=box(CP.fam,'cp-fam',W>=5?esc(T.fam):'???');
+ o+=W>=5?box(CP.desc,'cp-desc'+(T.d.length>170?' cp-dl':''),esc(T.d)):box(CP.desc,'cp-desc cp-dq','???');
+ const lit=BEST_TIERS.filter(t=>W>=t).length,d=CP.disc,dw=d[2]-d[0],dh=d[3]-d[1];
+ o+=box([d[0],d[1],d[0]+dw*.42,d[3]],'cp-cnt',fam?fam.filter(x=>bestWins(x)>=1).length+' / 3':Math.min(W,BEST_TIERS[5])+' / '+BEST_TIERS[5]);
+ for(let i=0;i<6;i++){const r=i/3|0,c=i%3,px=d[0]+dw*.46+c*dw*.17,py=d[1]+dh*.1+r*dh*.42;o+='<i class="cx-pw" style="left:'+X(px)+';top:'+Y(py)+';width:'+X(34)+';height:'+Y(32)+';background-image:url('+BA+(i<lit?'paw_on':'paw_off')+'.webp?v='+B+')"></i>'}
+ const M=fam?CP.matV:CP.matU,mb=M.box,cw=(mb[2]-mb[0]-40)/4;
+ for(let i=0;i<4;i++){const x0=mb[0]+20+i*cw,on=W>=BEST_TIERS[i+2];
+  o+=on?box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mat','<img alt="" draggable="false" src="'+P+'mt_'+id+'_'+i+'.webp?v='+B+'">'):box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mq','?');
+  o+=box([x0,M.lb[0],x0+cw,M.lb[1]],fam?'cp-ml cp-mls':'cp-ml',on?esc(T.m[i]):'???')}
+ if(fam)fam.forEach((v,i)=>{const r=CP.var[i],on=bestWins(v)>=1;
+  o+=on?box(r,'cp-var','<img alt="" draggable="false" src="'+P+'vr_'+v+'.webp?v='+B+'"><b>'+esc(BEST_VNAME[v]||v)+'</b>'):box(r,'cp-var cp-vq','<i>?</i><b>???</b>')});
+ return{bg:(fam?'bx_page_v':'bx_page_u')+'.webp',o:o}}
 function bestPage(){
  const X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',B=window.__BUILD,v=cxView;
  const img=(f,x0,y0,x1,y1)=>'<img class="cx-i" alt="" draggable="false" src="'+BA+f+'?v='+B+'" style="left:'+X(x0)+';top:'+Y(y0)+';width:'+X(x1-x0)+';height:'+Y(y1-y0)+'">';
@@ -3203,8 +3240,8 @@ function bestPage(){
   const ban=i=>{const id=cs[i],on=id&&bestSeen(id),u=BA+'banners/bn_'+(id||'rabbit')+'.webp?v='+B,nm=on?(BEST_NAME[id]||id):'Undiscovered creature';
    return'<div class="bxr bxc'+(on?'':' unk')+'" data-bz="cre" data-k="'+i+'" role="button" aria-label="'+esc(nm)+'" style="--m:url('+u+')"><img alt="" draggable="false" src="'+u+'"><i></i>'+(on?'':'<b class="bxu1">?</b><b class="bxu2">???</b>')+'</div>'};
   o+='<div class="bxl bxh" style="left:'+X(L[0])+';top:'+Y(L[1])+';width:'+X(L[2]-L[0])+';height:'+Y(L[3]-L[1])+'">'
-   +'<img class="bxst" alt="Regional Variants" draggable="false" src="'+BA+'bx_strap_variants.webp?v='+B+'">'+ban(0)+ban(1)+ban(2)
-   +'<img class="bxst" alt="Unique Creatures" draggable="false" src="'+BA+'bx_strap_unique.webp?v='+B+'">'+ban(3)+ban(4)+'</div>';
+   +'<img class="bxst" alt="" draggable="false" src="'+BA+'bx_strap_variants.webp?v='+B+'">'+ban(0)+ban(1)+ban(2)
+   +'<img class="bxst" alt="" draggable="false" src="'+BA+'bx_strap_unique.webp?v='+B+'">'+ban(3)+ban(4)+'</div>';
   o+=nav}
  else if(v.id&&BEST_PG[v.id]){const cp=crePage(v.id,B);bg=cp.bg;o+=cp.o+nav}
  else{bg=v.s<3?'creature_variant.webp':'creature_unique.webp';
@@ -3657,7 +3694,7 @@ function devPage(){
  return '<h2>Developer Mode</h2><div class="sdesc">Ignores real GPS and frees the camera. Move with the on-screen pad, arrow keys or WASD, or double-tap the map to jump there. Walking here earns no step credit.</div>'+onoff('dev','Developer Mode')+(SET.dev?onoff('cxAll','Show Codex pages unlocked','Every Bestiary and Flora page shows fully.'):'')+'<div class="setnote">Player ID (for the server\'s DEV_UIDS secret, so spawned markers can be claimed):<br><b style="user-select:all;-webkit-user-select:all;word-break:break-all">'+(()=>{try{return realmCloud.uid()||'not signed in'}catch(e){return 'not signed in'}})()+'</b></div><button class="m-btn ghost" data-dev="lock">Lock &amp; Forget Passcode</button><button class="m-btn ghost" data-sp="home">← Back</button>'}
 let devSpd=0,devHold={},devT=0,devSaved=0;const DEV_SPEEDS=[['Walk',4],['Run',16],['Fast',60]];
 function devPad(){let el=$('devPad');if(el)return el;el=document.createElement('div');el.id='devPad';
- el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-spawn="bestiary" aria-label="Spawn creature">🐾</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="wboss" aria-label="Spawn world boss marker">👑</button><button data-flp="1" aria-label="Spawn a Flora pin for a chosen plant">🌱</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-sp2="1">Walk</button>';
+ el.innerHTML='<div class="dv-t">🛠 DEV</div><div class="dv-g"><i></i><button data-d="0" aria-label="Up">▲</button><i></i><button data-d="270" aria-label="Left">◀</button><button data-c="1" aria-label="Recenter camera">⌖</button><button data-d="90" aria-label="Right">▶</button><i></i><button data-d="180" aria-label="Down">▼</button><i></i></div><div class="dv-g dv-sp"><button data-spawn="chest" aria-label="Spawn chest">🧰</button><button data-spawn="rift" aria-label="Spawn rift">✨</button><button data-crp="1" aria-label="Spawn a creature marker for a chosen creature">🐾</button><button data-spawn="quest" aria-label="Spawn quest">📜</button><button data-spawn="boss" aria-label="Spawn dark lair">💀</button><button data-spawn="wboss" aria-label="Spawn world boss marker">👑</button><button data-flp="1" aria-label="Spawn a Flora pin for a chosen plant">🌱</button><button data-spawn="clear" aria-label="Clear dev spawns">🗑</button></div><div class="dv-tl"><button data-tool="keys" aria-label="Fill Keys of the Forsaken">🗝 Keys</button><button data-tool="heal" aria-label="Full heal">❤ Heal</button></div><button class="dv-s" data-quests="1">📜 Quests…</button><button class="dv-s" data-cxall="1">'+cxAllLbl()+'</button><button class="dv-s" data-sp2="1">Walk</button>';
  const bar=document.querySelector('.bottom-nav');(bar&&bar.parentNode||document.body).appendChild(el);
  const stop=()=>{devHold={}};
  el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();
@@ -3668,7 +3705,8 @@ function devPad(){let el=$('devPad');if(el)return el;el=document.createElement('
   else if(b.dataset.quests){/* opened on click, below */}
   else if(b.dataset.sp2){devSpd=(devSpd+1)%DEV_SPEEDS.length;b.textContent=DEV_SPEEDS[devSpd][0]}});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.dataset.d!==undefined)delete devHold[b.dataset.d]}));
- el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.dataset.quests)devQuests();if(b&&b.dataset.flp)devFlora()});   // open on CLICK, not pointerdown: opening under the finger let the trailing tap hit the picker backdrop and close it at once
+ el.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.dataset.quests)devQuests();if(b&&b.dataset.flp)devFlora();if(b&&b.dataset.crp)devCreature();
+  if(b&&b.dataset.cxall&&DEV()){SET.cxAll=!SET.cxAll;setSave();b.textContent=cxAllLbl();toast(SET.cxAll?'Codex: everything unlocked (dev view)':'Codex: your real progress');try{invRender()}catch(_){}}});   // open on CLICK, not pointerdown: opening under the finger let the trailing tap hit the picker backdrop and close it at once
  window.addEventListener('blur',stop);return el}
 let devN=0,devFl=0;   // Spawn buttons: markers appear 35 m ahead of the camera (fanned out so they do not stack) and exist only on this device.
 // Claiming one needs the server to accept it: the server's DEV_UIDS secret must list your player ID (shown in Settings > Developer Mode).
@@ -3692,6 +3730,16 @@ function devFlora(){let el=$('devF');if(!el){el=document.createElement('div');el
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===el&&Date.now()-(el._t||0)<500)return;if(e.target===el||(b&&b.dataset.close)){el.style.display='none';return}if(!b||!DEV()||!gotFirst||b.dataset.fp===undefined)return;
   const fp=b.dataset.fp,now=Date.now(),n=devN++,it={t:'nature',ll:devAhead(n),key:'dev|nature|'+now.toString(36)+n,exp:now+30*6e4,dev:1};if(fp)it.fp=fp;
   addItem(it);updateCards();el.style.display='none';toast('Spawned Flora pin: '+(fp?FL_BY[fp].n:'random plant'))})}
+ el._t=Date.now();el.style.display='flex'}
+// Creature picker (dev 🐾): spawn a creature marker that is guaranteed to give the chosen Forest creature when you press Continue (the server honours cr on dev markers only), or a normal roll.
+function cxAllLbl(){return SET.cxAll?'📖 Codex: Fully unlocked':'📖 Codex: My progress'}
+function devCreature(){let el=$('devC');if(!el){el=document.createElement('div');el.id='devC';
+ const cs=BEST_CRE.forest||[];
+ el.innerHTML='<div class="dq-c"><h3>Spawn Creature</h3><div class="dq-s">Forests &amp; Woodlands: pick the creature this marker gives</div><div class="dq-l">'+cs.map(id=>'<button data-cr="'+id+'">'+(BEST_ICON[id]||'')+' '+esc(BEST_NAME[id]||id)+'</button>').join('')+'<button data-cr="">Random roll (normal spawn chances)</button></div><button class="dq-x" data-close="1">Close</button></div>';
+ document.body.appendChild(el);
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===el&&Date.now()-(el._t||0)<500)return;if(e.target===el||(b&&b.dataset.close)){el.style.display='none';return}if(!b||!DEV()||!gotFirst||b.dataset.cr===undefined)return;
+  const cr=b.dataset.cr,now=Date.now(),n=devN++,it={t:'bestiary',ll:devAhead(n),key:'dev|bestiary|forest'+now.toString(36)+n,exp:now+30*6e4,dev:1};if(cr)it.cr=cr;
+  addItem(it);updateCards();el.style.display='none';toast('Spawned creature: '+(cr?BEST_NAME[cr]:'random roll'))})}
  el._t=Date.now();el.style.display='flex'}
 function devTool(op){if(!DEV())return;act('dev',{op}).then(r=>{if(r)toast(op==='keys'?'Keys of the Forsaken filled':'Fully healed')})}   // server-side, DEV_UIDS accounts only
 const DEV_QIDS=['lights','door','satchel','traveler'];   // same order as QN and the server's SQ_IDS
@@ -3746,7 +3794,7 @@ $('setModal').addEventListener('click',e=>{const b=e.target.closest('[data-dev]'
   else{toast('Incorrect passcode.');const i=$('devPass');if(i)i.value=''}}
  else if(b.dataset.dev==='lock'){SET.dev=false;SET.devOK=false;setSave();devApply();setPage('dev')}});
 $('setModal').addEventListener('click',e=>{if(e.target.closest('[data-sk="dev"]'))setTimeout(devApply,0)},false);
-try{const st=document.createElement('style');st.textContent='#devPad{position:absolute;z-index:504;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:5px;padding:7px;background:rgba(13,12,10,.82);border:1px solid #8b6937;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}#devPad .dv-t{font:700 10px Georgia,serif;letter-spacing:1.5px;color:#e5c77b}#devPad .dv-g{display:grid;grid-template-columns:repeat(3,40px);grid-auto-rows:40px;gap:4px}#devPad button{border:1px solid #b08a49;background:linear-gradient(180deg,#3a2c1c,#14100b);color:#f1e2bd;border-radius:6px;font-size:16px;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}#devPad button:active{background:#6a4f26}#devPad .dv-sp{grid-auto-rows:30px}#devPad .dv-sp button{font-size:15px}#devF button small{font-weight:400;font-size:12px;color:#cdb98a}#devQ,#devF{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:12px}#devQ .dq-c,#devF .dq-c{width:100%;max-width:380px;max-height:88dvh;overflow:auto;background:#14100b;border:1px solid #b08a49;border-radius:10px;padding:12px;color:#f1e2bd;font-family:Georgia,serif}#devQ h3,#devF h3{margin:0 0 8px;text-align:center;color:#e5c77b}#devQ .dq-s,#devF .dq-s{margin:10px 0 5px;font-size:12px;letter-spacing:.5px;color:#cdb98a}#devQ .dq-r,#devF .dq-r{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#devQ .dq-l,#devF .dq-l{display:grid;gap:5px}#devQ button,#devF button{border:1px solid #b08a49;background:linear-gradient(180deg,#3a2c1c,#14100b);color:#f1e2bd;border-radius:6px;padding:9px 4px;font:700 14px Georgia,serif}#devQ button:active,#devF button:active{background:#6a4f26}#devQ .dq-x,#devF .dq-x{width:100%;margin-top:12px}#devPad .dv-tl{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}#devPad .dv-tl button{height:28px;font-size:12px}#devPad .dv-s{width:100%;height:28px;font-size:12px}';document.head.appendChild(st)}catch(e){}
+try{const st=document.createElement('style');st.textContent='#devPad{position:absolute;z-index:504;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:5px;padding:7px;background:rgba(13,12,10,.82);border:1px solid #8b6937;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}#devPad .dv-t{font:700 10px Georgia,serif;letter-spacing:1.5px;color:#e5c77b}#devPad .dv-g{display:grid;grid-template-columns:repeat(3,40px);grid-auto-rows:40px;gap:4px}#devPad button{border:1px solid #b08a49;background:linear-gradient(180deg,#3a2c1c,#14100b);color:#f1e2bd;border-radius:6px;font-size:16px;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent}#devPad button:active{background:#6a4f26}#devPad .dv-sp{grid-auto-rows:30px}#devPad .dv-sp button{font-size:15px}#devC{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:12px}#devC .dq-c{width:100%;max-width:380px;max-height:88dvh;overflow:auto;background:#14100b;border:1px solid #b08a49;border-radius:10px;padding:12px;color:#f1e2bd;font-family:Georgia,serif}#devC h3{margin:0 0 8px;text-align:center;color:#e5c77b}#devC .dq-s{margin:10px 0 5px;font-size:12px;letter-spacing:.5px;color:#cdb98a}#devC .dq-r{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#devC .dq-l{display:grid;gap:5px}#devC button{border:1px solid #b08a49;background:linear-gradient(180deg,#3a2c1c,#14100b);color:#f1e2bd;border-radius:6px;padding:9px 4px;font:700 14px Georgia,serif}#devC button:active{background:#6a4f26}#devC .dq-x{width:100%;margin-top:12px}#devF button small{font-weight:400;font-size:12px;color:#cdb98a}#devQ,#devF{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:12px}#devQ .dq-c,#devF .dq-c{width:100%;max-width:380px;max-height:88dvh;overflow:auto;background:#14100b;border:1px solid #b08a49;border-radius:10px;padding:12px;color:#f1e2bd;font-family:Georgia,serif}#devQ h3,#devF h3{margin:0 0 8px;text-align:center;color:#e5c77b}#devQ .dq-s,#devF .dq-s{margin:10px 0 5px;font-size:12px;letter-spacing:.5px;color:#cdb98a}#devQ .dq-r,#devF .dq-r{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}#devQ .dq-l,#devF .dq-l{display:grid;gap:5px}#devQ button,#devF button{border:1px solid #b08a49;background:linear-gradient(180deg,#3a2c1c,#14100b);color:#f1e2bd;border-radius:6px;padding:9px 4px;font:700 14px Georgia,serif}#devQ button:active,#devF button:active{background:#6a4f26}#devQ .dq-x,#devF .dq-x{width:100%;margin-top:12px}#devPad .dv-tl{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}#devPad .dv-tl button{height:28px;font-size:12px}#devPad .dv-s{width:100%;height:28px;font-size:12px}';document.head.appendChild(st)}catch(e){}
 
 
 /* ================= TUTORIAL QUEST ================= */
