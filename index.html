@@ -1453,8 +1453,9 @@ async function lootFrom(it,confirm){const r=await useMarker(it,()=>act('loot',{t
   showModal('loot',{skin:'loot',icon:'🔍',title:'Mimic Detected!',text:'Something is wrong with this chest. It is a '+o.detect.name+'.\n\nOpen it anyway and you strike first, or leave it alone.',primary:'Open Anyway',onPrimary:()=>{if(it.busy||it.used)return;hideModal('loot');it.busy=true;lootFrom(it,true).finally(()=>{it.busy=false})},secondary:'Leave It',onSecondary:()=>hideModal('loot')});return}
  if(o.fight)return cbShow(o.fight);
  try{Sound.sfx('chest')}catch(e){}if(o.bonusChoice){showBonusChoice(o.bonusChoice,o.lines,o.res);return}showModal('loot',{skin:'loot',icon:o.icon,title:o.title,text:o.lines.join('\n')+(o.res?'\n\nUse a Resurrect Potion? You have '+potN('res')+'.':''),primary:o.res?'Use Resurrect Potion':'Continue',onPrimary:()=>{hideModal('loot');if(o.res)act('usepot',{k:'res'}).then(x=>{if(x)toast('You rise again at '+Math.floor(S.hero.hp)+' HP.')})},...(o.res?{secondary:'Stay Downed',onSecondary:()=>hideModal('loot')}:{})})}
-async function gatherNature(it){const pre=H().hp,r=await useMarker(it,()=>act('nature',{key:it.key,exp:it.exp,ll:targetLL,green:!!it.green,fp:it.fp||undefined}));
- if(!r)return null;let lines=(r.result&&r.result.lines||[]).slice();
+let natFl=null;   // last gathered plant {id,n} from the server
+async function gatherNature(it){natFl=null;const pre=H().hp,r=await useMarker(it,()=>act('nature',{key:it.key,exp:it.exp,ll:targetLL,green:!!it.green,fp:it.fp||undefined}));
+ if(!r)return null;natFl=r.result&&r.result.flora||null;let lines=(r.result&&r.result.lines||[]).slice();
  /* Nature Discovery heals 5% of max HP when you are hurt (never above 100%). Skipped if the server already healed you. */
  try{const h=H(),mx=stats().hp;if(h&&h.hp<mx&&h.hp<=pre+.5){const add=Math.max(1,Math.round(mx*.05)),before=h.hp;h.hp=Math.min(mx,h.hp+add);upDown();save();hud();lines.push('+'+Math.round(h.hp-before)+' HP')}}catch(e){console.warn('nature heal',e)}
  try{Sound.sfx(H().hp>pre+.5?'nature_heal':'nature_plain')}catch(e){}
@@ -1464,22 +1465,24 @@ async function gatherNature(it){const pre=H().hp,r=await useMarker(it,()=>act('n
    Both fill the area between the player header and the footer buttons. Effects are drawn live over the painted art. */
 const NAT={el:null,v:[],raf:0,last:0,it:null,state:'idle',open:false,rm:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
 const NAT_W=1024,NAT_H=1536;
+/* Flora gathering screens (assets/nature/flora_ask.webp, flora_found.webp): the frame window is see-through; .nwin sits behind it.
+   Approach screen: the window shows one of the region's Bestiary location paintings (fixed per pin), never the plant.
+   Result screen: the window shows the gathered plant; its name goes on the banner and the rarity + rewards in the panel below. */
 const NAT_VIEWS=[
- {id:'ask',img:'assets/nature/nature_discovery.webp',panel:[150,540,880,1190],
-  zones:[{z:'go',x:225,y:872,w:580,h:116,pri:1,l:'Gather'},{z:'close',x:225,y:1038,w:575,h:84,l:'Close'}],
-  rays:{x:350,y:110,a0:.15,a1:1.45,n:7,len:1500,al:.13},
-  glows:[{x:512,y:400,r:150,c:'150,255,110',a:.30,sp:1.4},{x:350,y:110,r:280,c:'255,240,170',a:.24,sp:.7},{x:94,y:486,r:48,c:'170,255,120',a:.55,sp:3},{x:960,y:628,r:48,c:'170,255,120',a:.55,sp:2.6},{x:72,y:935,r:48,c:'170,255,120',a:.55,sp:3.4}],
-  orbit:{x:512,y:400,r:122,n:5},
-  gems:[[158,465],[868,465],[145,1182],[866,1182],[512,305],[512,1230],[512,680]],
-  flies:26,leaves:7,mist:[{x0:885,x1:985,y0:360,y1:1090,n:26}],glints:{x0:560,x1:900,y0:1320,y1:1430,n:7}},
- {id:'found',img:'assets/nature/nature_found.webp',panel:[100,830,930,1340],
-  zones:[{z:'cont',x:230,y:1208,w:570,h:108,pri:1,l:'Continue'}],
-  rays:{x:930,y:20,a0:1.7,a1:2.85,n:7,len:1500,al:.14},
-  glows:[{x:640,y:210,r:240,c:'150,255,70',a:.30,sp:1.2},{x:512,y:786,r:120,c:'150,255,110',a:.30,sp:1.4},{x:900,y:80,r:280,c:'255,240,170',a:.22,sp:.6}],
-  orbit:{x:512,y:786,r:100,n:5},
-  gems:[[140,818],[884,820],[128,1325],[895,1325],[512,678],[512,1380],[512,1015]],
-  flies:22,leaves:9,mist:[{x0:770,x1:850,y0:600,y1:760,n:10}],glints:{x0:560,x1:900,y0:790,y1:880,n:5},
-  motes:{x:640,y:290,w:110,n:24}}];
+ {id:'ask',img:'assets/nature/flora_ask.webp',panel:[100,1030,925,1420],bk:'assets/nature/flora_ask_bk.jpg',win:[127,309,891,957],
+  zones:[{z:'go',x:140,y:1048,w:745,h:186,pri:1,l:'Gather'},{z:'close',x:262,y:1282,w:500,h:118,l:'Close'}],
+  rays:{x:820,y:20,a0:1.75,a1:2.9,n:7,len:1500,al:.12},
+  glows:[{x:510,y:630,r:200,c:'150,255,110',a:.16,sp:1.2},{x:820,y:40,r:280,c:'255,240,170',a:.22,sp:.7}],
+  orbit:{x:510,y:630,r:150,n:5},gems:[],
+  flies:24,leaves:7,mist:[],glints:{x0:200,x1:820,y0:1060,y1:1220,n:6}},
+ {id:'found',img:'assets/nature/flora_found.webp',panel:[90,1030,935,1340],bk:'assets/nature/flora_found_bk.jpg',win:[127,310,892,960],nm:[180,1048,848,1132],rw:[120,1208,906,1326],
+  zones:[{z:'cont',x:190,y:1356,w:648,h:112,pri:1,l:'Continue'}],
+  rays:{x:820,y:20,a0:1.75,a1:2.9,n:7,len:1500,al:.14},
+  glows:[{x:510,y:630,r:240,c:'150,255,70',a:.14,sp:1.2},{x:820,y:40,r:280,c:'255,240,170',a:.22,sp:.6}],
+  orbit:{x:510,y:630,r:160,n:5},gems:[],
+  flies:22,leaves:9,mist:[],glints:{x0:220,x1:800,y0:1360,y1:1460,n:5},
+  motes:{x:510,y:900,w:500,n:24}}];
+const FL_LOCS={forest:['great_mother_tree','green_grove','whispering_hollow','old_hunters_camp','thornveil_clearing']};   // the region's Bestiary location paintings (assets/combat/bg_<loc>.webp)
 const NAT_CSS='#natOv{position:absolute;z-index:1100;left:0;right:0;top:calc(max(0px,env(safe-area-inset-top)) + var(--hudh) + 2px);bottom:calc(72px + env(safe-area-inset-bottom));display:none;overflow:hidden;background:#07100a;opacity:0;transition:opacity .35s;touch-action:manipulation;-webkit-user-select:none;user-select:none}'
 +'#natOv.on{opacity:1}@media(min-width:700px){#natOv{left:50%;right:auto;width:min(700px,90vw);transform:translateX(-50%)}}'
 +'#natOv .nv{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease}#natOv .nv.show{opacity:1;pointer-events:auto}'
@@ -1501,6 +1504,9 @@ const NAT_CSS='#natOv{position:absolute;z-index:1100;left:0;right:0;top:calc(max
 +'@keyframes natFlash{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}'
 +'#natOv .nrw{position:absolute;left:17%;width:66%;top:75.2%;height:3.2%;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:700;font-family:Georgia,"Times New Roman",serif;font-size:calc(27px*var(--s));color:#ffe7a0;text-shadow:0 1px 3px #000,0 0 calc(14px*var(--s)) rgba(120,255,100,.6);opacity:0;transform:translateY(6px);transition:opacity .6s .55s,transform .6s .55s;pointer-events:none}'
 +'#natOv .nv.show .nrw{opacity:1;transform:none}'
++'#natOv .nwin{position:absolute;background:#14261a center/cover no-repeat;pointer-events:none}'
++'#natOv .nnm{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:700 calc(46px*var(--s))/1 Georgia,"Times New Roman",serif;color:#2a1708;text-shadow:0 1px 0 rgba(255,236,190,.6);pointer-events:none;opacity:0;transition:opacity .6s .4s}#natOv .nv.show .nnm{opacity:1}'
++'#natOv .nrw.fl{flex-direction:column;white-space:normal;text-align:center;line-height:1.3;color:#2a1708;text-shadow:0 1px 0 rgba(255,236,190,.6);font-size:calc(30px*var(--s))}#natOv .nrw.fl b{font-size:.92em}'
 +'@media(prefers-reduced-motion:reduce){#natOv .nst,#natOv .nz.pri,#natOv .nz.pri::after{animation:none}}';
 const NAT_SPR={};
 function natSprite(k,rgb){if(NAT_SPR[k])return NAT_SPR[k];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba('+rgb+',1)');r.addColorStop(.25,'rgba('+rgb+',.55)');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,64,64);return NAT_SPR[k]=c}
@@ -1558,13 +1564,13 @@ function natLayout(){
 function natBuild(){
  if(NAT.el)return;
  const st=document.createElement('style');st.textContent=NAT_CSS;document.head.appendChild(st);
- const ov=document.createElement('div');ov.id='natOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Nature Discovery');
+ const ov=document.createElement('div');ov.id='natOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Flora');
  NAT_VIEWS.forEach(cfg=>{
   const pc=(x,y,w,h)=>'left:'+(x/NAT_W*100)+'%;top:'+(y/NAT_H*100)+'%;width:'+(w/NAT_W*100)+'%;height:'+(h/NAT_H*100)+'%';
   const d=document.createElement('div');d.className='nv';
-  d.innerHTML='<img class="nbk" alt="" draggable="false" src="'+cfg.img+'"><div class="nst"><img class="nimg" alt="" draggable="false" src="'+cfg.img+'"><canvas></canvas>'
+  d.innerHTML='<img class="nbk" alt="" draggable="false" src="'+(cfg.bk||cfg.img)+'"><div class="nst">'+(cfg.win?'<div class="nwin" style="'+pc(cfg.win[0]-14,cfg.win[1]-14,cfg.win[2]-cfg.win[0]+28,cfg.win[3]-cfg.win[1]+28)+'"></div>':'')+'<img class="nimg" alt="" draggable="false" src="'+cfg.img+'"><canvas></canvas>'
    +cfg.zones.map(z=>'<button type="button" class="nz'+(z.pri?' pri':'')+'" data-z="'+z.z+'" aria-label="'+z.l+'" style="'+pc(z.x,z.y,z.w,z.h)+'">'+z.l+'</button>').join('')
-   +(cfg.id==='found'?'<div class="nrw"></div>':'')+'<div class="nflash"></div></div>';
+   +(cfg.id==='found'?(cfg.nm?'<div class="nnm" style="'+pc(cfg.nm[0],cfg.nm[1],cfg.nm[2]-cfg.nm[0],cfg.nm[3]-cfg.nm[1])+'"></div><div class="nrw fl" style="'+pc(cfg.rw[0],cfg.rw[1],cfg.rw[2]-cfg.rw[0],cfg.rw[3]-cfg.rw[1])+'"></div>':'<div class="nrw"></div>'):'')+'<div class="nflash"></div></div>';
   ov.appendChild(d);
   const cv=d.querySelector('canvas');
   NAT.v.push({cfg,el:d,st:d.querySelector('.nst'),cv,ctx:cv.getContext('2d'),k:1,scene:natScene(cfg),live:false});
@@ -1573,10 +1579,13 @@ function natBuild(){
  ov.addEventListener('click',e=>{const b=e.target.closest('.nz');if(!b||b.disabled)return;const z=b.dataset.z;if(z==='go')natGather();else if(z==='close'||z==='cont')natClose()});
  addEventListener('resize',()=>{if(NAT.open)natLayout()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&NAT.open&&NAT.state!=='busy')natClose()});
- NAT.fit=()=>{const rw=NAT.v[1].el.querySelector('.nrw');if(!rw||!rw.textContent)return;const s=parseFloat(NAT.v[1].st.style.getPropertyValue('--s'))||1;let fs=27;rw.style.fontSize='';while(fs>15&&rw.scrollWidth>rw.clientWidth+1){fs--;rw.style.fontSize=(fs*s)+'px'}}}
+ NAT.fit=()=>{const v=NAT.v[1],s=parseFloat(v.st.style.getPropertyValue('--s'))||1,nm=v.el.querySelector('.nnm'),rw=v.el.querySelector('.nrw');
+  if(nm&&nm.textContent){let fs=46;nm.style.fontSize='';while(fs>22&&nm.scrollWidth>nm.clientWidth+1){fs--;nm.style.fontSize=(fs*s)+'px'}}
+  if(rw&&rw.textContent){const fl=rw.classList.contains('fl');let fs=fl?30:27;rw.style.fontSize='';while(fs>15&&(rw.scrollWidth>rw.clientWidth+1||rw.scrollHeight>rw.clientHeight+1)){fs--;rw.style.fontSize=(fs*s)+'px'}}}}
 async function natOpen(it){
  if(NAT.open)return;
  natBuild();NAT.open=true;NAT.it=it;NAT.state='ask';
+ {const locs=FL_LOCS.forest;let hsh=0;String(it.key||'').split('').forEach(c=>hsh=(hsh*31+c.charCodeAt(0))>>>0);const w=NAT.v[0].el.querySelector('.nwin');if(w)w.style.backgroundImage='url('+CCA+'bg_'+locs[hsh%locs.length]+'.webp)'}
  const [a,b]=NAT.v;
  a.el.classList.add('show');b.el.classList.remove('show');a.live=true;b.live=false;
  a.el.querySelectorAll('.nz').forEach(z=>{z.disabled=false;z.classList.remove('busy')});
@@ -1606,7 +1615,10 @@ async function natGather(){
  natFound(lines)}
 function natFound(lines){
  const [a,b]=NAT.v;
- b.el.querySelector('.nrw').textContent=lines.length?lines.join(' · '):'Gathered';
+ const p=natFl&&FL_BY[natFl.id],nm=b.el.querySelector('.nnm'),rw=b.el.querySelector('.nrw'),w=b.el.querySelector('.nwin');
+ if(p&&nm){nm.textContent=p.n;w.style.backgroundImage='url('+FA+'plants/'+p.id+'.webp?v='+window.__BUILD+')';
+  const rest=lines.filter(l=>!/^Gathered /.test(l));rw.innerHTML='<b>'+esc(p.q+' \u00b7 '+FL_REG[p.r])+'</b>'+rest.map(l=>'<div>'+esc(l)+'</div>').join('')}
+ else{if(nm)nm.textContent='Gathered';if(w)w.style.backgroundImage='';rw.textContent=lines.length?lines.join(' · '):'Gathered'}
  b.live=true;NAT.fit&&NAT.fit();
  const fl=a.el.querySelector('.nflash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');
  b.el.classList.add('show');a.el.classList.remove('show');NAT.state='found';
