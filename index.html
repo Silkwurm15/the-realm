@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.995';window.__BUILD=B;
+(function(){var B='1.996';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2926,7 +2926,8 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cp-fam{font:700 3.1cqw/1 TPMenu,Georgia,serif;color:#f3e6c0;text-shadow:0 .2cqw .3cqw #000}
 .cp-desc{padding:0 1cqw;font:italic 600 2.12cqw/1.24 Georgia,serif;color:#2a1708;text-align:left}.cp-dl{font-size:1.95cqw}
 .cp-dq{font:700 6cqw/1 Georgia,serif;color:rgba(70,40,15,.55);text-align:center}
-.cp-cnt{font:700 3.5cqw/1 Georgia,serif;color:#2a1708}
+.cp-cnt{font:700 5cqw/1 TPMenu1,Georgia,serif;color:#2a1708;text-shadow:0 .25cqw 0 rgba(255,240,205,.7)}.cp-cnt,.cp-bst{text-box:trim-both cap alphabetic}
+.cp-bst{font:700 3.3cqw/1 TPMenu2,Georgia,serif;color:#f3e6c0;text-shadow:0 .2cqw .35cqw #000,0 0 .6cqw rgba(0,0,0,.5)}
 .cp-mat img{max-width:100%;max-height:100%;mix-blend-mode:multiply;display:block}
 .cp-mq{font:700 8cqw/1 Georgia,serif;color:rgba(70,40,15,.35)}
 .cp-ml{font:700 2.7cqw/1.1 TPMenu,Georgia,serif;color:#2a1708}.cp-mls{font-size:2.25cqw}
@@ -3218,7 +3219,7 @@ function codexAch(key){const c=S.codex||{},w=c.wins||{},ids=BEST_FAMS[key]||[key
 window.codexWin=codexWin;window.codexAch=codexAch;
 /* Creature pages (build 1.981): painted templates bx_page_v.webp (with Regional Variants) / bx_page_u.webp (unique, no variants); everything on them is drawn live.
    Pieces cut from the old painted pages sit in assets/codex/bestiary/ itself: pt_<id> portrait, mt_<id>_<n> material icons (white background, multiplied onto the parchment), vr_<variant> variant pictures.
-   Unlocks: 1 win = name, portrait, progress; 5 = family + description; materials at 10/25/50/100; each variant card once that variant is beaten. */
+   Unlocks: 1 win = name, portrait, Times Bested count; 5 = family + description; materials at 10/25/50/100; each variant card once that variant is beaten. */
 const BEST_TXT={
  wolf:{fam:'Wolf Family',d:'A common hunter of the woodlands, the Woodland Wolf is agile, intelligent, and travels in packs. It is highly territorial and will fiercely defend its domain.',m:['Wolf Fur','Wolf Fang','Wolf Claw','Wolf Hide']},
  beetle:{fam:'Beetle Family',d:'A heavily armored beetle found throughout the woodlands. The Ironback Beetle is resilient, methodical, and can endure hardships that fell lesser creatures.',m:['Beetle Carapace','Beetle Horn','Beetle Resin','Beetle Leg']},
@@ -3226,7 +3227,7 @@ const BEST_TXT={
  rabbit:{fam:'Rabbit Family',d:'A common creature of the woodlands, the Woodland Rabbit is quick, alert, and highly elusive. It travels through the undergrowth with remarkable speed and agility.',m:['Rabbit Fur','Rabbit Tooth','Rabbit Foot','Rabbit Whisker']},
  boar:{fam:'Boar Family',d:'A powerful and stubborn beast of the woodlands, the Briarback Boar is heavily built, fiercely protective of its territory, and known for the thorny brambles that grow along its hide.',m:['Boar Bristle','Boar Tusk','Briar Vine','Boar Hide']}};
 const BEST_VNAME={wolf:'Woodland Wolf',wolf_frost:'Frostwood Wolf',wolf_shadow:'Shadowfang Wolf',beetle:'Ironback Beetle',beetle_obsidian:'Obsidian Beetle',beetle_glimmer:'Glimmer Beetle',wisp:'Glimmer Wisp',wisp_grave:'Grave Wisp',wisp_marsh:'Marsh Wisp'};
-const CP={zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[552,594,902,740],disc:[544,828,912,902],
+const CP={bst:[582,766,877,806],zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[552,594,902,740],disc:[548,818,908,896],
  matU:{box:[125,1052,910,1365],ic:[1078,1288],lb:[1294,1346]},matV:{box:[125,955,912,1105],ic:[962,1066],lb:[1066,1100]},
  var:[[162,1200,368,1395],[420,1200,626,1395],[678,1200,882,1395]]};
 function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA,X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
@@ -3237,9 +3238,8 @@ function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','
  o+=W>=1?box(CP.pic,'cp-pic','<img alt="" draggable="false" src="'+P+'pt_'+id+'.webp?v='+B+'">'):box(CP.pic,'cp-q','?');
  o+=box(CP.fam,'cp-fam',W>=5?esc(T.fam):'???');
  o+=W>=5?box(CP.desc,'cp-desc'+(T.d.length>170?' cp-dl':''),esc(T.d)):box(CP.desc,'cp-desc cp-dq','???');
- const lit=BEST_TIERS.filter(t=>W>=t).length,d=CP.disc,dw=d[2]-d[0],dh=d[3]-d[1];
- o+=box([d[0],d[1],d[0]+dw*.42,d[3]],'cp-cnt',fam?fam.filter(x=>bestWins(x)>=1).length+' / 3':Math.min(W,BEST_TIERS[5])+' / '+BEST_TIERS[5]);
- for(let i=0;i<6;i++){const r=i/3|0,c=i%3,px=d[0]+dw*.46+c*dw*.17,py=d[1]+dh*.1+r*dh*.42;o+='<i class="cx-pw" style="left:'+X(px)+';top:'+Y(py)+';width:'+X(34)+';height:'+Y(32)+';background-image:url('+BA+(i<lit?'paw_on':'paw_off')+'.webp?v='+B+')"></i>'}
+ o+=box(CP.bst,'cp-bst','Times Bested');   // ribbon label (painted text removed from the templates)
+ o+=box(CP.disc,'cp-cnt',String(Math.min(W,99999)));   // how many times you've beaten this creature
  const M=fam?CP.matV:CP.matU,mb=M.box,cw=(mb[2]-mb[0]-40)/4;
  for(let i=0;i<4;i++){const x0=mb[0]+20+i*cw,on=W>=BEST_TIERS[i+2];
   o+=on?box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mat','<img alt="" draggable="false" src="'+P+'mt_'+id+'_'+i+'.webp?v='+B+'">'):box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mq','?');
