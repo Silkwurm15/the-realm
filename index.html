@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.994';window.__BUILD=B;
+(function(){var B='1.995';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -3217,7 +3217,7 @@ function codexWin(id,n){n=Math.max(1,Math.floor(+n)||1);const c=(S.codex&&typeof
 function codexAch(key){const c=S.codex||{},w=c.wins||{},ids=BEST_FAMS[key]||[key];return{shown:ids.some(i=>(+w[i]||0)>=100),count:+(c.ach&&c.ach[key])||0}}
 window.codexWin=codexWin;window.codexAch=codexAch;
 /* Creature pages (build 1.981): painted templates bx_page_v.webp (with Regional Variants) / bx_page_u.webp (unique, no variants); everything on them is drawn live.
-   Pieces cut from the old painted pages live in pg/: pt_<id> portrait, mt_<id>_<n> material icons (white background, multiplied onto the parchment), vr_<variant> variant pictures.
+   Pieces cut from the old painted pages sit in assets/codex/bestiary/ itself: pt_<id> portrait, mt_<id>_<n> material icons (white background, multiplied onto the parchment), vr_<variant> variant pictures.
    Unlocks: 1 win = name, portrait, progress; 5 = family + description; materials at 10/25/50/100; each variant card once that variant is beaten. */
 const BEST_TXT={
  wolf:{fam:'Wolf Family',d:'A common hunter of the woodlands, the Woodland Wolf is agile, intelligent, and travels in packs. It is highly territorial and will fiercely defend its domain.',m:['Wolf Fur','Wolf Fang','Wolf Claw','Wolf Hide']},
@@ -3229,7 +3229,7 @@ const BEST_VNAME={wolf:'Woodland Wolf',wolf_frost:'Frostwood Wolf',wolf_shadow:'
 const CP={zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[552,594,902,740],disc:[544,828,912,902],
  matU:{box:[125,1052,910,1365],ic:[1078,1288],lb:[1294,1346]},matV:{box:[125,955,912,1105],ic:[962,1066],lb:[1066,1100]},
  var:[[162,1200,368,1395],[420,1200,626,1395],[678,1200,882,1395]]};
-function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA+'pg/',X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
+function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA,X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
  const box=(r,c,h)=>'<div class="cp '+c+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+'">'+h+'</div>';
  let hab='forest';for(const k in BEST_CRE)if((BEST_CRE[k]||[]).indexOf(id)>=0)hab=k;
  let o=box(CP.zone,'cp-zone',esc(BEST_ZN[hab]||''));
