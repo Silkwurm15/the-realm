@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.997';window.__BUILD=B;
+(function(){var B='2.003';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2925,11 +2925,12 @@ const invCss=document.createElement('style');invCss.textContent=`
 .cp-pic img{width:100%;height:100%;object-fit:cover;display:block}
 .cp-q{font:700 14cqw/1 Georgia,serif;color:rgba(70,40,15,.55)}
 .cp-fam{font:700 2.45cqw/1 TPMenu,Georgia,serif;letter-spacing:.02em;color:#f3e6c0;text-shadow:0 .2cqw .3cqw #000}
-.cp-desc{padding:0 1cqw;font:italic 600 2.12cqw/1.24 Georgia,serif;color:#2a1708;text-align:left}.cp-dl{font-size:1.95cqw}
+.cp-desc{flex-direction:column;padding:0 2cqw;font:700 2.55cqw/1.25 TPMenu2,Georgia,serif;color:#2a1708;text-align:center}.cp-desc em{display:block;margin-top:.9cqw;font:italic 600 1.8cqw/1 TPMenu2,Georgia,serif;color:#6b4a22}
 .cp-dq{font:700 6cqw/1 Georgia,serif;color:rgba(70,40,15,.55);text-align:center}
 .cp-cnt{font:700 5cqw/1 TPMenu1,Georgia,serif;color:#2a1708;text-shadow:0 .25cqw 0 rgba(255,240,205,.7)}.cp-cnt,.cp-bst{text-box:trim-both cap alphabetic}
 .cp-bst{font:700 3.3cqw/1 TPMenu2,Georgia,serif;color:#f3e6c0;text-shadow:0 .2cqw .35cqw #000,0 0 .6cqw rgba(0,0,0,.5)}
-.cp-mat img{max-width:100%;max-height:100%;mix-blend-mode:multiply;display:block}
+.cp-mat img{max-width:100%;max-height:100%;mix-blend-mode:multiply;display:block}.cp-mat img.hqu{mix-blend-mode:normal;max-width:100%;max-height:100%;filter:drop-shadow(0 .35cqw .4cqw rgba(40,20,5,.5))}
+.cp-mat img.hq{mix-blend-mode:normal;max-width:none;max-height:none;width:auto;height:150%;margin:-12% 0 -6%;filter:drop-shadow(0 .35cqw .4cqw rgba(40,20,5,.5))}
 .cp-mq{font:700 8cqw/1 Georgia,serif;color:rgba(70,40,15,.35)}
 .cp-ml{font:700 2.7cqw/1.1 TPMenu,Georgia,serif;color:#2a1708}.cp-mls{font-size:2.25cqw}
 .cp-var{flex-direction:column;justify-content:flex-end;overflow:hidden}
@@ -3222,13 +3223,16 @@ window.codexWin=codexWin;window.codexAch=codexAch;
    Pieces cut from the old painted pages sit in assets/codex/bestiary/ itself: pt_<id> portrait, mt_<id>_<n> material icons (white background, multiplied onto the parchment), vr_<variant> variant pictures.
    Unlocks: 1 win = name, portrait, Times Bested count; 5 = family + description; materials at 10/25/50/100; each variant card once that variant is beaten. */
 const BEST_TXT={
- wolf:{fam:'Wolf Family',d:'A common hunter of the woodlands, the Woodland Wolf is agile, intelligent, and travels in packs. It is highly territorial and will fiercely defend its domain.',m:['Wolf Fur','Wolf Fang','Wolf Claw','Wolf Hide']},
- beetle:{fam:'Beetle Family',d:'A heavily armored beetle found throughout the woodlands. The Ironback Beetle is resilient, methodical, and can endure hardships that fell lesser creatures.',m:['Beetle Carapace','Beetle Horn','Beetle Resin','Beetle Leg']},
- wisp:{fam:'Wisp Family',d:'A small, ethereal spirit that drifts through the woodlands, the Glimmer Wisp radiates gentle light and gathers the ambient magic of nature.',m:['Wisp Essence','Luminous Tendril','Spirit Core','Glimmer Dust']},
- rabbit:{fam:'Rabbit Family',d:'A common creature of the woodlands, the Woodland Rabbit is quick, alert, and highly elusive. It travels through the undergrowth with remarkable speed and agility.',m:['Rabbit Fur','Rabbit Tooth','Rabbit Foot','Rabbit Whisker']},
- boar:{fam:'Boar Family',d:'A powerful and stubborn beast of the woodlands, the Briarback Boar is heavily built, fiercely protective of its territory, and known for the thorny brambles that grow along its hide.',m:['Boar Bristle','Boar Tusk','Briar Vine','Boar Hide']}};
+ wolf:{fam:'Wolf Family',d:'A common hunter of the woodlands, the Woodland Wolf is agile, intelligent, and travels in packs. It is highly territorial and will fiercely defend its domain.',sd:'A cunning pack hunter that stalks the woodland paths. Where one wolf is seen, the rest of the pack is never far behind.',m:['Wolf Fur','Wolf Fang','Wolf Claw','Wolf Hide']},
+ beetle:{fam:'Beetle Family',d:'A heavily armored beetle found throughout the woodlands. The Ironback Beetle is resilient, methodical, and can endure hardships that fell lesser creatures.',sd:'A massive beetle armored in moss-covered plates. It is slow to anger, but almost nothing can crack its shell.',m:['Beetle Carapace','Beetle Horn','Beetle Resin','Beetle Leg']},
+ wisp:{fam:'Wisp Family',d:'A small, ethereal spirit that drifts through the woodlands, the Glimmer Wisp radiates gentle light and gathers the ambient magic of nature.',sd:'A tiny spirit of light that drifts between the trees. It feeds on the forest\u2019s magic and mends its own wounds.',m:['Wisp Essence','Luminous Tendril','Spirit Core','Glimmer Dust']},
+ rabbit:{fam:'Rabbit Family',d:'A common creature of the woodlands, the Woodland Rabbit is quick, alert, and highly elusive. It travels through the undergrowth with remarkable speed and agility.',sd:'A swift, watchful hare that lives in the undergrowth. Strike carelessly and it will turn your own blow against you.',m:['Rabbit Fur','Rabbit Tooth','Rabbit Foot','Rabbit Whisker']},
+ boar:{fam:'Boar Family',d:'A powerful and stubborn beast of the woodlands, the Briarback Boar is heavily built, fiercely protective of its territory, and known for the thorny brambles that grow along its hide.',sd:'A stubborn brute with thorny brambles grown into its hide. It charges anything that wanders onto its ground.',m:['Boar Bristle','Boar Tusk','Briar Vine','Boar Hide']}};
 const BEST_VNAME={wolf:'Woodland Wolf',wolf_frost:'Frostwood Wolf',wolf_shadow:'Shadowfang Wolf',beetle:'Ironback Beetle',beetle_obsidian:'Obsidian Beetle',beetle_glimmer:'Glimmer Beetle',wisp:'Glimmer Wisp',wisp_grave:'Grave Wisp',wisp_marsh:'Marsh Wisp'};
-const CP={bst:[582,766,877,806],zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[552,594,902,740],disc:[548,818,908,896],
+/* Material icons live in assets/codex/bestiary/items/: families with Regional Variants get their own folder (items/wolf/, items/beetle/, items/wisp/ hold the base + variant icons); the rest (rabbit, boar) sit straight in items/. */
+function bestMatDir(id){const f=String(id).split('_')[0];return BA+'items/'+(BEST_FAMS[f]?f+'/':'')}
+const BEST_MHQ={has:()=>true};   // every creature now has the 512px transparent material icons
+const CP={bst:[582,796,877,836],zone:[124,244,893,316],name:[222,398,804,470],pic:[140,530,505,890],fam:[580,517,880,566],desc:[560,594,906,774],disc:[548,849,908,896],
  matU:{box:[125,1052,910,1365],ic:[1096,1268],lb:[1286,1336]},matV:{box:[125,955,912,1105],ic:[992,1060],lb:[1064,1098]},   // icons sit below the Obtainable Materials ribbon
  var:[[162,1200,368,1395],[420,1200,626,1395],[678,1200,882,1395]]};
 function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA,X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
@@ -3237,13 +3241,14 @@ function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','
  let o=box(CP.zone,'cp-zone',esc(BEST_ZN[hab]||''));
  {const nm=W>=1?(BEST_NAME[id]||id):'???';o+=box(CP.name,'cp-name','<span style="font-size:'+Math.min(5.2,50/(nm.length*.7)).toFixed(2)+'cqw">'+esc(nm)+'</span>')}
  o+=W>=1?box(CP.pic,'cp-pic','<img alt="" draggable="false" src="'+P+'pt_'+id+'.webp?v='+B+'">'):box(CP.pic,'cp-q','?');
- o+=box(CP.fam,'cp-fam',W>=5?esc(T.fam):'???');
- o+=W>=5?box(CP.desc,'cp-desc'+(T.d.length>170?' cp-dl':''),esc(T.d)):box(CP.desc,'cp-desc cp-dq','???');
+ o+=box(CP.fam,'cp-fam','Field Notes');   // ribbon label; the short bio goes in the box below
+ o+=W>=5?box(CP.desc,'cp-desc',esc(T.sd||T.d)):box(CP.desc,'cp-desc cp-dq','???');
+ if(W>=5)o+='<div class="cx-b" data-bz="bio" data-k="'+id+'" role="button" aria-label="Read full description" style="left:'+X(CP.desc[0])+';top:'+Y(CP.desc[1])+';width:'+X(CP.desc[2]-CP.desc[0])+';height:'+Y(CP.desc[3]-CP.desc[1])+'"></div>';
  o+=box(CP.bst,'cp-bst','Times Bested');   // ribbon label (painted text removed from the templates)
  o+=box(CP.disc,'cp-cnt',String(Math.min(W,99999)));   // how many times you've beaten this creature
  const M=fam?CP.matV:CP.matU,mb=M.box,cw=(mb[2]-mb[0]-40)/4;
  for(let i=0;i<4;i++){const x0=mb[0]+20+i*cw,on=W>=BEST_TIERS[i+2];
-  o+=on?box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mat','<img alt="" draggable="false" src="'+P+'mt_'+id+'_'+i+'.webp?v='+B+'">'):box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mq','?');
+  o+=on?box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mat','<img class="'+(fam?'hq':'hqu')+'"'+' alt="" draggable="false" src="'+bestMatDir(id)+'mt_'+id+'_'+i+'.webp?v='+B+'">'):box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mq','?');
   o+=box([x0,M.lb[0],x0+cw,M.lb[1]],fam?'cp-ml cp-mls':'cp-ml',on?esc(T.m[i]):'???')}
  if(fam)fam.forEach((v,i)=>{const r=CP.var[i],on=bestWins(v)>=1;
   o+=on?box(r,'cp-var','<img alt="" draggable="false" src="'+P+'vr_'+v+'.webp?v='+B+'"><b>'+esc(BEST_VNAME[v]||v)+'</b>'):box(r,'cp-var cp-vq','<i>?</i><b>???</b>')});
@@ -3272,7 +3277,10 @@ function bestPage(){
  else{bg=v.s<3?'creature_variant.webp':'creature_unique.webp';
   o+='<div class="cx-rib">'+esc(hab[1])+'</div>'+nav}
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+BA+bg+'?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
-function bestNav(a,k){const v=cxView;
+function bestBio(id){const T=BEST_TXT[id];if(!T)return;let el=document.getElementById('flZ');
+ if(!el){el=document.createElement('div');el.id='flZ';el.addEventListener('click',()=>{el.classList.remove('on')});document.body.appendChild(el)}
+ el.innerHTML='<div class="z-in"><div class="z-card"><h4>'+esc(BEST_NAME[id]||id)+'</h4><p>'+esc(T.d)+'</p></div><img class="z-x" alt="Close" draggable="false" src="assets/codex/flora/fl_close.webp?v='+window.__BUILD+'"><small>Tap anywhere to close</small></div>';el.classList.add('on')}
+function bestNav(a,k){if(arguments[0]==='bio')return bestBio(arguments[1]);const v=cxView;
  if(a==='home')cxView={v:'main'};
  else if(a==='back')cxView=v.v==='cre'?{v:'hab',h:v.h}:v.v==='hab'?{v:'best'}:{v:'main'};
  else if(a==='hab')cxView={v:'hab',h:k};
