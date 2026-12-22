@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='1.990';window.__BUILD=B;
+(function(){var B='1.992';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2900,6 +2900,9 @@ const invCss=document.createElement('style');invCss.textContent=`
 .bxr img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;transition:filter .08s}
 .bxr i{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .08s;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.18) 22%,rgba(0,0,0,.12) 80%,rgba(0,0,0,.3))}
 .bxr:active img{filter:brightness(.82)}.bxr:active i{opacity:1}
+.bxa{position:absolute;width:7cqw;height:4.6cqw;transform:translate(-50%,-115%);pointer-events:none;opacity:0;transition:opacity .35s;filter:drop-shadow(0 .3cqw .5cqw rgba(0,0,0,.75)) drop-shadow(0 0 .8cqw rgba(255,210,110,.55));z-index:3}
+.bxa.on{opacity:1;animation:bxaBob 1.3s ease-in-out infinite}.bxa svg{width:100%;height:100%;display:block}
+@keyframes bxaBob{0%,100%{transform:translate(-50%,-115%)}50%{transform:translate(-50%,-75%)}}
 .bxst{display:block;width:90.5%;height:auto;margin:.6cqw auto .4cqw;pointer-events:none;-webkit-user-drag:none}
 .bxh{padding-top:0}.bxc{margin-bottom:.4%}
 .bxr.unk img{filter:grayscale(1) brightness(.13) blur(1cqw)}.bxr.unk:active img{filter:grayscale(1) brightness(.09) blur(1cqw)}
@@ -2974,7 +2977,7 @@ const invCss=document.createElement('style');invCss.textContent=`
 #flZ .z-card h4{margin:0 0 3vw;font:700 6.5vw/1.1 TPMenu1,Georgia,serif}
 #flZ .z-card p{margin:0;font:700 5.4vw/1.4 TPMenu2,Georgia,serif}
 #flZ .z-note p{font:5.6vw/1.45 'Segoe Print','Bradley Hand','Dancing Script','Comic Sans MS',cursive;color:#2a2340;text-align:left}
-#flZ .z-x{position:absolute;top:-2.5vw;right:-1vw;width:10vw;height:10vw;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 5vw/1 Georgia,serif;color:#ffd77a;background:radial-gradient(circle at 40% 35%,#6b3f1c,#2b160a 70%);box-shadow:0 0 0 .6vw #c9932f}
+#flZ .z-x{position:absolute;top:-5vw;right:-3.5vw;width:14vw;height:auto;filter:drop-shadow(0 .6vw 1vw rgba(0,0,0,.7))}
 #flZ small{margin-top:3vw;font:600 3.6vw Georgia,serif;color:#cdb98a}
 .fl-arr{position:absolute;width:6.4cqw;height:6.4cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 5.6cqw/1 Georgia,serif;color:#ffd77a;background:radial-gradient(circle at 40% 35%,#6b3f1c,#2b160a 70%);box-shadow:0 0 0 .4cqw #c9932f,0 .4cqw .8cqw rgba(0,0,0,.6);padding-bottom:.6cqw;box-sizing:border-box}
 .cx-rib{position:absolute;left:28.5%;width:43%;top:12.25%;height:2.7%;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font:700 2.7cqw/1 Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#fff0b8,#f3b94a 55%,#c87a18);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.75))}
@@ -3362,13 +3365,24 @@ function floraPage(){
  o+='<img class="cx-i" alt="" draggable="false" src="'+BA+'btn_back.webp?v='+B+'" style="left:'+X(14)+';top:'+Y(96)+';width:'+X(64)+';height:'+Y(56)+'">';
  o+=hit('back',8,86,90,160,'Back to '+FL_REG[p.r]);
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+FA+(notes?'pg_flora_notes':'pg_flora_variants')+'.webp?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
+/* Scroll hints for the Codex book lists (.bxl): a bobbing gold arrow at the bottom while more is below, and a "nudge" every time a list opens. */
+function bxlHints(root){(root||document).querySelectorAll('.bxl:not([data-hint])').forEach(l=>{l.dataset.hint='1';const par=l.parentNode;if(!par)return;
+ const a=document.createElement('i');a.className='bxa';a.innerHTML='<svg viewBox="0 0 40 26"><path d="M4 4 L20 20 L36 4" fill="none" stroke="#3a2208" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4 L20 20 L36 4" fill="none" stroke="url(#bxaG)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="bxaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#d89a2c"/></linearGradient></defs></svg>';
+ const st=l.style,top=parseFloat(st.top),h=parseFloat(st.height),lf=parseFloat(st.left),w=parseFloat(st.width);
+ a.style.left=(lf+w/2)+'%';a.style.top=(top+h)+'%';par.appendChild(a);
+ const upd=()=>{a.classList.toggle('on',l.scrollTop+l.clientHeight<l.scrollHeight-8)};
+ l.addEventListener('scroll',upd,{passive:true});setTimeout(upd,60);setTimeout(upd,600);
+ setTimeout(()=>{if(!l.isConnected||l.scrollHeight<=l.clientHeight+8||l.scrollTop>4)return;   // nudge every time a list opens
+  const d=Math.min(l.clientHeight*.22,l.scrollHeight-l.clientHeight),t0=performance.now(),T=1100;
+  const step=t=>{if(!l.isConnected)return;const k=Math.min(1,(t-t0)/T),e=Math.sin(Math.PI*k);l.scrollTop=d*e*(k<.5?1:1);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)},450)})}
+try{new MutationObserver(()=>bxlHints(inv)).observe(inv,{childList:true,subtree:true})}catch(e){}
 function floraZoom(k){const p=FL_BY[cxView.id];if(!p)return;const B=window.__BUILD;let el=document.getElementById('flZ');
  if(!el){el=document.createElement('div');el.id='flZ';el.addEventListener('click',()=>{el.classList.remove('on')});document.body.appendChild(el)}
  const c=k==='pic'?'<img class="z-pic" alt="'+esc(p.n)+'" src="'+FA+'plants/'+p.id+'.webp?v='+B+'">'
   :k==='sk'?'<img class="z-sk" alt="" src="'+FA+'sketch/'+p.id+'.webp?v='+B+'">'
   :k==='note'?'<div class="z-card z-note"><h4>Herbalist\u2019s Note</h4><p>'+esc(p.h)+'</p></div>'
   :'<div class="z-card"><h4>'+esc(p.n)+'</h4><p>'+esc(p.b)+'</p></div>';
- el.innerHTML='<div class="z-in">'+c+'<b class="z-x" aria-label="Close">\u2715</b><small>Tap anywhere to close</small></div>';el.classList.add('on')}
+ el.innerHTML='<div class="z-in">'+c+'<img class="z-x" alt="Close" draggable="false" src="'+FA+'fl_close.webp?v='+B+'"><small>Tap anywhere to close</small></div>';el.classList.add('on')}
 function floraNav(a){const v=cxView;if(a.indexOf('zoom:')===0)return floraZoom(a.slice(5));
  if(a==='home')cxView={v:'main'};
  else if(a==='back')cxView=v.v==='flora'?{v:'flreg',h:(FL_BY[v.id]||FLORA[0]).r}:v.v==='flreg'?{v:'flcov'}:{v:'main'};
