@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.008';window.__BUILD=B;
+(function(){var B='2.009';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2981,6 +2981,7 @@ const invCss=document.createElement('style');invCss.textContent=`
 #flZ .z-card p{margin:0;font:700 5.4vw/1.4 TPMenu2,Georgia,serif}
 #flZ .z-note p{font:5.6vw/1.45 'Segoe Print','Bradley Hand','Dancing Script','Comic Sans MS',cursive;color:#2a2340;text-align:left}
 #flZ .z-x{position:absolute;top:-5vw;right:-3.5vw;width:14vw;height:auto;filter:drop-shadow(0 .6vw 1vw rgba(0,0,0,.7))}
+#flZ .z-nm{margin-top:3vw;font:700 6vw/1.1 TPMenu1,Georgia,serif;color:#ffe2a0;text-shadow:0 .4vw .8vw #000}
 #flZ small{margin-top:3vw;font:600 3.6vw Georgia,serif;color:#cdb98a}
 .fl-arr{position:absolute;width:6.4cqw;height:6.4cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 5.6cqw/1 Georgia,serif;color:#ffd77a;background:radial-gradient(circle at 40% 35%,#6b3f1c,#2b160a 70%);box-shadow:0 0 0 .4cqw #c9932f,0 .4cqw .8cqw rgba(0,0,0,.6);padding-bottom:.6cqw;box-sizing:border-box}
 .cx-rib{position:absolute;left:28.5%;width:43%;top:12.25%;height:2.7%;display:flex;align-items:center;justify-content:center;pointer-events:none;white-space:nowrap;font:700 2.7cqw/1 Georgia,'Times New Roman',serif;text-transform:uppercase;letter-spacing:.02em;background:linear-gradient(180deg,#fff0b8,#f3b94a 55%,#c87a18);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .25cqw .2cqw rgba(0,0,0,.75))}
@@ -3371,7 +3372,7 @@ function floraPage(){
  }else if(p.f){FL_FAM[p.f].forEach((id,i)=>{const q=FL_BY[id],seen=floraN(id)>=1;
   o+=box(g.slot[i],'fl-slot'+(id===p.id?' on':'')+(seen?'':' fl-unk'),seen?'<img alt="'+esc(q.n)+'" draggable="false" src="'+FA+'plants/'+id+'.webp?v='+B+'">':'<b>?</b>');
   o+=box(g.slc[i],'fl-slc',seen?esc(q.n):'???');
-  if(seen&&id!==p.id)o+=hit('go:'+id,g.slot[i][0],g.slot[i][1],g.slot[i][2],g.slc[i][3],q.n)})}
+  if(seen)o+=hit('zoom:var:'+id,g.slot[i][0],g.slot[i][1],g.slot[i][2],g.slc[i][3],'Enlarge '+esc(q.n))})}
  if(N>=1)o+=hit('zoom:pic',g.pic[0],g.pic[1],g.pic[2],g.pic[3],'Enlarge picture');   // tap to zoom (popup)
  if(N>=L.bio)o+=hit('zoom:bio',g.bio[0],g.bio[1],g.bio[2],g.bio[3],'Read description');
  if(notes&&done){o+=hit('zoom:sk',g.sk[0],g.sk[1],g.sk[2],g.sk[3],'Enlarge sketch');o+=hit('zoom:note',g.note[0],g.note[1],g.note[2],g.note[3],'Read herbalist note')}
@@ -3394,13 +3395,13 @@ function bxlHints(root){if(typeof cxView!=='undefined'&&cxView&&cxView.v==='main
   const d=Math.min(l.clientHeight*.22,l.scrollHeight-l.clientHeight),t0=performance.now(),T=1100;
   const step=t=>{if(!l.isConnected)return;const k=Math.min(1,(t-t0)/T),e=Math.sin(Math.PI*k);l.scrollTop=d*e*(k<.5?1:1);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)},450)})}
 try{new MutationObserver(()=>bxlHints(inv)).observe(inv,{childList:true,subtree:true})}catch(e){}
-function floraZoom(k){const p=FL_BY[cxView.id];if(!p)return;const B=window.__BUILD;let el=document.getElementById('flZ');
+function floraZoom(k){let p=FL_BY[cxView.id];if(k.indexOf('var:')===0){p=FL_BY[k.slice(4)];k='var'}if(!p)return;const B=window.__BUILD;let el=document.getElementById('flZ');
  if(!el){el=document.createElement('div');el.id='flZ';el.addEventListener('click',()=>{el.classList.remove('on')});document.body.appendChild(el)}
- const c=k==='pic'?'<img class="z-pic" alt="'+esc(p.n)+'" src="'+FA+'plants/'+p.id+'.webp?v='+B+'">'
+ const c=k==='pic'||k==='var'?'<img class="z-pic" alt="'+esc(p.n)+'" src="'+FA+'plants/'+p.id+'.webp?v='+B+'">'
   :k==='sk'?'<img class="z-sk" alt="" src="'+FA+'sketch/'+p.id+'.webp?v='+B+'">'
   :k==='note'?'<div class="z-card z-note"><h4>Herbalist\u2019s Note</h4><p>'+esc(p.h)+'</p></div>'
   :'<div class="z-card"><h4>'+esc(p.n)+'</h4><p>'+esc(p.b)+'</p></div>';
- el.innerHTML='<div class="z-in">'+c+'<img class="z-x" alt="Close" draggable="false" src="'+FA+'fl_close.webp?v='+B+'"><small>Tap anywhere to close</small></div>';el.classList.add('on')}
+ el.innerHTML='<div class="z-in">'+c+'<img class="z-x" alt="Close" draggable="false" src="'+FA+'fl_close.webp?v='+B+'">'+(k==='var'?'<b class="z-nm">'+esc(p.n)+'</b>':'')+'<small>Tap anywhere to close</small></div>';el.classList.add('on')}
 function floraNav(a){const v=cxView;if(a.indexOf('zoom:')===0)return floraZoom(a.slice(5));
  if(a==='home')cxView={v:'main'};
  else if(a==='back')cxView=v.v==='flora'?{v:'flreg',h:(FL_BY[v.id]||FLORA[0]).r}:v.v==='flreg'?{v:'flcov'}:{v:'main'};
