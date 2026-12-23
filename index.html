@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.006';window.__BUILD=B;
+(function(){var B='2.007';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -3232,27 +3232,29 @@ const BEST_VNAME={wolf:'Woodland Wolf',wolf_frost:'Sky Wolf',wolf_shadow:'Shadow
 /* Material icons live in assets/codex/bestiary/items/: families with Regional Variants get their own folder (items/wolf/, items/beetle/, items/wisp/ hold the base + variant icons); the rest (rabbit, boar) sit straight in items/. */
 function bestMatDir(id){const f=String(id).split('_')[0];return BA+'items/'+(BEST_FAMS[f]?f+'/':'')}
 const BEST_MHQ={has:()=>true};   // every creature now has the 512px transparent material icons
-const CP={bst:[582,815,877,855],zone:[124,244,893,316],name:[240,400,786,462],pic:[140,530,505,890],fam:[580,517,880,566],desc:[560,594,906,790],disc:[548,871,908,908],
+const CP={bst:[582,815,877,855],zone:[124,244,893,316],name:[240,400,786,462],pic:[140,530,505,890],fam:[580,517,880,566],desc:[560,598,906,732],disc:[548,828,908,902],
  matU:{box:[125,1052,910,1365],ic:[1096,1268],lb:[1286,1336]},matV:{box:[125,955,912,1105],ic:[990,1068],lb:[1068,1100]},   // icons sit below the Obtainable Materials ribbon
  var:[[162,1200,368,1395],[420,1200,626,1395],[678,1200,882,1395]]};
 function crePage(id,B){const W=bestWins(id),T=BEST_TXT[id]||{fam:'',d:'',m:['','','','']},fam=BEST_FAMS[id],P=BA,X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%';
+ const zhit=(r,k,l)=>'<div class="cx-b" data-bz="pic" data-k="'+k+'" role="button" aria-label="'+esc(l)+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+'"></div>';
  const box=(r,c,h)=>'<div class="cp '+c+'" style="left:'+X(r[0])+';top:'+Y(r[1])+';width:'+X(r[2]-r[0])+';height:'+Y(r[3]-r[1])+'">'+h+'</div>';
  let hab='forest';for(const k in BEST_CRE)if((BEST_CRE[k]||[]).indexOf(id)>=0)hab=k;
  const FH={forest:'forest',graveyard:'graveyard',cave:'caves',swamp:'swamp',mountain:'mountains'};   // region header = the Flora region headers (the green bar was painted out of the templates)
  let o='<img class="cx-i" alt="'+esc(BEST_ZN[hab]||'')+'" draggable="false" src="assets/codex/flora/headers/flora_hdr_'+(FH[hab]||'forest')+'.webp?v='+B+'" style="left:'+X(162)+';top:'+Y(206)+';width:'+X(700)+'">';
  {const nm=W>=1?(BEST_NAME[id]||id):'???';o+=box(CP.name,'cp-name','<span style="font-size:'+Math.min(4.4,40/(nm.length*.7)).toFixed(2)+'cqw">'+esc(nm)+'</span>')}
  o+=W>=1?box(CP.pic,'cp-pic','<img alt="" draggable="false" src="'+P+'pt_'+id+'.webp?v='+B+'">'):box(CP.pic,'cp-q','?');
+ if(W>=1)o+=zhit(CP.pic,'pt_'+id,'View '+(BEST_NAME[id]||id));
  o+=box(CP.fam,'cp-fam','Field Notes');   // ribbon label; the short bio goes in the box below
- o+=W>=5?box(CP.desc,'cp-desc',esc(T.sd||T.d)):box(CP.desc,'cp-desc cp-dq','???');
+ {const bt=T.sd||T.d||'',fs=Math.min(2.5,Math.sqrt(598/Math.max(1,bt.length))*.97);o+=W>=5?box(CP.desc,'cp-desc','<span style="font-size:'+fs.toFixed(2)+'cqw">'+esc(bt)+'</span>'):box(CP.desc,'cp-desc cp-dq','???')}
  if(W>=5)o+='<div class="cx-b" data-bz="bio" data-k="'+id+'" role="button" aria-label="Read full description" style="left:'+X(CP.desc[0])+';top:'+Y(CP.desc[1])+';width:'+X(CP.desc[2]-CP.desc[0])+';height:'+Y(CP.desc[3]-CP.desc[1])+'"></div>';
- o+=box(CP.bst,'cp-bst','Times Bested');   // ribbon label (painted text removed from the templates)
+ // the Times Bested ribbon text is painted into the templates
  o+=box(CP.disc,'cp-cnt',String(Math.min(W,99999)));   // how many times you've beaten this creature
  const M=fam?CP.matV:CP.matU,mb=M.box,cw=(mb[2]-mb[0]-40)/4;
  for(let i=0;i<4;i++){const x0=mb[0]+20+i*cw,on=W>=BEST_TIERS[i+2];
   o+=on?box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mat','<img class="'+(fam?'hq':'hqu')+'"'+' alt="" draggable="false" src="'+bestMatDir(id)+'mt_'+id+'_'+i+'.webp?v='+B+'">'):box([x0+8,M.ic[0],x0+cw-8,M.ic[1]],'cp-mq','?');
   o+=box([x0,M.lb[0],x0+cw,M.lb[1]],fam?'cp-ml cp-mls':'cp-ml',on?esc(T.m[i]):'???')}
  if(fam)fam.forEach((v,i)=>{const r=CP.var[i],on=bestWins(v)>=1;
-  o+=on?box(r,'cp-var','<img alt="" draggable="false" src="'+P+'vr_'+v+'.webp?v='+B+'"><b>'+esc(BEST_VNAME[v]||v)+'</b>'):box(r,'cp-var cp-vq','<i>?</i><b>???</b>')});
+  o+=on?box(r,'cp-var','<img alt="" draggable="false" src="'+P+'vr_'+v+'.webp?v='+B+'"><b>'+esc(BEST_VNAME[v]||v)+'</b>')+zhit(r,'vr_'+v,'View '+(BEST_VNAME[v]||v)):box(r,'cp-var cp-vq','<i>?</i><b>???</b>')});
  return{bg:(fam?'bx_page_v':'bx_page_u')+'.webp',o:o}}
 function bestPage(){
  const X=n=>(n/10.24).toFixed(3)+'%',Y=n=>(n/15.36).toFixed(3)+'%',B=window.__BUILD,v=cxView;
@@ -3281,7 +3283,10 @@ function bestPage(){
 function bestBio(id){const T=BEST_TXT[id];if(!T)return;let el=document.getElementById('flZ');
  if(!el){el=document.createElement('div');el.id='flZ';el.addEventListener('click',()=>{el.classList.remove('on')});document.body.appendChild(el)}
  el.innerHTML='<div class="z-in"><div class="z-card"><h4>'+esc(BEST_NAME[id]||id)+'</h4><p>'+esc(T.d)+'</p></div><img class="z-x" alt="Close" draggable="false" src="assets/codex/flora/fl_close.webp?v='+window.__BUILD+'"><small>Tap anywhere to close</small></div>';el.classList.add('on')}
-function bestNav(a,k){if(arguments[0]==='bio')return bestBio(arguments[1]);const v=cxView;
+function bestPic(k){const m=/^(pt|vr)_(.+)$/.exec(String(k||''));if(!m)return;const id=m[2],nm=(m[1]==='vr'?BEST_VNAME[id]:BEST_NAME[id])||BEST_NAME[id]||id;let el=document.getElementById('flZ');
+ if(!el){el=document.createElement('div');el.id='flZ';el.addEventListener('click',()=>{el.classList.remove('on')});document.body.appendChild(el)}
+ el.innerHTML='<div class="z-in"><img class="z-pic" alt="'+esc(nm)+'" src="'+BA+m[1]+'_'+id+'.webp?v='+window.__BUILD+'"><img class="z-x" alt="Close" draggable="false" src="assets/codex/flora/fl_close.webp?v='+window.__BUILD+'"><small>Tap anywhere to close</small></div>';el.classList.add('on')}   // tap a creature portrait or variant card: big picture, like Flora
+function bestNav(a,k){if(arguments[0]==='bio')return bestBio(arguments[1]);if(arguments[0]==='pic')return bestPic(arguments[1]);const v=cxView;
  if(a==='home')cxView={v:'main'};
  else if(a==='back')cxView=v.v==='cre'?{v:'hab',h:v.h}:v.v==='hab'?{v:'best'}:{v:'main'};
  else if(a==='hab')cxView={v:'hab',h:k};
