@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.007';window.__BUILD=B;
+(function(){var B='2.008';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -3377,8 +3377,8 @@ function floraPage(){
  if(notes&&done){o+=hit('zoom:sk',g.sk[0],g.sk[1],g.sk[2],g.sk[3],'Enlarge sketch');o+=hit('zoom:note',g.note[0],g.note[1],g.note[2],g.note[3],'Read herbalist note')}
  const rg=FLORA.filter(q=>q.r===p.r),ri=rg.indexOf(p),pv=rg[(ri+rg.length-1)%rg.length],nx=rg[(ri+1)%rg.length];
  
- o+='<img class="cx-i" alt="" draggable="false" src="'+BA+'btn_back.webp?v='+B+'" style="left:'+X(14)+';top:'+Y(96)+';width:'+X(64)+';height:'+Y(56)+'">';
- o+=hit('back',8,86,90,160,'Back to '+FL_REG[p.r]);
+ o+='<img class="cx-i" alt="" draggable="false" src="'+FA+'fl_back.webp?v='+B+'" style="left:'+X(26)+';top:'+Y(15)+';width:'+X(113)+';height:'+Y(106)+';filter:drop-shadow(0 .5cqw .6cqw rgba(0,0,0,.6))">';   // same big arrow, same spot as the Flora book pages
+ o+=hit('back',8,6,150,132,'Back to '+FL_REG[p.r]);
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+FA+(notes?'pg_flora_notes':'pg_flora_variants')+'.webp?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
 /* Scroll hints for the Codex book lists (.bxl): a bobbing gold arrow at the bottom while more is below, and a "nudge" every time a list opens. */
 let bxlLast={k:'',top:0};   // last list shown + its scroll, so a page refresh keeps your place and doesn't nudge again
