@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.010';window.__BUILD=B;
+(function(){var B='2.014';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js" defer></script>
+<script src="realm_anim.js?v=2.014" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2004,12 +2004,12 @@ const mimicArt=strong=>{const B=strong?'#3d2a52':'#7a4a1f',D=strong?'#24162f':'#
    plus the part pictures next to it and poster.webp (the still picture shown while loading, and kept if WebGL is missing).
    RigPlayer.html(id) gives the markup; RigPlayer.mount(el) starts it. Animations: idle (loop), attack (then back to idle), death (holds the last frame). ===== */
 const RigPlayer=(()=>{const BASE='assets/combat/rigs/',IDS=new Set(['wolf','wisp','rabbit','beetle','boar']),cache={},live=new Set();
- const PAD=[.30,.22,.30,.08];   // room around the still picture for lunges and tendrils: left, top, right, bottom (fraction of its size)
- function load(id){if(cache[id])return cache[id];const v='?v='+(window.__BUILD||'');
+ const PAD0=[.30,.22,.30,.08];   // room around the still picture for lunges and tendrils: left, top, right, bottom (fraction of its size)
+ function load(id){if(id.slice(0,4)==='fig:')return PlayerFig.load(id);if(cache[id])return cache[id];const v='?v='+(window.__BUILD||'');
   return cache[id]=fetch(BASE+id+'/rig.json'+v).then(r=>{if(!r.ok)throw new Error('rig '+r.status);return r.json()}).then(d=>Promise.all(d.files.map(f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([f.replace(/\.\w+$/,''),im]);im.onerror=()=>no(new Error('rig part '+f));im.src=BASE+id+'/'+f+v}))).then(L=>{d.img=Object.fromEntries(L);return d})).catch(e=>{delete cache[id];throw e})}
  function html(id){return'<span class="rgw" data-rig="'+id+'"><img class="rgp" alt="" draggable="false" src="'+BASE+id+'/poster.webp?v='+(window.__BUILD||'')+'"></span>'}
  function has(id){return IDS.has(id)}
- function make(wrap,D){const RIG=D.rig,BOX=D.box,TRACK1=D.track1,bones={},BL=RIG.bones.map(b=>b.name),slotA={},slotD={},slotAt={};
+ function make(wrap,D){const RIG=D.rig,BOX=D.box,PAD=D.pad||PAD0,TRACK1=D.track1,bones={},BL=RIG.bones.map(b=>b.name),slotA={},slotD={},slotAt={};
   RIG.bones.forEach(b=>bones[b.name]=Object.assign({x:0,y:0,rotation:0,scaleX:1,scaleY:1},b));
   const cv=document.createElement('canvas');cv.className='rgc';
   cv.style.cssText='position:absolute;pointer-events:none;left:0;top:0;width:1px;height:1px';const img=wrap.querySelector('.rgp');let lay='';
@@ -2081,15 +2081,40 @@ const RigPlayer=(()=>{const BASE='assets/combat/rigs/',IDS=new Set(['wolf','wisp
    if(t>=Dn){if(anim==='death')t=Dn;else if(anim!=='idle')play('idle');else t%=Dn||1}
    if(!document.hidden&&cv.offsetParent!==null){pose();render()}raf=requestAnimationFrame(tick)}
   function destroy(){dead=true;cancelAnimationFrame(raf);live.delete(api);try{const x=gl.getExtension('WEBGL_lose_context');x&&x.loseContext()}catch(e){}cv.remove()}
-  const hitAt=an=>{const A=RIG.animations[an];return A&&A.events&&A.events[0]?A.events[0].time:0};
+  const hitAt=an=>{const A=RIG.animations[an==='attack'?D.atk||an:an];return A&&A.events&&A.events[0]?A.events[0].time:0};
   const api={wrap,play,destroy,hitAt,get anim(){return anim},
-   attack(hit){if(anim==='death')return;play('attack',hit)},
+   attack(hit){if(anim==='death')return;play(D.atk||'attack',hit)},fig:!!D.fig,
    die(){if(anim!=='death')play('death')},
    idle(){if(anim!=='idle')play('idle')}};
   wrap.appendChild(cv);pose();render();wrap.classList.add('on');raf=requestAnimationFrame(tick);live.add(api);return api}
  function mount(el){const w=el&&(el.matches&&el.matches('.rgw')?el:el.querySelector('.rgw'));if(!w||w._rig)return w?w._rig:null;const id=w.dataset.rig;
   w._rig=load(id).then(D=>{if(!w.isConnected)return null;const p=make(w,D);w._api=p;return p}).catch(e=>{console.warn('rig',id,e);return null});return w._rig}
  return{html,mount,has,load,get:el=>{const w=el&&el.querySelector&&el.querySelector('.rgw');return w&&w._api||null},stopAll(){live.forEach(a=>a.destroy())}}})();
+/* ===== PLAYER FIGURE (the hero wearing the equipped gear). Files: assets/player/fig_rig.json (skeleton, moves, which item is which picture) and fig_<set>.bin
+   (small packs of webp pictures; only the packs with worn pieces are fetched). PlayerFig.html(eq) gives the markup for an equipment object {helm,chest,hands,feet,belt,cloak,main,off};
+   RigPlayer.mount(el) starts it. Moves: idle, attack, attack_dual, attack_slam, attack_reap, attack_cast, attack_thrust, attack_shoot, defend, defend_dual, hit, death. ===== */
+const PlayerFig=(()=>{const BASE='assets/player/',SL=['helm','chest','hands','feet','belt','cloak','main','off'],packs={},pics={},V=()=>'?v='+(window.__BUILD||'');let meta=null;
+ const MOVE={'main#B01':'slam','main#B04':'slam','main#B06':'slam','main#B13':'reap','main#B11':'cast','main#B03':'thrust','main#B05':'shoot','main#B07':'shoot','main#B14':'shoot'};
+ const HOLD={'off#B01':'wide','off#B05':'wide','off#B10':'wide','off#B11':'wide','off#B12':'edge','off#B14':'edge'};
+ const getMeta=()=>meta||(meta=fetch(BASE+'fig_rig.json'+V()).then(r=>{if(!r.ok)throw new Error('figure '+r.status);return r.json()}).catch(e=>{meta=null;throw e}));
+ const pack=t=>packs[t]||(packs[t]=fetch(BASE+'fig_'+t.toLowerCase()+'.bin'+V()).then(r=>{if(!r.ok)throw new Error('figure art '+t+' '+r.status);return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}}).catch(e=>{delete packs[t];throw e}));
+ const tag=g=>{const t=(g.split('#')[1]||'base');return t==='bare'?'base':t};
+ const pic=(n,g)=>pics[n]||(pics[n]=pack(tag(g)).then(p=>new Promise((ok,no)=>{const [o,l]=p.h[n],u=URL.createObjectURL(new Blob([new Uint8Array(p.b,p.o+o,l)],{type:'image/webp'})),im=new Image();im.onload=()=>ok([n,im]);im.onerror=()=>no(new Error('figure part '+n));im.src=u})).catch(e=>{delete pics[n];throw e}));
+ const names=eq=>SL.map(k=>eq&&eq[k]&&CAT[eq[k].cid]?CAT[eq[k].cid].name:'');
+ function groups(M,nm){const G=nm.map(n=>n&&M.gear[n]?M.gear[n]:null),g=i=>G[i]&&G[i][0],on=new Set(['body','fx']),glove=g(2)?(g(2).split('#')[1]||'base'):'bare';
+  G.forEach(x=>x&&on.add(x[0]));
+  if(g(1))on.add(g(1).replace('chest','pants'));if(g(5)&&!g(0))on.add(g(5).replace('cloak','hood'));if(g(0)&&(g(1)||g(5)))on.add(g(0).replace('helm','bib'));
+  if(!g(2))on.add('body_hands');if(!g(3))on.add('body_feet');
+  if(g(7)==='sword')on.delete('sword'),g(6)==='sword'&&on.add('sword'),on.add('sword2');   // a longsword worn in the off hand
+  const h=HOLD[g(7)]||'fist';if(h==='fist')on.add('lfist#'+glove);else{on.add('ledge#'+glove);if(h==='wide')on.add('lwide#'+glove)}
+  return on}
+ async function load(id){const nm=JSON.parse(decodeURIComponent(id.slice(4))),M=await getMeta(),on=groups(M,nm),slots=M.rig.slots.filter(s=>on.has(M.groups[s.name]));
+  const L=await Promise.all(slots.map(s=>pic(s.name,M.groups[s.name])));return{track1:M.track1,box:M.box,pad:[0,0,0,0],fig:true,atk:atk(M,nm),rig:Object.assign({},M.rig,{slots}),img:Object.fromEntries(L)}}
+ const html=eq=>'<span class="rgw" data-fig="1" data-rig="fig:'+encodeURIComponent(JSON.stringify(names(eq))).replace(/'/g,'%27')+'"><img class="rgp" alt="Your hero wearing your equipped gear" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></span>';
+ const atk=(M,nm)=>{const m=(M.gear[nm[6]]||[])[0],o=M.gear[nm[7]]||[];return MOVE[m]?'attack_'+MOVE[m]:o[1]==='blade'||o[0]==='sword'?'attack_dual':'attack'};
+ async function move(eq,a){const M=await getMeta(),nm=names(eq),m=(M.gear[nm[6]]||[])[0],o=M.gear[nm[7]]||[],dual=o[1]==='blade'||o[0]==='sword';return a==='attack'&&MOVE[m]?'attack_'+MOVE[m]:dual&&(a==='attack'||a==='defend')?a+'_dual':a}
+ async function missing(eq){const M=await getMeta();return names(eq).filter(n=>n&&!M.gear[n])}
+ return{html,load,move,missing,key:eq=>JSON.stringify(names(eq))}})();
 const CCA='assets/combat/';
 // Placeholder: the background follows the kind of fight until each creature has its own location. To swap one, change the file name here (files live in assets/combat/).
 const CC_BG={mimic:'bg_old_hunters_camp',smimic:'bg_thornveil_clearing',boss:'bg_whispering_hollow',rift:'bg_great_mother_tree',arena:'bg_old_hunters_camp'};
@@ -2109,6 +2134,7 @@ const ccs=document.createElement('style');ccs.textContent=[
 '#cc .cca img{max-width:min(92%,520px);max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
 '#cc .cca .rgw{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}#cc .cca .rgw .rgp{animation:none}#cc .cca .rgw.on .rgp{visibility:hidden}#cc .cca .rgc{filter:drop-shadow(0 10px 14px #000c)}',   // rigged creatures: the still picture keeps the size, the animated canvas covers it
 '#cc .cca .ccemo{font-size:min(44vw,190px);line-height:1;filter:drop-shadow(0 8px 14px #000c);animation:ccbob 3.4s ease-in-out infinite}',
+'#cc .cca .figcb{position:absolute;inset:0}#cc .cca .rgw[data-fig]{position:absolute;left:50%;bottom:-1%;width:auto;height:107%;aspect-ratio:1880/1950;transform:translateX(-44.5%);display:block}#cc .cca .rgw[data-fig] .rgp{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;visibility:hidden}',   // Arena: a friend in their own gear
 '#cc .cca .ccsv{width:min(46vw,200px);filter:drop-shadow(0 8px 14px #000c)}#cc .cca .ccsv img{max-width:100%;animation:none}',
 '#cc .cca.hit>*{animation:cchit .32s}',
 '@keyframes ccbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes cchit{0%{transform:translateX(0)}25%{transform:translateX(-9px) rotate(-1.5deg)}60%{transform:translateX(8px) rotate(1deg)}100%{transform:translateX(0)}}',
@@ -2318,7 +2344,7 @@ async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.a
   if(r&&r.result&&r.result.fight){const f=r.result.fight,show=arena?arShow:cbShow;
    if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
     const md=f.mid;   // turn by turn: your move lands first, then the enemy answers
-    {const ra=RigPlayer.get(a);if(ra&&md&&md.n>0&&f.eh>0)setTimeout(()=>ra.attack(),Math.max(0,950-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
+    {const ra=RigPlayer.get(a);if(ra&&ra.fig&&f.eh>0&&ra.anim!=='death')ra.play('hit');if(ra&&md&&md.n>0&&f.eh>0)setTimeout(()=>ra.attack(),Math.max(0,950-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
     if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null});await new Promise(res=>setTimeout(res,950));cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420)}}
    show(f)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
@@ -2517,11 +2543,14 @@ function arDraw(f){
  if(f.phase==='fallen'){ccFallen(f,true);return}
  if(f.phase==='end'&&ccAuto){ccAuto=false;ccFHide();arClose();return}   // Flee / Walk Away: close straight away
  const champ=f.opp.kind==='champ',ca=champ&&arChampArt(f.opp);
- const art=ca?'<div style="width:min(40vw,170px);aspect-ratio:2/3;border:2px solid #ffd27a;border-radius:10px;overflow:hidden;background:#0e0c09;box-shadow:0 8px 18px #000b">'+cfImg(ca).replace('<img ','<img style="width:100%;height:100%;object-fit:cover;max-width:none;animation:none" ')+'</div>'
+ const wear=f.opp.eq&&typeof f.opp.eq==='object'?Object.fromEntries(Object.entries(f.opp.eq).map(([k,id])=>[k,{cid:id}])):null;   // a friend: the 8 visible items they have equipped
+ const art=wear?'<div class="figcb">'+PlayerFig.html(wear)+'</div>':ca?'<div style="width:min(40vw,170px);aspect-ratio:2/3;border:2px solid #ffd27a;border-radius:10px;overflow:hidden;background:#0e0c09;box-shadow:0 8px 18px #000b">'+cfImg(ca).replace('<img ','<img style="width:100%;height:100%;object-fit:cover;max-width:none;animation:none" ')+'</div>'
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
- const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name,eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
+ const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name+(wear?PlayerFig.key(wear):''),eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
   log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
  const arFlee=async()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.')){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};if(end&&f.result==='win')m.vic={lines:f.lines||[],done:arClose};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
+ const ra=m.vic&&ccArtKey===m.artKey?RigPlayer.get($('ccA')):null;   // friend beaten: they drop to a knee first, then the Victory screen
+ if(ra&&ra.anim!=='death'){ra.die();const m0=Object.assign({},m,{vic:null,btns:[],title:''});ccRender(m0);setTimeout(()=>{if(CCM===m0&&cb.style.display==='flex')ccRender(m)},2100);return}
  ccRender(m)}
 async function arOp(op,k){return ccOp(op,k)}
 /* ---- class selection + character screen ---- */
@@ -2583,7 +2612,7 @@ function dismantleEq(slot,uid){const it=H().eq[slot];if(!it||it.uid!==uid)return
  if(window.__dismPop)return window.__dismPop(it,shardOf(it),()=>{act('discard_eq',{slot,uid,confirm:true}).then(()=>invRender())});
  const total=shardOf(it),name=cap(CAT[it.cid].rarity)+' '+iname(it);
  showModal('sell',{icon:total?'💠':'🗑',title:total?'Dismantle equipped item?':'Delete equipped item?',text:'• '+name+'\n\nDismantling permanently removes this item and leaves its slot empty. This cannot be undone.'+(total?'\n\nYou receive 💠 '+total+' Rift Shards.':'\n\nThis gives no Rift Shards.'),color:'#e5c77b',primary:'Confirm',onPrimary:()=>{hideModal('sell');act('discard_eq',{slot,uid,confirm:true}).then(()=>invRender())},secondary:'Cancel',onSecondary:()=>hideModal('sell')})}
-function invRender(){const h=H(),p=parts(),s=p.s,c=CLASSES[S.cls],row=(it,btn,a,i)=>{const c=CAT[it.cid];return`<div class="qcard"><div class="qt"><b style="color:${(c.color||RC[c.rarity])}">${iname(it)}</b><span>${cap(c.rarity)} ${TN[c.type]}</span></div><div class="qs">${fmtS({atk:c.atk||0,def:c.def||0,hp:c.hp||0,weaponDamage:c.weaponDamage||0,attrs:{}})}${it.extra?' · legacy extra +'+it.extra.val+' '+it.extra.stat.toUpperCase():''}</div>${attrHTML(it)}<button class="qbtn" data-a="${a}" data-i="${i}">${btn}</button></div>`};
+function invRender(){setTimeout(figSync,0);const h=H(),p=parts(),s=p.s,c=CLASSES[S.cls],row=(it,btn,a,i)=>{const c=CAT[it.cid];return`<div class="qcard"><div class="qt"><b style="color:${(c.color||RC[c.rarity])}">${iname(it)}</b><span>${cap(c.rarity)} ${TN[c.type]}</span></div><div class="qs">${fmtS({atk:c.atk||0,def:c.def||0,hp:c.hp||0,weaponDamage:c.weaponDamage||0,attrs:{}})}${it.extra?' · legacy extra +'+it.extra.val+' '+it.extra.stat.toUpperCase():''}</div>${attrHTML(it)}<button class="qbtn" data-a="${a}" data-i="${i}">${btn}</button></div>`};
  let sc=`<div class="qcard ms"><div class="qt">Level ${S.lvl}<span>${h.downed?'DOWNED (need 25%)':Math.floor(h.hp)+' / '+s.hp+' HP'}</span></div><div class="qbar"><i style="width:${Math.max(0,100*h.hp/s.hp)}%"></i></div><div class="qs"><b>ATK ${s.atk} · BASE DMG ${s.weaponDamage} · DEF ${s.def} · HP ${s.hp}</b></div><div class="qs">Level base: ${p.b.atk} ATK · ${p.b.def} DEF · ${p.b.hp} HP</div><div class="qs">Equipment: ${sg(p.g.atk)} ATK · ${sg(p.g.weaponDamage)} Base DMG · ${sg(p.g.def)} DEF · ${sg(p.g.hp)} HP</div><div class="attr-list">${Object.keys(ATTR).map(k=>{const v=p.g.attrs[k]||0,d=ATTR[k];return v?'<span class="'+(v<0?'attr-neg':'attr-pos')+'" title="'+esc(d.name)+'">'+(v>0?'+':'')+v+(d.unit||'')+' '+d.name+'</span>':''}).filter(Boolean).join('')}</div><div class="qs">Final combat attributes: ${Object.keys(ATTR).filter(k=>!['atk','def','maxHp'].includes(k)).map(k=>{const v=s[k]||0,d=ATTR[k];return v?(v>0?'+':'')+v+(d.unit||'')+' '+d.name:''}).filter(Boolean).join(' · ')||'None'}</div>${chaosFx()?'<div class="qs">🎲 Chaos: '+fxText(chaosFx())+' ('+Math.ceil((chaosFx().until-Date.now())/6e4)+' min left)</div>':''}${riftFx()?'<div class="qs" style="color:'+((riftFx().pct||riftFx().v)<0?'#ff8a7a':'#c9a8ff')+'">✨ Rift: '+fxText(riftFx())+' ('+Math.ceil((riftFx().until-Date.now())/6e4)+' min left)</div>':''}</div>`;
  let po=Object.keys(POTS).map(k=>`<div class="qcard"><div class="qt">${POTS[k].icon} ${POTS[k].name}<span>x${potN(k)}</span></div><div class="qs">Earned ${h.pot[k]||0} / ${POT_CAP} · Bought ${h.buy[k]||0}</div>${potN(k)?`<button class="qbtn" data-a="pot" data-i="${k}">Use</button>`:''}</div>`).join('');
  const pendingBonus=pendingBonusClient();let ge=(pendingBonus?'<div class="qcard" style="border-color:#d9b76e"><div class="qt"><b>✦ Equipment bonus waiting</b><span>'+esc(pendingBonus.itemName)+'</span></div><div class="qs">Choose an attribute to empower.</div><button class="qbtn" data-a="bonusResume">Choose Bonus Attribute</button></div>':'')+'<div class="qh" style="margin-top:6px"><span>Equipped</span></div>'+SLOTS.map(k=>h.eq[k]?rowX(h.eq[k],'Unequip','un',k,false).replace('<span>','<span>'+SN[k]+' · '):`<div class="qcard" style="opacity:.55"><div class="qt">${SN[k]}<span>Empty</span></div></div>`).join('');
@@ -2731,6 +2760,10 @@ const invCss=document.createElement('style');invCss.textContent=`
 .ipc table{width:100%;border-collapse:collapse;margin-top:8px;font:12px Arial,sans-serif}.ipc td,.ipc th{padding:4px 5px;text-align:center;border-bottom:1px solid #3a2c1a}.ipc th{color:#f2d795;font-weight:700}.ipc td:first-child{text-align:left;color:#cdb98a}.ipc .up{color:#7ee29a}.ipc .dn{color:#ff8178}
 .ipc .prow{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border:1px solid #77552b;border-radius:6px;background:linear-gradient(135deg,#2d2216f2,#0e0c09f2)}.ipc .prow .pi{font-size:30px}.ipc .prow .pn{flex:1;font:700 14px Georgia,serif}.ipc .prow .pn small{display:block;font:11px Arial,sans-serif;color:#c8b894;margin-top:2px}.ipc .prow .pc{font:700 18px Georgia,serif;color:#f2d795}
 .ipc .srt{display:flex;align-items:center;gap:10px;padding:12px;margin-top:8px;border:1px solid #77552b;border-radius:6px;background:linear-gradient(135deg,#2d2216f2,#0e0c09f2);font:700 14px Georgia,serif;cursor:pointer}.ipc .srt.on{border-color:#e5c77b;box-shadow:inset 0 0 0 2px #4b371d;color:#fff0c6}.ipc .srt i{width:20px;font-style:normal;color:#e5c77b}
+.ipc.ipv{max-width:430px;overflow:hidden;display:flex;flex-direction:column}.ipv .vst{margin:0 44px 10px 0;flex:none}.ipv .vss{overflow-y:auto;flex:1;min-height:0}
+.figb{position:relative;width:100%;aspect-ratio:1080/1640;max-height:62vh;overflow:hidden;border:1px solid #77552b;border-radius:6px;background:radial-gradient(ellipse 50% 6% at 50% 95%,#000c,#0000),radial-gradient(ellipse 75% 60% at 50% 42%,#35604f,#173029 60%,#0c1512)}
+.figb .rgw{position:absolute;left:50%;bottom:0;height:112%;aspect-ratio:1880/1950;transform:translateX(-44.5%);display:block}.figb .rgp{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+.figl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font:700 15px Georgia,serif;color:#cdb98a;pointer-events:none}
 /* ---- inspect popup (item) ---- */
 .ipc.ipi{max-width:460px;padding:34px 9px 12px;border:3px solid #b8863b;border-radius:8px;background:radial-gradient(ellipse at 50% 0,#1f1710,#0b0907 70%);box-shadow:0 10px 35px #000d,inset 0 0 0 2px #2b1c0f,inset 0 0 0 4px #6e4a1f,inset 0 0 22px #000}
 .ipi::before{content:"";position:absolute;top:-1px;left:50%;width:34px;height:10px;transform:translateX(-50%);background:linear-gradient(#f0cd85,#8a5a2a);clip-path:polygon(0 0,100% 0,50% 100%)}
@@ -3138,14 +3171,27 @@ function pillPop(){const h=H(),ico={h35:'pot_ico_h35',full:'pot_ico_full',res:'p
    +'<div class="prn"><b>'+POTS[k].name+'</b><small>Earned '+(h.pot[k]||0)+' / '+POT_CAP+' · Bought '+(h.buy[k]||0)+'</small></div>'
    +'<div class="prq">x'+potN(k)+'</div><button class="pub" data-pa="pot" data-u="'+k+'"'+(potN(k)?'':' disabled')+'>Use</button></div>').join('')+'</div></div>'
   +'<div class="pb"><img alt="" src="'+IV('pot_bot')+'"></div></div>','ipo')}
-function statsPop(){const h=H(),p=parts(),s=p.s,row=(n,v,x)=>'<div class="prow" style="padding:8px 10px"><div class="pn">'+n+(x?'<small>'+x+'</small>':'')+'</div><div class="pc" style="font-size:16px">'+v+'</div></div>';
+function statsHTML(){const h=H(),p=parts(),s=p.s,row=(n,v,x)=>'<div class="prow" style="padding:8px 10px"><div class="pn">'+n+(x?'<small>'+x+'</small>':'')+'</div><div class="pc" style="font-size:16px">'+v+'</div></div>';
  const at=Object.keys(ATTR).filter(k=>!['atk','def','maxHp'].includes(k)&&s[k]).map(k=>{const d=ATTR[k],v=s[k];return'<div class="prow" style="padding:6px 10px"><div class="pn" style="font-size:12px">'+attrEsc(d.name)+'</div><div class="pc '+(v<0?'dn':'up')+'" style="font-size:14px">'+(v>0?'+':'')+v+(d.unit||'')+'</div></div>'}).join('');
- openPop('<h2>Character Stats</h2><div class="qs" style="margin:0">Level '+S.lvl+' · totals include your equipped gear</div>'
+ return('<h2>Character Stats</h2><div class="qs" style="margin:0">Level '+S.lvl+' · totals include your equipped gear</div>'
   +row('Health',(h.downed?'DOWNED':Math.floor(h.hp)+' / '+s.hp),'Level base '+p.b.hp+' · gear '+sg(p.g.hp))+row('Attack',s.atk,'Level base '+p.b.atk+' · gear '+sg(p.g.atk))+row('Base Damage',s.weaponDamage,'From your weapon: '+sg(p.g.weaponDamage))+row('Defense',s.def,'Level base '+p.b.def+' · gear '+sg(p.g.def))
   +(at?'<div class="qh" style="margin-top:12px"><span>Gear and combat attributes</span></div>'+at:'<div class="qs" style="margin-top:10px">No gear attributes active.</div>'))}
+/* View Stats: page 1 Gear (your hero wearing what is equipped), page 2 Stats. TEMPORARY look, to be replaced by the painted design. */
+let vsTab='gear';
+function statsPop(tab){if(tab)vsTab=tab;const gear=vsTab==='gear';
+ openPop('<div class="ist vst"><div class="press'+(gear?' on':'')+'" data-vst="gear">Gear</div><div class="press'+(gear?'':' on')+'" data-vst="stats">Stats</div></div>'
+  +(gear?'<div class="figb" id="figB">'+PlayerFig.html(H().eq)+'<div class="figl">Loading your gear...</div></div><div class="qs" id="figN" style="margin:8px 0 0;text-align:center"></div>':'<div class="vss">'+statsHTML()+'</div>'),'ipv');
+ if(!gear)return;const box=$('figB'),eq=H().eq;box.dataset.k=PlayerFig.key(eq);
+ Promise.resolve(RigPlayer.mount(box)).then(p=>{const l=box.querySelector('.figl');if(l)p?l.remove():l.textContent='Your hero could not be loaded. Close this and try again.'});
+ PlayerFig.missing(eq).then(m=>{const n=$('figN');if(n&&m.length)n.textContent='Not shown yet: '+m.join(', ')}).catch(()=>{})}
+/* gear changed while the page is open: dress the hero again */
+function figSync(){const b=$('figB');if(b&&b.dataset.k!==PlayerFig.key(H().eq))statsPop('gear')}
+{let x0=null,y0=0;ipop.addEventListener('touchstart',e=>{x0=ipop.querySelector('.ipv')?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+ ipop.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))statsPop(dx<0?'stats':'gear')},{passive:true})}
 function guidePop(){openPop('<div class="ix gx" data-pclose="1" role="button" aria-label="Close"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#2a0806" stroke="#d9a947" stroke-width="2.5"/><path d="M14 14L30 30M30 14L14 30" stroke="#ff2a2a" stroke-width="5.5" stroke-linecap="round"/></svg></div><img class="gd" alt="Guide" src="'+IV('inv_guide')+'">','ipg');ipop.classList.add('clear')}
 function sortPop(){openPop('<h2>Sort</h2>'+SORTS.map(s=>'<div class="srt'+(invSort===s[0]?' on':'')+'" data-srt="'+s[0]+'"><i>'+(invSort===s[0]?'✔':'')+'</i>'+s[1]+'</div>').join(''))}
 ipop.addEventListener('click',e=>{if(e.target===ipop||e.target.closest('[data-pclose]'))return closePop();
+ const vt=e.target.closest('[data-vst]');if(vt)return statsPop(vt.dataset.vst);
  const t=e.target.closest('[data-ptab]');if(t){ipTab=t.dataset.ptab;return itemPop(ipUid)}
  const s=e.target.closest('[data-srt]');if(s){invSort=s.dataset.srt;try{localStorage.setItem('invSort',invSort)}catch(x){}closePop();return invRender()}
  const b=e.target.closest('[data-pa]');if(!b||b.disabled)return;const a=b.dataset.pa,u=b.dataset.u;

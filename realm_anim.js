@@ -309,3 +309,33 @@
 
   window.RealmAnim = { battle: battle, battleOff: battleOff, knowledge: knowledge, knowledgeOff: knowledgeOff };
 })();
+
+/* ---------- stone frame on the View Stats popup (Gear page and Stats page) ----------
+   Same frame as the inventory slots: assets/inv/inv_pop_frame.webp, stretched to fit any popup size.
+   Lives here so it works with any index.html build. It does not change the popup's size or its contents. */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.textContent = '.ipc.tpframe{border:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;' +
+    'border-image:url(assets/inv/inv_pop_frame.webp) 112 fill/24px/5px stretch!important}' +
+    '.ipc.tpframe>.ix{top:11px!important;right:11px!important}';
+  document.head.appendChild(st);
+  var ART = ['ipi', 'ipp', 'ipo', 'ipu', 'ipd', 'ipg', 'ipr'];   // popups that already have their own painted frame
+  function isStats(c) {
+    if (ART.some(function (k) { return c.classList.contains(k); })) return false;
+    var h = c.querySelector('h2'), gear = false, stats = false;
+    if (h && h.textContent.trim() === 'Character Stats') return true;
+    c.querySelectorAll('*').forEach(function (e) {
+      if (e.children.length) return;
+      var t = e.textContent.trim(); if (t === 'Gear') gear = true; else if (t === 'Stats') stats = true;
+    });
+    return gear && stats;
+  }
+  function mark(pop) { var c = pop.querySelector('.ipc'); if (c && !c.classList.contains('tpframe') && isStats(c)) c.classList.add('tpframe'); }
+  (function wait() {
+    var pop = document.getElementById('ipop');
+    if (!pop) { setTimeout(wait, 500); return; }
+    new MutationObserver(function () { mark(pop); }).observe(pop, { childList: true, subtree: true });
+    mark(pop); new Image().src = 'assets/inv/inv_pop_frame.webp';
+  })();
+})();
