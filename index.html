@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.014';window.__BUILD=B;
+(function(){var B='2.016';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js?v=2.014" defer></script>
+<script src="realm_anim.js?v=2.016" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2257,7 +2257,8 @@ function ccNuDraw(m){const cls=(typeof S!=='undefined'&&S.cls)||'',z=CCZ[cls],pn
   if(cdArt){const o=document.createElement('div');o.className='ccsov';o.style.cssText='left:'+sr[0]*100+'%;top:'+sr[1]*100+'%;width:'+sr[2]*100+'%;height:'+sr[3]*100+'%';o.innerHTML='<img alt="" draggable="false" src="'+CCUI+'special/'+cls+'_cd.webp?v='+window.__BUILD+'"><img class="cdn'+(pn._cd!==cd?' pop':'')+'" alt="'+cd+'" draggable="false" src="'+CCUI+'special/'+(CCDG.has(cls)?cls+'_':'')+'cd_'+cd+'.webp?v='+window.__BUILD+'">';pn.appendChild(o)}
   pn._cd=cdArt?cd:0;
   ccPanelBtn(pn,z.btn,2,!ab||cdArt?'':cd>0?String(cd):ab.lock==='hp'?'<small>Full HP</small>':'',rdy?'rdy':cdArt?'cdart':'off',()=>{if(rdy)P.spec();else if(!ab)toast('This ability is not available here.');else if(ab.lock==='hp')toast(ab.n+': you are at full health.');else toast(ab.n+' is ready in '+Math.max(1,cd)+' turn'+(cd>1?'s':'')+'.')});
-  ccPanelBtn(pn,z.btn,3,'','',P.pot)}
+  const dl=m.duel&&m.duel.left;   // friend fights with a potion limit: null = no limit
+  ccPanelBtn(pn,z.btn,3,dl>0?'<i class="arlf">'+dl+' left</i>':'',dl===0?'off':'',dl===0?()=>toast(m.duel.m==='steel'?'No potions in a Steel Only fight.':'You have used both of your potions.'):P.pot)}
  else fl.style.display='none'}
 /* ===== VICTORY SCREEN (every fight you win): the class plate turns into its "Continue" version (dimmed buttons + Continue banner),
    and the painted Victory shield appears in the middle of the free space above it, filled in with what the fight gave you:
@@ -2344,7 +2345,7 @@ async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.a
   if(r&&r.result&&r.result.fight){const f=r.result.fight,show=arena?arShow:cbShow;
    if(op==='attack'||op==='pot'||op==='special'){try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;a.classList.add('hit');
     const md=f.mid;   // turn by turn: your move lands first, then the enemy answers
-    {const ra=RigPlayer.get(a);if(ra&&ra.fig&&f.eh>0&&ra.anim!=='death')ra.play('hit');if(ra&&md&&md.n>0&&f.eh>0)setTimeout(()=>ra.attack(),Math.max(0,950-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
+    {const ra=RigPlayer.get(a);if(ra&&ra.fig&&f.eh>0&&ra.anim!=='death')ra.play('hit');if(ra&&md&&md.n>0&&f.eh>0&&f.foe!=='drink')setTimeout(()=>ra.attack(),Math.max(0,950-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
     if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null});await new Promise(res=>setTimeout(res,950));cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420)}}
    show(f)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
@@ -2529,8 +2530,23 @@ ap.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||b.d
  if(a==='view'){AR.view=b.dataset.v;ap.scrollTop=0;return arenaDraw()}if(a==='home'){AR.view='home';ap.scrollTop=0;return arenaDraw()}
  if(a==='start'&&b.classList.contains('off'))return toast(AR.d&&AR.d.lock?AR.d.lock:'You need an Arena Coin to fight. Tap the coin counter to get more.');
  if(a==='start'){const kind=b.dataset.kind,id=b.dataset.id,list=AR.d?(kind==='friend'?AR.d.friends:kind==='champ'?AR.d.champs:AR.d.npcs):[],o=list.find(x=>String(x.id)===id);
+  if(o&&kind==='friend')return arPick(o);
   if(o&&confirm('Step into the Arena against '+o.name+'? This costs '+o.cost+' Arena Coin'+(o.cost>1?'s':'')+', spent right away.'))arStart(kind,id)}});
-async function arStart(kind,id){if(AR.busy)return;AR.busy=true;const r=await act('arena_start',{kind,id});AR.busy=false;
+/* Friend fights: pick the rules first. The server owns the rules (ARENA_DUEL in index.ts); this window only explains them. */
+const AR_MODES=[['steel','Steel Only','No potions for either of you. Gear and class only.'],['honor','Honor Duel','2 potions each. Any kind, and a Resurrect Potion counts as one.'],['nhb','No Holds Barred','Drink all you like and use Resurrect. Your friend gets 3 free healing potions.']];
+const arP=document.createElement('div');arP.id='arPick';panel.parentNode.appendChild(arP);
+{const st=document.createElement('style');st.textContent='#arPick{position:absolute;inset:0;z-index:950;display:none;align-items:center;justify-content:center;padding:18px 12px;box-sizing:border-box;background:#000c;color:#ead8ac}#arPick .apb{position:relative;width:100%;max-width:400px;max-height:100%;overflow-y:auto;box-sizing:border-box;padding:14px 12px 12px;border:24px solid transparent;border-image:url(assets/inv/inv_pop_frame.webp) 112 fill/24px/5px stretch}#arPick h3{margin:0 44px 2px 2px;font:700 21px/1.2 Georgia,serif;color:#fff0c6}#arPick .aps{margin:0 44px 12px 2px;font:14px/1.35 Georgia,serif;color:#cdbb92;overflow-wrap:anywhere}#arPick .apb .apx{position:absolute;right:4px;top:4px;width:44px;height:44px;padding:3px;border:0;background:none;cursor:pointer}#arPick .apb .apx img{width:100%;height:100%;display:block}#arPick .apb .apm{display:block;width:100%;margin:0 0 9px;padding:12px 13px;box-sizing:border-box;text-align:left;border:1px solid #8a6a35;border-radius:7px;background:linear-gradient(180deg,#33261a,#17110b);color:#ead8ac;cursor:pointer;-webkit-tap-highlight-color:transparent}#arPick .apb .apm:active{background:linear-gradient(180deg,#7a1f17,#3d0f0b);border-color:#ffd27a}#arPick .apb .apm b{display:block;font:700 18px/1.25 Georgia,serif;color:#ffd98a}#arPick .apb .apm span{display:block;margin-top:3px;font:14px/1.35 Georgia,serif;color:#e2d3ab}#arPick .apf{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px;font:13px/1.35 Georgia,serif;color:#cdbb92}#cc .cbtn .arlf{position:absolute;left:50%;top:7%;transform:translateX(-50%);padding:2px 7px;border:1px solid #ffd27a;border-radius:11px;background:#5c1711;color:#fff0c6;font:700 13px/1.2 Georgia,serif;white-space:nowrap}';document.head.appendChild(st)}
+/* The painted menu (assets/arena/ar_pick.webp, 1086 x 1448). Only the line with the friend's name is live text; every button carries its own copy of the painted row, so a press darkens the row itself. */
+const AR_PICK='assets/arena/ar_pick.webp',AR_PZ={x:[908,63,128,128],steel:[58,385,970,246],honor:[58,660,970,248],nhb:[58,937,970,262]},arPI=new Image();arPI.src=AR_PICK;
+{const st=document.createElement('style');st.textContent='#arPick{container-type:size;padding:18px 4px}#arPick .apa{position:relative;flex:none;width:min(100cqw,73cqh,560px);aspect-ratio:1086/1448;margin:0;background:url('+AR_PICK+') 0 0/100% 100% no-repeat;container-type:inline-size}#arPick .apz{position:absolute;padding:0;margin:0;border:0;background-color:transparent;background-repeat:no-repeat;cursor:pointer;-webkit-tap-highlight-color:transparent}#arPick .apz.r{clip-path:polygon(4.2% 0,95.8% 0,100% 16%,100% 84%,95.8% 100%,4.2% 100%,0 84%,0 16%)}#arPick .apz.r:active{filter:brightness(.62)}#arPick .apz.x:active{background-color:#0006;border-radius:12%}#arPick .apn{position:absolute;left:12%;right:12%;top:14%;height:6.4%;text-wrap:balance;display:flex;align-items:center;justify-content:center;text-align:center;font:400 3.9cqw/1.2 Georgia,"Noto Serif",serif;color:#f1dfb9;text-shadow:0 2px 3px #000}';document.head.appendChild(st)}
+function arPick(o){if(arPI.complete&&arPI.naturalWidth){
+  const z=(k,l)=>{const r=AR_PZ[k],row=k!=='x';return'<button class="apz '+(row?'r apm':'x apx')+'" style="display:block;left:'+r[0]/10.86+'%;top:'+r[1]/14.48+'%;width:'+r[2]/10.86+'%;height:'+r[3]/14.48+'%;right:auto;'+(row?'background-image:url('+AR_PICK+');background-size:'+108600/r[2]+'% '+144800/r[3]+'%;background-position:'+100*r[0]/(1086-r[2])+'% '+100*r[1]/(1448-r[3])+'%':'')+'"'+(row?' data-m="'+k+'"':'')+' aria-label="'+arEsc(l)+'"></button>'};
+  arP.innerHTML='<div class="apa" role="dialog" aria-label="Choose your fight"><div class="apn"><span>Against '+arEsc(o.name)+'. Gear decides it: level makes no difference.</span></div>'+z('x','Close')+AR_MODES.map(m=>z(m[0],m[1]+'. '+m[2])).join('')+'</div>'}
+ else arP.innerHTML='<div class="apb" role="dialog" aria-label="Choose your fight"><button class="apx" aria-label="Close"><img alt="" src="'+IV('inv_close')+'"></button><h3>Choose your fight</h3><div class="aps">Against '+arEsc(o.name)+'. Gear decides it: level makes no difference.</div>'
+  +AR_MODES.map(m=>'<button class="apm" data-m="'+m[0]+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>').join('')
+  +'<div class="apf">'+coinImg('1.5em')+'<span>Costs '+(o.cost|0)+' Arena Coin'+(o.cost>1?'s':'')+' when the fight starts</span></div></div>';
+ arP.style.display='flex';arP.onclick=e=>{if(e.target===arP||e.target.closest('.apx')){arP.style.display='none';return}const b=e.target.closest('.apm');if(b){arP.style.display='none';arStart('friend',String(o.id),b.dataset.m)}}}
+async function arStart(kind,id,mode){if(AR.busy)return;AR.busy=true;const r=await act('arena_start',mode?{kind,id,mode}:{kind,id});AR.busy=false;
  if(r&&r.result&&r.result.fight)arShow(r.result.fight);else arenaLoad()}
 function arShow(f){fighting=true;AR.on=true;
  try{if(f.phase==='end'){Sound.music('map');Sound.sfx(f.result==='win'?'win':f.result==='loss'?'lose':'tap')}else Sound.music('battle_arena')}catch(e){}
@@ -2546,8 +2562,8 @@ function arDraw(f){
  const wear=f.opp.eq&&typeof f.opp.eq==='object'?Object.fromEntries(Object.entries(f.opp.eq).map(([k,id])=>[k,{cid:id}])):null;   // a friend: the 8 visible items they have equipped
  const art=wear?'<div class="figcb">'+PlayerFig.html(wear)+'</div>':ca?'<div style="width:min(40vw,170px);aspect-ratio:2/3;border:2px solid #ffd27a;border-radius:10px;overflow:hidden;background:#0e0c09;box-shadow:0 8px 18px #000b">'+cfImg(ca).replace('<img ','<img style="width:100%;height:100%;object-fit:cover;max-width:none;animation:none" ')+'</div>'
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
- const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name+(wear?PlayerFig.key(wear):''),eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.title||'',
-  log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
+ const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:f.opp.name+(champ?' (Champion)':''),art,artKey:'ar:'+f.opp.kind+':'+f.opp.name+(wear?PlayerFig.key(wear):''),eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.duel&&f.phase==='choice'?f.duel.n+(f.duel.left>0?' · '+f.duel.left+' potion'+(f.duel.left>1?'s':'')+' left':''):f.title||'',duel:f.duel||null,
+  log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(f.duel?-3:-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
  const arFlee=async()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.')){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};if(end&&f.result==='win')m.vic={lines:f.lines||[],done:arClose};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
  const ra=m.vic&&ccArtKey===m.artKey?RigPlayer.get($('ccA')):null;   // friend beaten: they drop to a knee first, then the Victory screen
  if(ra&&ra.anim!=='death'){ra.die();const m0=Object.assign({},m,{vic:null,btns:[],title:''});ccRender(m0);setTimeout(()=>{if(CCM===m0&&cb.style.display==='flex')ccRender(m)},2100);return}
