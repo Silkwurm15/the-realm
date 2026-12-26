@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.027';window.__BUILD=B;
+(function(){var B='2.028';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js?v=2.027" defer></script>
+<script src="realm_anim.js?v=2.028" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1063,21 +1063,23 @@ const QCARDS='assets/quests/q_cards.webp',QBGI='assets/quests/q_bg.webp',QORD=['
 const QPG={"daily":{"ar":0.7453,"w":553,"h":742,"xc":[0.9308,0.0758,0.131],"coin":[0.3042,0.7318,0.0961],"title":0.465,"desc":0.498,"div":0.6482,"btn":[0.2343,0.8108,0.7802,0.9214],"inner":[0.326,0.8271,0.6863,0.9084]},"weekly":{"ar":0.7534,"w":553,"h":734,"xc":[0.9259,0.1063,0.1432],"coin":[0.3092,0.7275,0.1085],"title":0.4959,"desc":0.534,"div":0.639,"btn":[0.2514,0.7861,0.7939,0.9659],"inner":[0.3146,0.8229,0.7306,0.9142]},"monthly":{"ar":0.7476,"w":545,"h":729,"xc":[0.9266,0.107,0.1365],"coin":[0.3046,0.727,0.1101],"title":0.4966,"desc":0.536,"div":0.6406,"btn":[0.2459,0.7888,0.7963,0.9698],"inner":[0.3101,0.8258,0.7321,0.9177]},"expl":{"ar":0.7449,"w":546,"h":733,"xc":[0.9359,0.1132,0.1363],"coin":[0.304,0.734,0.1099],"title":0.4952,"desc":0.543,"div":0.6658,"btn":[0.2454,0.7858,0.7949,0.9659],"inner":[0.3095,0.8226,0.7308,0.9141]}};
 const QP_IMG=k=>'assets/quests/qp_'+k+'.webp?v='+window.__BUILD;
 (()=>{const e=document.createElement('style');e.textContent='#qpop{position:absolute;inset:0;z-index:1095;background:rgba(5,8,6,.78);display:none;align-items:center;justify-content:center;padding:20px}#qpop.open{display:flex}'
-+'#qpop .qpc{position:relative;container-type:inline-size;width:min(92vw,400px,calc(86vh * var(--ar)));aspect-ratio:var(--ar);background:center/100% 100% no-repeat;filter:drop-shadow(0 8px 18px #000d);font-family:Georgia,serif}'
-+'#qpop .qpc>*{position:absolute}'
-+'#qpop .qpx{width:var(--xd);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}#qpop .qpx:active{background:#fff3}'
-+'#qpop .qpt{left:7%;width:86%;transform:translateY(-50%);text-align:center;white-space:nowrap;overflow:hidden;font:700 6.2cqw/1.15 Georgia,serif;color:#2a1706;text-shadow:0 1px 0 #ffe9b866}'
-+'#qpop .qpd{left:10%;width:80%;text-align:center;overflow:hidden;font:italic 3.8cqw/1.22 Georgia,serif;color:#3d2a12;text-shadow:0 1px 0 #ffe9b855}'
-+'#qpop .qpb{left:21%;width:58%;height:4.8cqw;border:1.5px solid #8a6420;border-radius:999px;background:#2a1b0c;overflow:hidden;box-shadow:inset 0 0 5px #000,0 1px 0 #ffe9b866}#qpop .qpb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#63e05b,#1d8a2a)}#qpop .qpb span{position:absolute;inset:0;display:grid;place-items:center;font:700 3.2cqw Georgia,serif;color:#fff1cf;text-shadow:0 1px 2px #000,0 0 3px #000}'
-+'#qpop .qpr{transform:translateY(-50%);font:700 4.8cqw/1.2 Georgia,serif;color:#2a1706;text-shadow:0 1px 0 #ffe9b855;white-space:nowrap}#qpop .qpr small{display:block;font:600 3.3cqw/1.25 Georgia,serif;color:#4a3216;white-space:normal}'
-+'#qpop .qpr.note{left:12%;width:76%;text-align:center;font:italic 600 3.6cqw/1.3 Georgia,serif;white-space:normal;color:#3d2a12}'
-+'#qpop .qpbtn{transform:translate(0,0);display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:transparent;color:#f6e7b4;font:700 6.4cqw/1 Georgia,serif;text-shadow:0 2px 2px #000,0 0 6px #000a;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}'
-+'#qpop .qpbtn::after{content:"";position:absolute;inset:-14% -12%}'
-+'#qpop .qpbtn.long{font-size:5cqw}#qpop .qpbtn.xl{font-size:4.2cqw}'
-+'#qpop .qpbtn:not(:disabled){animation:qpg 1.7s ease-in-out infinite}#qpop .qpbtn:active:not(:disabled){filter:brightness(1.25)}'
++':is(#qpop,#uask) .qpc{position:relative;container-type:inline-size;width:min(92vw,400px,calc(86vh * var(--ar)));aspect-ratio:var(--ar);background:center/100% 100% no-repeat;filter:drop-shadow(0 8px 18px #000d);font-family:Georgia,serif}'
++':is(#qpop,#uask) .qpc>*{position:absolute}'
++':is(#qpop,#uask) .qpx{width:var(--xd);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}:is(#qpop,#uask) .qpx:active{background:#fff3}'
++':is(#qpop,#uask) .qpt{left:7%;width:86%;transform:translateY(-50%);text-align:center;white-space:nowrap;overflow:hidden;font:700 6.2cqw/1.15 Georgia,serif;color:#2a1706;text-shadow:0 1px 0 #ffe9b866}'
++':is(#qpop,#uask) .qpd{left:10%;width:80%;text-align:center;overflow:hidden;font:italic 3.8cqw/1.22 Georgia,serif;color:#3d2a12;text-shadow:0 1px 0 #ffe9b855}'
++':is(#qpop,#uask) .qpb{left:21%;width:58%;height:4.8cqw;border:1.5px solid #8a6420;border-radius:999px;background:#2a1b0c;overflow:hidden;box-shadow:inset 0 0 5px #000,0 1px 0 #ffe9b866}:is(#qpop,#uask) .qpb i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#63e05b,#1d8a2a)}:is(#qpop,#uask) .qpb span{position:absolute;inset:0;display:grid;place-items:center;font:700 3.2cqw Georgia,serif;color:#fff1cf;text-shadow:0 1px 2px #000,0 0 3px #000}'
++':is(#qpop,#uask) .qpr{transform:translateY(-50%);font:700 4.8cqw/1.2 Georgia,serif;color:#2a1706;text-shadow:0 1px 0 #ffe9b855;white-space:nowrap}:is(#qpop,#uask) .qpr small{display:block;font:600 3.3cqw/1.25 Georgia,serif;color:#4a3216;white-space:normal}'
++':is(#qpop,#uask) .qpr.note{left:12%;width:76%;text-align:center;font:italic 600 3.6cqw/1.3 Georgia,serif;white-space:normal;color:#3d2a12}'
++':is(#qpop,#uask) .qpbtn{transform:translate(0,0);display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:transparent;color:#f6e7b4;font:700 6.4cqw/1 Georgia,serif;text-shadow:0 2px 2px #000,0 0 6px #000a;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:2}'
++':is(#qpop,#uask) .qpbtn::after{content:"";position:absolute;inset:-14% -12%}'
++':is(#qpop,#uask) .qpbtn.long{font-size:5cqw}:is(#qpop,#uask) .qpbtn.xl{font-size:4.2cqw}'
++':is(#qpop,#uask) .qpbtn:not(:disabled){animation:qpg 1.7s ease-in-out infinite}:is(#qpop,#uask) .qpbtn:active:not(:disabled){filter:brightness(1.25)}'
 +'@keyframes qpg{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 16px 2px var(--gl,#f3d27a)}}'
-+'#qpop .qpbtn:disabled{cursor:default;color:#b9b2a0;text-shadow:0 1px 2px #000}#qpop .qpbtn:disabled::before{content:"";position:absolute;inset:-3% -2%;border-radius:12px;background:rgba(30,26,22,.52);-webkit-backdrop-filter:grayscale(1) brightness(.8);backdrop-filter:grayscale(1) brightness(.8);z-index:-1}'
-+'#qpop .qpbtn.done:disabled::before{background:rgba(30,26,22,.35)}#qpop .qpbtn.done:disabled{color:#e9dcae}';document.head.appendChild(e)})();
++':is(#qpop,#uask) .qpbtn:disabled{cursor:default;color:#d9ccaa;text-shadow:0 2px 2px #000,0 0 6px #000a}'
++'#uask{position:fixed;inset:0;z-index:2147483600;background:rgba(5,8,6,.78);display:none;align-items:center;justify-content:center;padding:20px}#uask.open{display:flex}'
++'#uask .uin{display:block;width:100%;box-sizing:border-box;margin:12px 0 5px;padding:12px;border:1px solid #8a6a35;border-radius:7px;background:#0b0a08;color:#ffeccb;font:17px Georgia,serif;text-align:center;outline:none}#uask .uhint{text-align:center;font:14px/1.35 Georgia,serif;color:#cdbb92}#uask .qpbtn2{justify-content:center;text-align:center;margin-top:12px}#uask .qpr.note{font-size:4.3cqw}'
++'#uask .qpd{display:grid;place-items:center;font-size:4.4cqw}';document.head.appendChild(e)})();
 const QPGL={daily:'#ff5a3c',weekly:'#4aa8ff',monthly:'#c46cff',expl:'#35e0b0'};
 const QPOP=document.createElement('div');QPOP.id='qpop';QPOP.setAttribute('role','dialog');QPOP.setAttribute('aria-modal','true');
 QPOP.innerHTML='<div class="qpc"><button class="qpx" type="button" aria-label="Close"></button><div class="qpt"></div><div class="qpd"></div><div class="qpb"><i></i><span></span></div><div class="qpr"></div><button class="qpbtn" type="button"></button></div>';
@@ -1106,8 +1108,8 @@ function qpFill(){const m=qpModel();if(!m)return qpClose();
   c.style.setProperty('--ar',g.ar);c.style.setProperty('--gl',QPGL[m.kind]);c.style.backgroundImage='url('+QP_IMG(m.kind)+')';
   const x=$q('.qpx');x.style.left=pct(g.xc[0]);x.style.top=pct(g.xc[1]);x.style.setProperty('--xd',pct(g.xc[2]));
   const t=$q('.qpt');t.textContent=m.title;t.style.top=pct(g.title);qpFit(t,3.4,6.2,false);
-  const d=$q('.qpd');d.textContent=m.desc;d.style.top='calc('+pct(g.desc-.006)+')';d.style.height='calc('+pct(g.div-g.desc-.02)+' - '+(m.pill?'5.8':'0')+'cqw)';qpFit(d,2.6,3.8,true);
-  const b=$q('.qpb');b.style.display=m.pill?'':'none';b.style.top='calc('+pct(g.desc)+' + 5.2cqw)';
+  const d=$q('.qpd');d.textContent=m.desc;d.style.top='calc('+pct(g.desc-.006)+')';d.style.height='calc('+pct(g.div-g.desc-.02)+' - '+(m.pill?'4.4':'0')+'cqw)';qpFit(d,2.6,3.8,true);
+  const b=$q('.qpb');b.style.display=m.pill?'':'none';b.style.top='calc('+pct(g.div-.0195)+' - 5cqw)';
   const r=$q('.qpr');r.classList.toggle('note',m.kind==='expl');
   if(m.kind==='expl'){r.style.left='';r.style.top=pct(g.coin[1])}else{r.style.left='calc('+pct(g.coin[0])+' + '+(g.coin[2]*50)+'cqw + 2.6cqw)';r.style.top=pct(g.coin[1])}
   const bt=$q('.qpbtn');bt.style.left=pct(g.inner[0]);bt.style.top=pct(g.inner[1]);bt.style.width=pct(g.inner[2]-g.inner[0]);bt.style.height=pct(g.inner[3]-g.inner[1])}
@@ -1116,6 +1118,28 @@ function qpFill(){const m=qpModel();if(!m)return qpClose();
  else r.innerHTML='Reward: +'+m.xp.toLocaleString()+' XP'+(m.pots?'<small>'+(m.kind==='daily'?m.pots.split(', ').map(t=>'<span style="display:block;white-space:nowrap">'+t+'</span>').join(''):m.pots.split(', ').map((t,i,a)=>'<span style=\"white-space:nowrap\">'+(i<a.length-1?t.replace(/ Potions?$/,'')+',':t)+'</span>').join(' '))+'</small>':'');
  const bt=$q('.qpbtn');bt.textContent=m.btn;bt.disabled=!m.enabled;bt.dataset.mode=m.mode;bt.classList.toggle('done',!!m.done);bt.classList.toggle('long',m.btn.length>9&&m.btn.length<=13);bt.classList.toggle('xl',m.btn.length>13)}
 function qpShow(el,tr,i){const d=qpData(tr,i);if(!d)return;qpS={tr,i};qpKey='';QPOP.classList.add('open');qpFill()}
+/* uiAsk: the game's own "are you sure" pop-up (teal parchment frame), used in place of the browser's white boxes.
+   uiAsk({title,desc,note,ok}) resolves true / false.  With input:{value,max,type,ro} it resolves the text, or null when closed. */
+let uaDone=null;
+const UASK=document.createElement('div');UASK.id='uask';UASK.setAttribute('role','dialog');UASK.setAttribute('aria-modal','true');document.body.appendChild(UASK);
+function uaEnd(v){const f=uaDone;uaDone=null;UASK.classList.remove('open');UASK.innerHTML='';if(f)f(v)}
+function uiAsk(o){if(uaDone)uaEnd(uaNo);const g=QPG.expl,I=o.input,P=v=>(v*100)+'%';uaNo=I?null:false;
+ return new Promise(res=>{uaDone=res;
+  if(I){UASK.innerHTML='<div class="ipc">'+closeX+'<h2>'+esc(o.title)+'</h2><input class="uin" autocomplete="off"><div class="uhint">'+esc(o.desc||'')+'</div><div class="srt on qpbtn2" role="button" tabindex="0">'+esc(o.ok||'Save')+'</div></div>';UASK.classList.add('open');
+   const n=UASK.querySelector('.uin');n.type=I.type||'text';if(I.max)n.maxLength=I.max;n.value=I.value||'';n.readOnly=!!I.ro;n.setAttribute('aria-label',o.title);n.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')uaEnd(n.value)};n.focus();n.select();return}
+  UASK.innerHTML='<div class="qpc"><button class="qpx" type="button" aria-label="Cancel"></button><div class="qpt"></div><div class="qpd"></div>'+'<div class="qpr note"></div><button class="qpbtn" type="button"></button></div>';
+  const c=UASK.firstElementChild,$u=x=>c.querySelector(x);UASK.classList.add('open');
+  c.style.setProperty('--ar',g.ar);c.style.setProperty('--gl',QPGL.expl);c.style.backgroundImage='url('+QP_IMG('expl')+')';
+  const x=$u('.qpx');x.style.left=P(g.xc[0]);x.style.top=P(g.xc[1]);x.style.setProperty('--xd',P(g.xc[2]));
+  const t=$u('.qpt');t.textContent=o.title;t.style.top=P(g.title);qpFit(t,3.4,6.2,false);
+  const d=$u('.qpd');d.textContent=o.desc||'';d.style.top=P(g.desc-.012);d.style.height=P(g.div-g.desc-.012);qpFit(d,2.8,4.4,true);
+  const r=$u('.qpr');r.textContent=o.note||'';r.style.top=P(g.coin[1]);
+  const b=$u('.qpbtn');b.textContent=o.ok||'Yes';b.style.left=P(g.inner[0]);b.style.top=P(g.inner[1]);b.style.width=P(g.inner[2]-g.inner[0]);b.style.height=P(g.inner[3]-g.inner[1]);b.classList.toggle('long',b.textContent.length>9);})}
+let uaNo=false;
+UASK.addEventListener('click',e=>{e.stopPropagation();if(e.target===UASK||e.target.closest('.qpx,.ix'))return uaEnd(uaNo);
+ if(e.target.closest('.qpbtn,.qpbtn2')){const n=UASK.querySelector('.uin');uaEnd(n?n.value:true)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&uaDone){e.stopImmediatePropagation();uaEnd(uaNo)}},true);
+window.uiAsk=uiAsk;
 function qpGeneric(o){qpS={gen:o};qpKey='';QPOP.classList.add('open');qpFill()}   // {title,desc,note,btn,on}  ·  teal Explorable frame
 QPOP.addEventListener('click',e=>{if(e.target===QPOP||e.target.closest('.qpx')){qpClose();return}
  const b=e.target.closest('.qpbtn');if(!b||b.disabled||!qpS)return;
@@ -2597,7 +2621,7 @@ ap.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||b.d
  if(a==='start'&&b.classList.contains('off'))return toast(AR.d&&AR.d.lock?AR.d.lock:'You need an Arena Coin to fight. Tap the coin counter to get more.');
  if(a==='start'){const kind=b.dataset.kind,id=b.dataset.id,list=AR.d?(kind==='friend'?AR.d.friends:kind==='champ'?AR.d.champs:AR.d.npcs):[],o=list.find(x=>String(x.id)===id);
   if(o&&kind==='friend')return arPick(o);
-  if(o&&confirm('Step into the Arena against '+o.name+'? This costs '+o.cost+' Arena Coin'+(o.cost>1?'s':'')+', spent right away.'))arStart(kind,id)}});
+  if(o)uiAsk({title:'Enter the Arena?',desc:'You will fight '+o.name+'.',note:'Costs '+o.cost+' Arena Coin'+(o.cost>1?'s':'')+', spent right away.',ok:'Fight'}).then(y=>{if(y)arStart(kind,id)})}});
 /* Friend fights: pick the rules first. The server owns the rules (ARENA_DUEL in index.ts); this window only explains them. */
 const AR_MODES=[['steel','Steel Only','No potions for either of you. Gear and class only.'],['honor','Honor Duel','2 potions each. Any kind, and a Resurrect Potion counts as one.'],['nhb','No Holds Barred','Drink all you like and use Resurrect. Your friend gets 3 free healing potions.']];
 const arP=document.createElement('div');arP.id='arPick';panel.parentNode.appendChild(arP);
@@ -2631,7 +2655,7 @@ function arDraw(f){
   :'<div class="ccsv" style="width:min(36vw,150px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:2px solid '+(champ?'#ffd27a':'#6b5a33')+';border-radius:12px;background:radial-gradient(#3a2d18,#0e0c09);padding:10px;box-sizing:border-box"><div style="width:100%">'+clsIcon(f.opp.cls)+'</div></div>';
  const end=f.phase==='end',m={arena:true,phase:f.phase,bg:'arena',name:champ&&AR_CHAMP_BANNER[f.opp.ref||AR_CHAMP_NAME[f.opp.name]]||f.opp.name+(champ?' (Champion)':''),art,guard:!wear&&!!f.guard&&f.phase==='choice',artKey:'ar:'+f.opp.kind+':'+f.opp.name+(wear?PlayerFig.key(wear):''),eh:f.eh,ehMax:100,ehText:f.eh+'%',hp:f.hp,mhp:f.mhp,title:f.duel&&f.phase==='choice'?f.duel.n+(f.duel.left>0?' · '+f.duel.left+' potion'+(f.duel.left>1?'s':'')+' left':''):f.title||'',duel:f.duel||null,
   log:end?(f.log||[]).slice(-3).concat(f.lines||[]):(f.log||[]).slice(f.duel?-3:-4),extra:end&&f.hint?'<div class="arhint">'+arEsc(f.hint)+'</div>':''};
- const arFlee=async()=>{if(confirm('Flee the Arena? The coin is spent, you get no loot and keep your wounds.')){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};if(end&&f.result==='win')m.vic={lines:f.lines||[],done:arClose};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
+ const arFlee=async()=>{if(await uiAsk({title:'Flee the Arena?',desc:'You get no loot and keep your wounds.',note:'The Arena Coin is already spent.',ok:'Flee'})){ccAuto=true;try{await ccOp('flee')}finally{ccAuto=false}}};if(end&&f.result==='win')m.vic={lines:f.lines||[],done:arClose};m.btns=end?[['Continue','g',arClose]]:[['Attack','r',()=>ccOp('attack')],['Potions','g',()=>ccPotions()],['Flee','b',arFlee]];if(!end&&f.phase==='choice')m.panel={atk:()=>ccOp('attack'),pot:()=>ccPotions(),flee:arFlee,spec:()=>ccOp('special'),ab:f.ab||null};
  const ra=m.vic&&ccArtKey===m.artKey?RigPlayer.get($('ccA')):null;   // friend beaten: they drop to a knee first, then the Victory screen
  if(ra&&ra.anim!=='death'){ra.die();const m0=Object.assign({},m,{vic:null,btns:[],title:''});ccRender(m0);setTimeout(()=>{if(CCM===m0&&cb.style.display==='flex')ccRender(m)},2100);return}
  ccRender(m);
@@ -2641,7 +2665,7 @@ async function arOp(op,k){return ccOp(op,k)}
 const cl=document.createElement('div');cl.style.cssText='position:absolute;inset:0;z-index:900;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08f8;color:#ead8ac';panel.parentNode.appendChild(cl);
 const lines=c=>{const i=clsInfo(c);return i.P.map(t=>'<div class="qs" style="color:#7be37a">＋ '+t+'</div>').join('')+i.N.map(t=>'<div class="qs" style="color:#ff8a7a">－ '+t+'</div>').join('')};
 function openClass(first){cl.innerHTML='<div class="qh" style="margin-top:6px"><span>Choose Your Class</span>'+(first?'':'<span data-x="1" style="cursor:pointer">✕ Close</span>')+'</div><div class="qcard" style="border-color:#d6b866"><div class="qs" style="color:#ffd27a;font-size:13px;line-height:1.45">🔒 <b>Choose carefully.</b> Your class is locked once you pick it. To change it later you will need a <b>Class Unlock</b> from the Shop.</div></div><div class="qcard"><div class="qs">Character name</div><input id="cName" maxlength="12" placeholder="Your name (5-12 characters)" value="'+(S.name||'')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border:1px solid #6b5a33;border-radius:4px;background:#0b0a08;color:#ffeccb;font:16px Georgia,serif"></div>'+Object.keys(CLASSES).map(k=>'<div class="qcard'+(S.cls===k?' ms':'')+'"><div class="qt"><b><span style="display:inline-block;width:42px;height:42px;vertical-align:middle;margin-right:9px">'+clsIcon(k)+'</span>'+CLASSES[k].n+'</b><span>'+(S.cls===k?'CURRENT':'')+'</span></div><div class="qs">'+CLASSES[k].d+'</div>'+lines(CLASSES[k])+'<button class="qbtn" data-c="'+k+'">Choose '+CLASSES[k].n+'</button></div>').join('');cl.style.display='block';cl.scrollTop=0}
-cl.addEventListener('click',e=>{if(e.target.dataset.x)cl.style.display='none';const k=e.target.dataset.c;if(!k||!CLASSES[k])return;if(S.cls===k)return;if(S.cls&&!(S.cu>0))return toast('Your class is locked. Use a Class Unlock from the Shop to change it.');if(!confirm(S.cls?'Switch to '+CLASSES[k].n+'? This uses 1 Class Unlock. Each class keeps its own level and XP.':'Choose '+CLASSES[k].n+'? Your class will be locked until you use a Class Unlock from the Shop.'))return;const nm=document.getElementById('cName');(async()=>{if((nm&&nm.value.trim())||!S.name){if(await setName(nm?nm.value:''))return}act('setclass',{cls:k}).then(r=>{if(r){cl.style.display='none';invRender();hud();toast('You are now a '+CLASSES[k].n)}})})()});
+cl.addEventListener('click',async e=>{if(e.target.dataset.x)cl.style.display='none';const k=e.target.dataset.c;if(!k||!CLASSES[k])return;if(S.cls===k)return;if(S.cls&&!(S.cu>0))return toast('Your class is locked. Use a Class Unlock from the Shop to change it.');if(!await uiAsk(S.cls?{title:'Switch to '+CLASSES[k].n+'?',desc:'Each class keeps its own level and XP.',note:'This uses 1 Class Unlock.',ok:'Switch'}:{title:'Choose '+CLASSES[k].n+'?',desc:'Your class will be locked until you use a Class Unlock from the Shop.',ok:'Choose'}))return;const nm=document.getElementById('cName');(async()=>{if((nm&&nm.value.trim())||!S.name){if(await setName(nm?nm.value:''))return}act('setclass',{cls:k}).then(r=>{if(r){cl.style.display='none';invRender();hud();toast('You are now a '+CLASSES[k].n)}})})()});
 /* ---- inventory / character screen ---- */
 const inv=document.createElement('div');inv.className='qpanel';inv.id='inv';panel.parentNode.appendChild(inv);
 function invToggle(on){inv.classList.toggle('open',on);if(on){heroSec='hub';heroSub={character:'equipped',social:'friends',profile:'classes'};invRender()}}
@@ -2742,12 +2766,12 @@ function heroLoadouts(){const L=loList(),n=S.los||LO_BASE,wear=new Set(Object.va
   o+='<div class="qcard"'+(on?' style="border-color:#e5c77b"':'')+'><div class="qt"><b>'+(on?'✔ ':'')+esc(l.n)+'</b><span>'+(on?'Wearing':ids.length+' piece'+(ids.length===1?'':'s'))+'</span></div><div class="qs">'+nm+'</div>'
    +'<div style="display:flex;gap:6px"><button class="qbtn" style="flex:2;width:auto'+(on?';opacity:.45':'')+'" data-lo="equip" data-i="'+i+'"'+(on?' disabled':'')+'>Equip</button><button class="qbtn" style="flex:1;width:auto;padding:10px 0" data-lo="save" data-i="'+i+'" aria-label="Overwrite with current gear">💾</button><button class="qbtn" style="flex:1;width:auto;padding:10px 0" data-lo="name" data-i="'+i+'" aria-label="Rename">✏️</button><button class="qbtn" style="flex:1;width:auto;padding:10px 0" data-lo="del" data-i="'+i+'" aria-label="Clear loadout">🗑️</button></div></div>'}
  return o+'<div class="qcard"><div class="qs">'+n+' / '+LO_MAX+' loadout slots</div>'+(n<LO_MAX?'<button class="qbtn" data-lo="more">Get more slots in the Shop</button>':'')+'</div>'}
-inv.addEventListener('click',e=>{const b=e.target.closest('[data-lo]');if(!b)return;const a=b.dataset.lo,i=+b.dataset.i,l=loList()[i];
+inv.addEventListener('click',async e=>{const b=e.target.closest('[data-lo]');if(!b)return;const a=b.dataset.lo,i=+b.dataset.i,l=loList()[i];
  if(a==='more'){goShop(shopUnlocks);return}
  if(a==='equip')return void act('lo_equip',{i});
- if(a==='del'){if(confirm('Clear "'+((l&&l.n)||'this loadout')+'"? Its gear stays in your backpack.'))act('lo_del',{i});return}
- if(a==='name'){const t=prompt('Rename loadout (up to 16 characters)',(l&&l.n)||'');if(t==null)return;act('lo_name',{i,name:t});return}
- if(a==='save'){if(l&&!confirm('Replace "'+l.n+'" with the gear you are wearing now?'))return;const t=prompt('Name this loadout (up to 16 characters)',(l&&l.n)||'Loadout '+(i+1));if(t==null)return;act('lo_save',{i,name:t})}});
+ if(a==='del'){if(await uiAsk({title:'Clear this loadout?',desc:((l&&l.n)||'Loadout '+(i+1)),note:'Its gear stays in your backpack.',ok:'Clear'}))act('lo_del',{i});return}
+ if(a==='name'){const t=await loAskName('Rename Loadout',(l&&l.n)||'');if(t==null)return;act('lo_name',{i,name:t});return}
+ if(a==='save'){if(l&&!await uiAsk({title:'Replace this loadout?',desc:l.n,note:'It will be saved with the gear you are wearing now.',ok:'Replace'}))return;const t=await loAskName('Name This Loadout',(l&&l.n)||'Loadout '+(i+1));if(t==null)return;act('lo_save',{i,name:t})}});
 function goShop(fn){const t=document.querySelector('.nav-item[data-tab="Shop"]');if(t)t.click();setTimeout(fn,0)}
 /* ================= New Inventory pages: Equipped | Backpack | Loadouts (art in assets/inv/) ================= */
 const IV=n=>'assets/inv/'+n+'.webp?v='+window.__BUILD;
@@ -3274,6 +3298,7 @@ function figSync(){const b=$('figB');if(b&&b.dataset.k!==PlayerFig.key(H().eq))s
 {let x0=null,y0=0;ipop.addEventListener('touchstart',e=>{x0=ipop.querySelector('.ipv')?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
  ipop.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))statsPop(dx<0?'stats':'gear')},{passive:true})}
 function guidePop(){openPop('<div class="ix gx" data-pclose="1" role="button" aria-label="Close"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#2a0806" stroke="#d9a947" stroke-width="2.5"/><path d="M14 14L30 30M30 14L14 30" stroke="#ff2a2a" stroke-width="5.5" stroke-linecap="round"/></svg></div><img class="gd" alt="Guide" src="'+IV('inv_guide')+'">','ipg');ipop.classList.add('clear')}
+const loAskName=(title,val)=>uiAsk({title,desc:'Up to 16 characters',ok:'Save',input:{value:val,max:16}});
 function sortPop(){openPop('<h2>Sort</h2>'+SORTS.map(s=>'<div class="srt'+(invSort===s[0]?' on':'')+'" data-srt="'+s[0]+'"><i>'+(invSort===s[0]?'✔':'')+'</i>'+s[1]+'</div>').join(''))}
 ipop.addEventListener('click',e=>{if(e.target===ipop||e.target.closest('[data-pclose]'))return closePop();
  const vt=e.target.closest('[data-vst]');if(vt)return statsPop(vt.dataset.vst);
@@ -3285,7 +3310,7 @@ ipop.addEventListener('click',e=>{if(e.target===ipop||e.target.closest('[data-pc
  if(a==='pot')return void act('usepot',{k:u}).then(()=>{if(ipop.classList.contains('open'))pillPop()});
  const p=a==='eq'?act('equip',b.dataset.slot?{uid:u,slot:b.dataset.slot}:{uid:u}):a==='un'?act('unequip',{slot:u}):act('lock',{uid:u,on:!(findItem(u)||{}).lock});
  Promise.resolve(p).then(()=>{if(a==='lock'&&ipop.classList.contains('open'))itemPop(u);else closePop();invRender()},()=>{b.disabled=false})});
-inv.addEventListener('click',e=>{const t=e.target;let b;
+inv.addEventListener('click',async e=>{const t=e.target;let b;
  if(b=t.closest('[data-it]'))return itemPop(b.dataset.it);
  if(b=t.closest('[data-emp]')){const k=b.dataset.emp;invFilter='type:'+(k.startsWith('ring')?'ring':k);heroSub.character='backpack';invRender();inv.scrollTop=0;return}
  if(b=t.closest('[data-nosl]'))return toast(SN[b.dataset.nosl]+' gear is coming in a later update.');
@@ -3299,9 +3324,9 @@ inv.addEventListener('click',e=>{const t=e.target;let b;
  if(b=t.closest('[data-l2]')){if(b.classList.contains('off'))return;const a=b.dataset.l2,i=loSel,l=loList()[i];
   if(a==='new'){return goShop(shopUnlocks)}
   if(a==='load')return void act('lo_equip',{i});
-  if(a==='del'){if(confirm('Clear "'+((l&&l.n)||'this loadout')+'"? Its gear stays in your backpack.'))act('lo_del',{i});return}
-  if(a==='name'){const t2=prompt('Rename loadout (up to 16 characters)',(l&&l.n)||'');if(t2==null)return;act('lo_name',{i,name:t2});return}
-  if(a==='save'){if(l&&!confirm('Replace "'+l.n+'" with the gear you are wearing now?'))return;act('lo_save',{i,name:(l&&l.n)||'Loadout '+(i+1)})}}});
+  if(a==='del'){if(await uiAsk({title:'Clear this loadout?',desc:((l&&l.n)||'Loadout '+(i+1)),note:'Its gear stays in your backpack.',ok:'Clear'}))act('lo_del',{i});return}
+  if(a==='name'){const t2=await loAskName('Rename Loadout',(l&&l.n)||'');if(t2==null)return;act('lo_name',{i,name:t2});return}
+  if(a==='save'){if(l&&!await uiAsk({title:'Replace this loadout?',desc:l.n,note:'It will be saved with the gear you are wearing now.',ok:'Replace'}))return;act('lo_save',{i,name:(l&&l.n)||'Loadout '+(i+1)})}}});
 
 function heroRow(k,ic,n,b){
  return'<div class="qcard" data-hs="'+k+'" style="position:relative;display:flex;align-items:center;gap:14px;cursor:pointer;padding:16px 14px"><div style="width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center">'+(HERO_IMG[k]?heroImg(k,52):'<span style="font-size:40px;line-height:1">'+ic+'</span>')+'</div><div class="qt" style="margin:0"><b>'+n+'</b></div>'
@@ -3760,7 +3785,7 @@ async function friendsLoad(quiet,nopay){
 async function frShare(){
  const url=frUrl(),text='Add me as a friend in The Realm! My friend code: '+FR.code;
  if(navigator.share){try{await navigator.share({title:'The Realm',text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
- try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied')}catch(e){prompt('Copy your friend link',url)}}
+ try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied')}catch(e){if(await uiAsk({title:'Your friend link',desc:'Hold the link to copy it, or tap Copy.',ok:'Copy',input:{value:url,ro:true}})){const q=document.createElement('textarea');q.value=url;q.style.cssText='position:fixed;opacity:0';document.body.appendChild(q);q.select();let k=false;try{k=document.execCommand('copy')}catch(x){}q.remove();toast(k?'Link copied':'Could not copy. Hold the link to copy it.')}}}
 function frMsg(r,name){return r.status==='accepted'?'You are now friends with '+(r.name||name||'them')+'!':r.status==='already'?'You are already friends with '+r.name+'.':'Friend request sent to '+r.name+'.'}
 async function frAdd(){
  const el=document.getElementById('frIn'),code=frNorm(el?el.value:FR.draft);if(!code)return toast('Friend codes have 8 letters and numbers.');
@@ -3774,7 +3799,7 @@ window.friendLinkCheck=async function(){
  if(r&&r.error&&/^Could not reach/.test(r.error))return;   // offline: keep the code and try again next launch
  try{localStorage.removeItem('realm_friend')}catch(e){}
  if(!r||r.error||!r.name)return toast((r&&r.error)||'That friend code was not found.');
- if(!confirm('Send a friend request to '+r.name+'?'))return;
+ if(!await uiAsk({title:'Send friend request?',desc:'To '+r.name,ok:'Send'}))return;
  const q=await supCall('friend_request',{code:c});toast(q&&q.ok?frMsg(q):((q&&q.error)||'Could not send the request.'));
  if(FR.state==='ok')friendsLoad(true)};
 inv.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;heroSub.social='friends';FR.tab=b.dataset.fb==='req'?'req':'friends';invRender();inv.scrollTop=0;friendsLoad()});
@@ -3789,10 +3814,10 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(
  const find=l=>l.find(x=>x.id===id),nm=(find(FR.f)||find(FR.inc)||find(FR.out)||find(FR.blk)||{}).name||'this player';
  if(a==='report'){if(id)openReport(id,nm);return}
  const T={accept:['friend_respond',{id,accept:true},null],decline:['friend_respond',{id,accept:false},null],remove:['friend_remove',{id},null],unblock:['friend_unblock',{id},null],
-  block:['friend_block',{id},'Block '+nm+'? They will no longer be able to send you requests, and any friendship ends.']};
+  block:['friend_block',{id},{title:'Block '+nm+'?',desc:'They will no longer be able to send you requests.',note:'Any friendship ends.',ok:'Block'}]};
  const t=T[a];if(!t||!id||FR.busy)return;
- if(a==='remove'&&find(FR.f)&&!confirm('Remove '+nm+' from your friends?'))return;
- if(t[2]&&!confirm(t[2]))return;
+ if(a==='remove'&&find(FR.f)&&!await uiAsk({title:'Remove friend?',desc:nm+' will be removed from your friends.',ok:'Remove'}))return;
+ if(t[2]&&!await uiAsk(t[2]))return;
  FR.busy=true;const r=await supCall(t[0],t[1]);FR.busy=false;
  if(!r||r.error||!r.ok)toast((r&&r.error)||'Something went wrong.');else if(a==='accept')toast('You are now friends with '+nm+'!');
  friendsLoad(true)});
@@ -4212,8 +4237,8 @@ const CLASS_ORDER=['antipaladin','archer','assassin','barbarian','bard','druid',
 async function menuAccount(){menuSub('Account Management','<div class="qcard"><div class="qs">Email:</div><div class="qs"><b id="mEmail">…</b></div><div class="qs" style="margin-top:10px">Build:</div><div class="qs"><b>'+esc(String(window.__BUILD||'?'))+'</b></div></div><div class="qcard"><button class="qbtn" data-m="pass">Change password</button><button class="qbtn" data-m="out">Sign out</button></div><div class="qh"><span>Data</span></div><div class="qcard"><div class="qs">Settings are saved on this device only.</div><button class="qbtn" data-m="rset">Reset settings to default</button><button class="qbtn" data-m="cc">Clear cache and reload</button></div><div class="qh"><span>Danger zone</span></div><div class="qcard"><div class="qs">Deleting your account permanently erases your character and progress. This cannot be undone.</div><button class="qbtn" data-m="del" style="border-color:#ff5a4d;background:linear-gradient(180deg,#6a1f1a,#2c0f0c)">Delete account</button></div>');
  try{const{data}=await window.realmCloud.sb.auth.getUser();const e=document.getElementById('mEmail');if(e)e.textContent=(data&&data.user&&data.user.email)||'Unknown'}catch(x){}}
 async function deleteAccount(){
- if(!confirm('Delete your account and ALL progress? This cannot be undone.'))return;
- const t=prompt('Type DELETE to confirm.');if(t==null)return;if(t.trim()!=='DELETE')return toast('Not deleted. You must type DELETE exactly.');
+ if(!await uiAsk({title:'Delete your account?',desc:'Your account and ALL progress will be erased.',note:'This cannot be undone.',ok:'Delete'}))return;
+ const t=await uiAsk({title:'Are you sure?',desc:'Type DELETE to confirm.',ok:'Delete',input:{}});if(t==null)return;if(t.trim()!=='DELETE')return toast('Not deleted. You must type DELETE exactly.');
  const{data,error}=await window.realmCloud.sb.functions.invoke('realm',{body:{action:'delete_account',build:window.__BUILD}});
  if(error||(data&&data.error))return toast((data&&data.error)||'Could not delete your account. Try again.');
  try{localStorage.removeItem(QK);localStorage.removeItem('realm_owner')}catch(x){}
@@ -4300,11 +4325,11 @@ mp.addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b
  if(m==='account')return openBook('account');
  if(m==='profile'){const ci=document.querySelector('.nav-item[data-tab="Character"]');if(ci)ci.click();heroSec='profile';heroSub.profile='classes';invRender();inv.scrollTop=0;return}   // Menu > Profile opens the Hero > Profile page
  if(m==='rename')return askRename();
- if(m==='pass'){const p=prompt('Choose a new password (8+ characters)');if(p==null)return;if(p.length<8)return toast('Password must be 8+ characters.');const{error}=await window.realmCloud.sb.auth.updateUser({password:p});return toast(error?error.message:'Password updated.')}
+ if(m==='pass'){const p=await uiAsk({title:'New password',desc:'Choose a new password, 8 or more characters.',ok:'Save',input:{type:'password'}});if(p==null)return;if(p.length<8)return toast('Password must be 8+ characters.');const{error}=await window.realmCloud.sb.auth.updateUser({password:p});return toast(error?error.message:'Password updated.')}
  if(m==='del')return deleteAccount();
  if(m==='upd'){toast('Checking for updates…');return setTimeout(hardReload,600)}
- if(m==='cc'){if(confirm('Clear cached files and reload? Your progress is safe.'))hardReload();return}
- if(m==='rset'){if(confirm('Reset all settings to default?'))resetSettings();return}
+ if(m==='cc'){if(await uiAsk({title:'Clear cached files?',desc:'The game will reload.',note:'Your progress is safe.',ok:'Clear'}))hardReload();return}
+ if(m==='rset'){if(await uiAsk({title:'Reset settings?',desc:'All settings go back to default.',ok:'Reset'}))resetSettings();return}
  if(m==='out')return window.realmCloud&&window.realmCloud.signOut()});
 
 
@@ -4858,7 +4883,7 @@ function sqList(){if(!S.sq)S.sq={list:[],n:0};if(S.sq.active){(S.sq.list=S.sq.li
 const sqGet=id=>sqList().find(q=>q.qid===id);   // a quest whose time ran out disappears right away, no server round-trip needed
 const QLINES={slumber:1,calaun:1,selora:1};
 function sqCard(id){return sqList().filter(q=>id?q.id===id:!QLINES[q.id]).map(q=>{const i=sqInfo(q);return '<div class="qcard ms" data-act="sq" data-i="'+q.qid+'"><div class="qt"><b>📜 '+i.name+'</b><span>'+(q.id==='slumber'||q.id==='calaun'||q.id==='selora'?'':i.left+' min')+'</span></div><div class="qs">'+i.sub+'</div></div>'}).join('')}
-function sqAbandon(id){if(confirm('Abandon this quest? You will not get the reward.'))act('quest',{op:'abandon',qid:id}).then(()=>{rf.style.display='none';render();try{syncQPoints()}catch(e){}})}
+async function sqAbandon(id){if(await uiAsk({title:'Abandon this quest?',desc:'You will not get the reward.',ok:'Abandon'}))act('quest',{op:'abandon',qid:id}).then(()=>{rf.style.display='none';render();try{syncQPoints()}catch(e){}})}
 function sqPanel(id){const q=sqGet(id);if(!q){render();return}const i=sqInfo(q);
  if(q.id==='door'){showModal('quest',{icon:'🚪',title:i.name,text:'The riddle is still waiting.\n'+i.left+' min left',primary:'Open Riddle',onPrimary:()=>{hideModal('quest');act('quest',{op:'resume',qid:q.qid}).then(r=>{if(r&&r.result&&r.result.sq)sqShow(r.result.sq)})},secondary:'Abandon Quest',onSecondary:()=>{hideModal('quest');sqAbandon(q.qid)}});return}
  const nl=q.id==='slumber'||q.id==='calaun'||q.id==='selora';qpGeneric({title:i.name,desc:i.sub,note:()=>nl?'Abandoning forfeits the reward and the quest returns tomorrow.':sqInfo(q).left+' min left\nAbandoning forfeits the reward.',btn:'Abandon Quest',on:()=>sqAbandon(q.qid)})}
@@ -5066,7 +5091,7 @@ function forceUpdate(){if(updShown)return;updShown=true;const go=()=>{const jobs
 async function flush(){if(!lastS||!uid)return true;const s=lastS,json=JSON.stringify(s);if(json===lastJson)return true;const L=Math.max(1,s.lvl|0),xp=Math.floor(s.xp||0);
  const r=await api('save',{state:s});if(r.error){console.warn('save failed',r.error);return false}lastJson=json;return true}
 const queue=s=>{lastS=s;clearTimeout(timer);timer=setTimeout(flush,4000)};
-async function signOut(){if(!(await flush())&&!confirm('Could not sync your latest progress. Sign out anyway?'))return;localStorage.removeItem(QK);localStorage.removeItem(OK);await sb.auth.signOut();location.reload()}
+async function signOut(){if(!(await flush())&&!await uiAsk({title:'Sign out anyway?',desc:'Your latest progress could not be synced.',ok:'Sign Out'}))return;localStorage.removeItem(QK);localStorage.removeItem(OK);await sb.auth.signOut();location.reload()}
 async function begin(session){if(started)return;started=true;uid=session.user.id;busyUi(true);say('Loading your realm…');
  try{const{data,error}=await sb.from('players').select('state').eq('id',uid).maybeSingle();if(error)throw error;
   const cloud=data&&data.state&&Object.keys(data.state).length?data.state:null,owner=localStorage.getItem(OK);
@@ -5085,7 +5110,7 @@ el('aIn').onclick=()=>run(async()=>{const{data,error}=await sb.auth.signInWithPa
 el('aUp').onclick=()=>run(async()=>{const c=creds(),{data,error}=await sb.auth.signUp({...c,options:{emailRedirectTo:back}});if(error)throw error;if(data.session)begin(data.session);else say('Check your email to confirm your account, then sign in.')});
 el('aForgot').onclick=()=>run(async()=>{const email=el('aEmail').value.trim();if(!email)throw new Error('Type your email above first.');const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:back});if(error)throw error;say('Password reset email sent.')});
 sb.auth.onAuthStateChange((ev,session)=>{   // no awaits inside this callback (Supabase can deadlock); defer instead
- if(ev==='PASSWORD_RECOVERY')setTimeout(async()=>{const p=prompt('Choose a new password (8+ characters)');if(p&&p.length>=8){const{error}=await sb.auth.updateUser({password:p});say(error?error.message:'Password updated.',!!error)}},0);
+ if(ev==='PASSWORD_RECOVERY')setTimeout(async()=>{const p=await uiAsk({title:'New password',desc:'Choose a new password, 8 or more characters.',ok:'Save',input:{type:'password'}});if(p&&p.length>=8){const{error}=await sb.auth.updateUser({password:p});say(error?error.message:'Password updated.',!!error)}},0);
  if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(()=>begin(session),0);
  if(ev==='SIGNED_OUT'&&started)location.reload()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});addEventListener('pagehide',flush);
