@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.017';window.__BUILD=B;
+(function(){var B='2.020';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js?v=2.016" defer></script>
+<script src="realm_anim.js?v=2.020" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -954,7 +954,7 @@ let fighting=false,actChain=Promise.resolve();
 function applyCore(c){if(!c)return;setTimeout(refreshLook,0);const pLvl=S.lvl,pCls=S.cls;CORE_KEYS.forEach(k=>{if(c[k]===undefined)return;if(!c[k]&&S[k]&&(k==='name'||k==='look'||k==='onboarded'))return;S[k]=c[k]});if(pLvl&&pCls&&S.cls===pCls&&S.lvl>pLvl){try{Sound.levelUp()}catch(e){}}try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}hud();render();try{if(inv.classList.contains('open'))invRender()}catch(e){}}
 function act(action,args){return actChain=actChain.then(async()=>{let fixed=false;try{fixed=gotFirst}catch(e){}
  if(!fixed&&args&&args.ll){act.err=null;return null}   // never send the default start position (Rockford) to the server before a real GPS fix exists
- const r=await window.realmCloud.api(action,args||{});if(r.error){act.err=r.error;if(!(args&&args.quiet))toast(r.error);return null}act.err=null;try{setTitles(r.titles)}catch(e){}applyCore(r.core);try{syncQPoints()}catch(e){}try{drawSlm()}catch(e){}try{drawCal()}catch(e){}(r.msgs||[]).forEach(m=>{toast(m);try{Sound.fromMsg(m)}catch(e){}});return r}).catch(e=>{console.error('act failed',action,e);act.err='Something went wrong. Try again.';return null})}
+ const r=await window.realmCloud.api(action,args||{});if(r.error){act.err=r.error;if(!(args&&args.quiet))toast(r.error);return null}act.err=null;try{setTitles(r.titles)}catch(e){}applyCore(r.core);try{syncQPoints()}catch(e){}try{drawSlm()}catch(e){}try{drawCal()}catch(e){}if(r.result&&r.result.fup)try{frUp(r.result.fup)}catch(e){}(r.msgs||[]).forEach(m=>{toast(m);try{Sound.fromMsg(m)}catch(e){}});return r}).catch(e=>{console.error('act failed',action,e);act.err='Something went wrong. Try again.';return null})}
 let QV='home',tab='daily',rndOffers=[],expl=[],lastWalk=null,acc=0;
 function save(){try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}if(window.realmCloud)window.realmCloud.queue(S)}
 function hud(){try{mailDot()}catch(e){}   // keeps the Hero dot current (achievements can become ready after any xp / quest change)
@@ -2292,6 +2292,7 @@ function vicRows(lines){const L=(lines||[]).map(x=>String(x).trim()).filter(Bool
   if((m=t.match(/\+([\d,]+)\s*Rift Shards?/i))){sh+=num(m[1]);return}
   if(t.startsWith('★')){it.push(t.replace(/^★\s*/,''));return}
   if(t.indexOf('📖')>=0){cx.push(t.replace('📖','').trim());return}
+  if(t.startsWith('🤝')){ex.push(t);return}
   if(/^🎲|falls!|yields!|scatter!|^The |^Reward:|HP/.test(t))return;
   if(/^(⚗️|✨|🪙|🗝|Bonus:)|Potion|Key|Coin/i.test(t))ex.push(t.replace(/^Bonus:\s*/,''))});
  return[xp?'+'+ccNum(xp)+' XP':'',it.join(' · '),sh?'💠 +'+ccNum(sh)+' Rift Shards':'',cx.length?cx.join(' · '):ex.join(' · ')]}
@@ -2504,7 +2505,50 @@ function arenaOpen(){AR.view='home';arenaLoad()}
 async function arenaLoad(){if(AR.state!=='ok')AR.state='loading';arenaDraw();
  const r=await act('arena_list',{quiet:true}),a=r&&r.result&&r.result.arena;
  if(a){AR.d=a;AR.state='ok';AR.err='';if(a.resume&&!AR.on)arShow(a.resume)}else{AR.state='error';AR.err=act.err||'No answer from the server.'}arenaDraw()}
-function arenaDraw(){ap.classList.remove('arfull');
+/* ---- FRIENDS SCREEN: painted pieces from assets/friends/. Names, classes, coins, sort words and checkmarks are live; everything else is the art. ---- */
+const AF={sort:'name',dir:0,cls:[],st:'',menu:0,top:0};
+try{const v=JSON.parse(localStorage.getItem('realm_afs')||'null');if(v&&['name','active','bond'].includes(v.s)){AF.sort=v.s;AF.dir=v.d?1:0}}catch(e){}
+const AF_SORT={name:['Name',['A – Z','Z – A']],active:['Last Active',['Newest','Oldest']],bond:['Friendship',['Highest','Lowest']]};
+const AF_CLS=['','warrior','paladin','antipaladin','druid','archer','assassin','barbarian','monk','scout','bard','healer','wizard'];   // the order painted on the filter panel ('' = All Classes)
+const AFP={cls:i=>247+51.9*i,st:i=>1055+65*i};   // height of each painted checkbox on filter_panel.webp (686 x 1468)
+{const A='url(assets/friends/',st=document.createElement('style');st.textContent='#apanel.afs{padding:0;overflow:hidden;background:#0b0a08}#apanel .aff{position:relative;height:100%;max-width:640px;margin:0 auto;container-type:inline-size;-webkit-user-select:none;user-select:none}#apanel .affi{position:absolute;inset:0;box-sizing:border-box;border-style:solid;border-width:16.8cqw 4.6cqw 9.2cqw;border-image:'+A+'frame.webp) 168 46 92 46 fill/16.8cqw 4.6cqw 9.2cqw 4.6cqw stretch;pointer-events:none}#apanel .afb{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;z-index:3}#apanel .afb img{display:block;width:100%;height:auto;-webkit-user-drag:none}#apanel .afb:active{filter:brightness(.7)}'
+ +'#apanel .afb::after{content:"";position:absolute;inset:-6px -2px}#apanel .afa{left:5.2%;top:4.6cqw;width:25.5cqw}#apanel .afc{right:5.2%;top:4.2cqw;width:24.5cqw;color:#fff0c6;font:700 5cqw/1 Georgia,serif;text-shadow:0 2px 3px #000}#apanel .afc b{position:absolute;left:36%;right:29%;top:0;bottom:0;display:flex;align-items:center;justify-content:center}'
+ +'#apanel .afsb{position:absolute;left:5%;top:16.6cqw;width:62.5cqw;z-index:3}#apanel .afsb>img{display:block;width:100%;height:auto;-webkit-user-drag:none}#apanel .afsb button{position:absolute;top:0;height:100%;padding:0;border:0;background:none;color:#f6e3b4;font:700 2.95cqw/1.05 Georgia,serif;text-shadow:0 1px 2px #000;white-space:nowrap;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}#apanel .afsb button:active{filter:brightness(.7)}#apanel .afs1{left:29.8%;width:25%}#apanel .afs2{left:66.4%;width:21.8%}#apanel .afsb button::after{content:"";position:absolute;inset:-4px -28% -4px -4px}'
+ +'#apanel .aff1{right:5%;top:18cqw;width:26.2cqw}#apanel .aff1 b{position:absolute;right:-1.2cqw;top:-1.6cqw;min-width:5cqw;height:5cqw;padding:0 1cqw;box-sizing:border-box;border:1px solid #ffd98a;border-radius:3cqw;background:#a3201a;color:#fff;font:700 3cqw/4.6cqw Arial,sans-serif;text-align:center}'
+ +'#apanel .afl{position:absolute;left:4.8%;right:4.8%;top:29cqw;bottom:6.2cqw;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 0 8px}#apanel .afr{position:relative;box-sizing:border-box;width:100%;height:max(24.5cqw,92px);margin:0 0 1.6cqw;display:flex;align-items:center;border-style:solid;border-width:4.5cqw;border-image:'+A+'row.webp) 55 fill/4.5cqw stretch}#apanel .afr>*{margin-top:-3cqw;margin-bottom:-3cqw}'
+ +'#apanel .afe{flex:none;width:17.3cqw;margin-left:-.6cqw;margin-right:4.2cqw;display:flex;justify-content:center}#apanel .afe .emb,#apanel .afe svg{width:16cqw;height:16cqw;margin:0;display:block;object-fit:contain}#apanel .afm{flex:1;min-width:0;color:#e9d9b0}#apanel .afn{display:flex;align-items:center;gap:1.3cqw;font:700 4.5cqw/1.2 Georgia,serif;color:#ffe3a6;text-shadow:0 2px 3px #000}#apanel .afn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apanel .afn img{width:3.6cqw;height:3.6cqw;flex:none}#apanel .afk{font:3.4cqw/1.3 Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#apanel .afk i{color:#e6c77e}#apanel .afh{display:flex;align-items:center;gap:1.4cqw;margin-top:.7cqw;font:3.4cqw/1.1 Georgia,serif;color:#e5c77b;white-space:nowrap}'
+ +'#apanel .afg{flex:none;width:26cqw;margin-right:-1.3cqw;text-align:center;font:3.1cqw/1.2 Arial,sans-serif;color:#cdbb92}#apanel .afg .afb{position:relative;display:block;width:100%;margin-bottom:1cqw}#apanel .afg .afb.off{filter:grayscale(.8) brightness(.62)}#apanel .afg .afb b{position:absolute;left:60%;right:6%;top:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:.6cqw;color:#fff0c6;font:700 3.9cqw/1 Georgia,serif;text-shadow:0 1px 3px #000}#apanel .afg .afb b img{width:4.2cqw;height:4.2cqw}#apanel .afz{padding:9cqw 6cqw;text-align:center;font:4.2cqw/1.45 Georgia,serif;color:#e9d9b0}#apanel .afw{margin:0 0 1.6cqw;padding:2.4cqw 3cqw;border:1px solid #ff8a7a;border-radius:6px;background:#2a100ccc;color:#ffb3a8;font:3.4cqw/1.4 Georgia,serif}'
+ +'#apanel .afv{position:absolute;inset:0;z-index:5}#apanel .afd{position:absolute;z-index:6;box-sizing:border-box;border-style:solid;border-width:9px;border-image:'+A+'menu.webp) 44 fill/20px stretch;filter:drop-shadow(0 8px 14px #000)}#apanel .afd button{display:flex;align-items:center;box-sizing:border-box;width:100%;height:48px;margin:0;padding:0 14px;border:0;background:none;color:#f6e3b4;font:700 17px Georgia,serif;text-shadow:0 1px 3px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}#apanel .afd button img{height:31px;width:auto;filter:drop-shadow(0 1px 2px #000);-webkit-user-drag:none}#apanel .afd button.on{background:'+A+'menu_on.webp) 0 0/100% 100% no-repeat}#apanel .afd button.on img{filter:brightness(1.25) drop-shadow(0 1px 2px #000) drop-shadow(0 0 2px #3a2000)}#apanel .afd button.on span{color:#fff6dc;text-shadow:0 1px 3px #3a2000,0 0 3px #3a2000}#apanel .afd button:active{filter:brightness(.75)}'
+ +'#afPan{position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;background:#000c;container-type:size}#afPan .app{position:relative;width:min(96cqw,45.4cqh);aspect-ratio:686/1468;background:'+A+'filter_panel.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 8px 20px #000)}#afPan button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#afPan .apk{left:12%;width:76%}#afPan .apk.on::before{content:"";position:absolute;left:1.8%;width:12.4%;top:51.5%;aspect-ratio:1;transform:translateY(-50%);background:'+A+'check.webp) 0 0/100% 100% no-repeat}#afPan .apk:active{background:#ffffff14}#afPan .apg:active{background:#0007;clip-path:polygon(7% 0,93% 0,100% 18%,100% 82%,93% 100%,7% 100%,0 82%,0 18%)}';document.head.appendChild(st)}
+const AFI=n=>'<img alt="" draggable="false" src="assets/friends/'+n+'.webp">';
+const afOn=()=>AF.cls.length+(AF.st?1:0);   // how many filters are switched on
+function afList(l){let o=l.filter(f=>(!AF.cls.length||AF.cls.includes(f.cls))&&(!AF.st||(AF.st==='on')===!!f.on));
+ const nm=(a,b)=>String(a.name).localeCompare(String(b.name)),by={name:nm,active:(a,b)=>(a.la|0)-(b.la|0)||nm(a,b),bond:(a,b)=>((b.fr&&b.fr.x)|0)-((a.fr&&a.fr.x)|0)||nm(a,b)}[AF.sort];   // la = 0 for the friend who played most recently
+ o=o.slice().sort(by);return AF.dir?o.reverse():o}
+function arFriendsView(d){const L=afList(d.friends||[]),n=(d.friends||[]).length,S0=AF_SORT[AF.sort];
+ const row=o=>{const cost=o.cost|0,b=o.fr,out=!!(b&&b.fl<1),off=!!d.lock||(d.coins|0)<cost;
+  return'<div class="afr"><div class="afe">'+clsIcon(o.cls)+'</div><div class="afm"><div class="afn">'+(o.on==null?'':AFI(o.on?'on':'off'))+'<span>'+arEsc(o.name)+'</span></div><div class="afk">'+arEsc(o.cn||'Adventurer')+(o.ttl&&TTL[o.ttl]?' · <i>'+arEsc(TTL[o.ttl])+'</i>':'')+'</div>'+(b?'<div class="afh">'+bondBadge(b.rk,24)+'<span>'+arEsc(b.rn)+'</span></div>':'')+'</div>'
+   +'<div class="afg"><button class="afb'+(off||out?' off':'')+'" data-ar="start" data-kind="friend" data-id="'+arEsc(o.id)+'" aria-label="Fight '+arEsc(o.name)+' for '+cost+' Arena Coin">'+AFI('fight')+'<b><img alt="" draggable="false" src="'+COIN_SRC+'">'+cost+'</b></button>'+(b?out?'💤 Asleep':b.fl+' fight'+(b.fl>1?'s':'')+' left':'')+'</div></div>'};
+ let m='';if(AF.menu===1)m='<div class="afv" data-af="shut"></div><div class="afd" style="left:14%;top:calc(16.6cqw + 11.4cqw);width:212px">'+Object.keys(AF_SORT).map(k=>'<button data-af="sort" data-v="'+k+'" aria-label="'+AF_SORT[k][0]+'"'+(AF.sort===k?' class="on"':'')+'>'+AFI('mi_'+k)+'</button>').join('')+'</div>';
+ if(AF.menu===2)m='<div class="afv" data-af="shut"></div><div class="afd" style="left:40%;top:calc(16.6cqw + 11.4cqw);width:158px">'+S0[1].map((t,i)=>'<button data-af="dir" data-v="'+i+'"'+(AF.dir===i?' class="on"':'')+'><span>'+t+'</span></button>').join('')+'</div>';
+ return'<div class="aff"><div class="affi"></div><button class="afb afa" data-ar="home" aria-label="Back to Arena">'+AFI('btn_arena')+'</button><button class="afb afc" data-ar="shop" aria-label="Arena Coins: '+(d.coins|0)+'. Get more coins">'+AFI('coins')+'<b>'+(d.coins|0)+'</b></button>'
+  +'<div class="afsb">'+AFI('sort_bar')+'<button class="afs1" data-af="m1" aria-label="Sort by '+S0[0]+'">'+S0[0]+'</button><button class="afs2" data-af="m2" aria-label="Order: '+S0[1][AF.dir]+'">'+S0[1][AF.dir]+'</button></div><button class="afb aff1" data-af="filter" aria-label="Filter friends">'+AFI('btn_filter')+(afOn()?'<b>'+afOn()+'</b>':'')+'</button>'
+  +'<div class="afl">'+(d.lock?'<div class="afw">'+arEsc(d.lock)+'</div>':'')+(L.length?L.map(row).join(''):'<div class="afz">'+(n?'No friends match this filter.<br><button class="qbtn" data-af="clear" style="width:auto;padding:10px 18px;margin-top:12px">Show everyone</button>':'No friends to fight yet. Add some in Hero › Social › Friends.')+'</div>')+'</div>'+m+'</div>'}
+const afP=document.createElement('div');afP.id='afPan';document.body.appendChild(afP);
+function afFilter(){let c=AF.cls.slice(),s=AF.st;   // a draft: nothing changes until Apply
+ const box=(k,v,y,h,on,l)=>'<button class="apk'+(on?' on':'')+'" data-k="'+k+'" data-v="'+v+'" role="checkbox" aria-checked="'+!!on+'" aria-label="'+l+'" style="top:'+(y-h/2)/14.68+'%;height:'+h/14.68+'%"></button>';
+ const draw=()=>{afP.innerHTML='<div class="app" role="dialog" aria-label="Filter friends">'+AF_CLS.map((k,i)=>box('c',k,AFP.cls(i),51.9,k?c.includes(k):!c.length,k?CLASSES[k].n:'All Classes')).join('')+[['','All Status'],['on','Online Only'],['off','Offline Only']].map((x,i)=>box('s',x[0],AFP.st(i),65,s===x[0],x[1])).join('')
+  +'<button class="apg" data-k="clear" aria-label="Clear" style="left:7%;width:41.5%;top:87.1%;height:8.3%"></button><button class="apg" data-k="ok" aria-label="Apply" style="left:51.4%;width:41.5%;top:87.1%;height:8.3%"></button></div>'};
+ draw();afP.style.display='flex';
+ afP.onclick=e=>{const b=e.target.closest('button');if(!b){if(e.target===afP)afP.style.display='none';return}const k=b.dataset.k,v=b.dataset.v;
+  if(k==='c'){if(!v)c=[];else c=c.includes(v)?c.filter(x=>x!==v):[...c,v];if(c.length===12)c=[]}else if(k==='s')s=v;else if(k==='clear'){c=[];s=''}
+  else{AF.cls=c;AF.st=s;AF.top=0;afP.style.display='none';arenaDraw();return}draw()}}
+ap.addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)return;const a=b.dataset.af,v=b.dataset.v;
+ if(a==='m1'||a==='m2')AF.menu=a==='m1'?1:2;else if(a==='filter'){AF.menu=0;return afFilter()}else AF.menu=0;
+ if(a==='sort'){if(AF.sort!==v)AF.dir=0;AF.sort=v;AF.top=0}if(a==='dir'){AF.dir=+v;AF.top=0}if(a==='clear'){AF.cls=[];AF.st=''}
+ if(a==='sort'||a==='dir')try{localStorage.setItem('realm_afs',JSON.stringify({s:AF.sort,d:AF.dir}))}catch(x){}
+ arenaDraw()});
+function arenaDraw(){{const l=ap.querySelector('.afl');if(l)AF.top=l.scrollTop}ap.classList.remove('arfull','afs');
  const say=(t,b)=>'<div class="qcard"><div class="qs">'+t+'</div>'+(b||'')+'</div>';
  if(AR.view==='home'&&(AR.d||AR.state==='loading')){const d=AR.d||{};ap.classList.add('arfull');
   ap.innerHTML='<div class="arhub"><img class="arbg" src="'+AR_IMG+'" alt="">'+'<div class="arin"><img src="'+AR_IMG+'" alt="Choose your opponent" draggable="false">'
@@ -2515,8 +2559,9 @@ function arenaDraw(){ap.classList.remove('arfull');
  if(AR.state==='error'&&!AR.d){ap.innerHTML=say('Could not reach the Arena.<br><span style="color:#ffb3a8">'+arEsc(AR.err)+'</span>','<button class="qbtn" data-ar="reload">Try again</button>');return}
  const d=AR.d;if(!d)return;
  if(AR.view==='champ'){ap.innerHTML=arChampView(d);return}
+ if(AR.view==='friend'){ap.classList.add('afs');ap.scrollTop=0;ap.innerHTML=arFriendsView(d);const l=ap.querySelector('.afl');if(l)l.scrollTop=AF.top;return}
  const row=(o,kind)=>{const champ=kind==='champ',cost=o.cost|0,broke=(d.coins|0)<cost,cl=!!o.lock,off=!!d.lock||broke||cl;
-  return '<div class="qcard'+(champ?' arch':'')+'"><div class="arrow">'+(champ&&AR_CHAMP_IMG[o.id]?'<div class="chimg"><img src="'+AR_CHAMP_IMG[o.id]+'" alt=""></div>':clsIcon(o.cls))+'<div><div class="qt"><b style="min-width:0;overflow-wrap:anywhere">'+arEsc(o.name)+(champ?' (Champion)':'')+'</b></div>'+arTtl(o.ttl)+'<div class="qs">'+arEsc(o.cn||'Adventurer')+'</div>'+(cl?'<div class="qs" style="color:#ffb3a8">'+arEsc(o.lock)+'</div>':'')+'</div>'
+  return '<div class="qcard'+(champ?' arch':'')+'"><div class="arrow">'+(champ&&AR_CHAMP_IMG[o.id]?'<div class="chimg"><img src="'+AR_CHAMP_IMG[o.id]+'" alt=""></div>':clsIcon(o.cls))+'<div><div class="qt"><b style="min-width:0;overflow-wrap:anywhere">'+arEsc(o.name)+(champ?' (Champion)':'')+'</b></div>'+arTtl(o.ttl)+'<div class="qs">'+arEsc(o.cn||'Adventurer')+'</div>'+(cl?'<div class="qs" style="color:#ffb3a8">'+arEsc(o.lock)+'</div>':'')+(o.fr?'<div class="arbd">'+bondBadge(o.fr.rk,34)+'<span>'+arEsc(o.fr.rn)+'</span></div><div class="qs">'+(o.fr.fl>0?o.fr.fl+' fight'+(o.fr.fl>1?'s':'')+' left today':'💤 Sleeping it off until tomorrow')+'</div>':'')+'</div>'
    +(kind==='friend'?'<button class="pfb'+(off?' off':'')+'" data-ar="start" data-kind="friend" data-id="'+arEsc(o.id)+'" aria-label="Fight '+arEsc(o.name)+' for '+cost+' Arena Coin"><img src="'+AR_FIGHT[cost>=2?2:1]+'" alt=""></button>':'<button class="qbtn" data-ar="start" data-kind="'+kind+'" data-id="'+arEsc(o.id)+'"'+(off?' disabled':'')+'>'+(cl?'Locked':d.lock?'Heal first':broke?'Need '+coinImg('1.1em')+' '+cost:'Fight · '+coinImg('1.1em')+' '+cost)+'</button>')+'</div></div>'};
  const V=AR.view==='home'?'npc':AR.view,TT={npc:'NPCs',friend:'Friends',champ:'Champions'};
  let o='<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button class="qbtn" data-ar="home" style="width:auto;margin:0;padding:9px 14px">← Arena</button><b style="font:700 16px Georgia,serif;color:#e5c77b">'+TT[V]+'</b><div class="arcoin2" data-ar="shop" role="button" tabindex="0" aria-label="Arena Coins: '+(d.coins|0)+'. Get more coins">'+coinImg('1.9em')+'<span>'+(d.coins|0)+'</span><i>+</i></div></div>';
@@ -2527,7 +2572,8 @@ function arenaDraw(){ap.classList.remove('arfull');
  ap.innerHTML=o}
 ap.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||b.disabled)return;const a=b.dataset.ar;
  if(a==='reload')return arenaLoad();if(a==='shop')return goShop(shopCoins);
- if(a==='view'){AR.view=b.dataset.v;ap.scrollTop=0;return arenaDraw()}if(a==='home'){AR.view='home';ap.scrollTop=0;return arenaDraw()}
+ if(a==='view'){AF.menu=0;AF.top=0;AR.view=b.dataset.v;ap.scrollTop=0;return arenaDraw()}if(a==='home'){AR.view='home';ap.scrollTop=0;return arenaDraw()}
+ if(a==='start'&&b.dataset.kind==='friend'&&AR.d){const f=AR.d.friends.find(x=>String(x.id)===b.dataset.id);if(f&&f.fr&&f.fr.fl<1)return frSleep(f.name)}
  if(a==='start'&&b.classList.contains('off'))return toast(AR.d&&AR.d.lock?AR.d.lock:'You need an Arena Coin to fight. Tap the coin counter to get more.');
  if(a==='start'){const kind=b.dataset.kind,id=b.dataset.id,list=AR.d?(kind==='friend'?AR.d.friends:kind==='champ'?AR.d.champs:AR.d.npcs):[],o=list.find(x=>String(x.id)===id);
   if(o&&kind==='friend')return arPick(o);
@@ -2652,7 +2698,7 @@ const keysN=()=>S.keys|0,coinsN=()=>S.coins|0,loList=()=>Array.isArray(S.lo)?S.l
 const loOf=uid=>{const L=loList();for(let i=0;i<L.length;i++)if(L[i]&&L[i].s&&Object.values(L[i].s).includes(uid))return i;return-1};
 let heroSub={character:'equipped',social:'friends',profile:'classes'};
 const PTIC=k=>'<img class="pt-ic" alt="" src="assets/profile/ptic_'+k+'.webp?v='+window.__BUILD+'">';
-const HERO_PH={friends:['👥','Friends','Add friends with a friend code, see their class and level, and send a free gift each day.'],mail:['✉️','Mailbox','Rewards, compensation and announcements from the realm will arrive here.'],titles:['📛','Titles','Titles you earn will appear here.'],flairs:['✨','Flairs','Flairs you unlock will appear here.'],scores:['🏆','Scores','Compare chests opened, Dark Lairs cleared, Nature Discoveries, Rifts closed, distance walked, Mimics defeated and Chaos rolls with your friends.']};
+const HERO_PH={friends:['👥','Friends','Add friends with a friend code, see their class and level, and send gifts each day.'],mail:['✉️','Mailbox','Rewards, compensation and announcements from the realm will arrive here.'],titles:['📛','Titles','Titles you earn will appear here.'],flairs:['✨','Flairs','Flairs you unlock will appear here.'],scores:['🏆','Scores','Compare chests opened, Dark Lairs cleared, Nature Discoveries, Rifts closed, distance walked, Mimics defeated and Chaos rolls with your friends.']};
 function profBook(o,sub){
  const T=[['classes','Classes',0],['achievements','Achievements',achReady()],['cosmetics','Cosmetics',0]],cur=T.some(t=>t[0]===sub)?sub:'classes';
  return'<div class="pbook"><div class="pb-back" data-hback="1" role="button" aria-label="Back to Hero">&larr;</div><div class="pb-rib">Profile</div><div class="pb-tabs"><div class="ptabs">'
@@ -3626,7 +3672,7 @@ function fbSet(f){if(!f||typeof f!=='object')return;FB.req=f.req|0;FB.gifts=f.gi
 function friendsPay(){if(FR.paying)return;FR.paying=true;act('gift',{op:'collect',quiet:true}).then(x=>{FR.paying=false;if(x)FB.pay=0;const l=x&&x.result&&x.result.lines;if(l&&l.length)toast(l.join('  '))}).catch(()=>{FR.paying=false})}   // shards for gifts you sent that friends opened
 function fbRows(){if(!fbN())return'';const row=(k,t)=>'<div class="qcard"><button class="qbtn" data-fb="'+k+'" style="margin-top:0;text-align:left">'+t+'<span style="float:right;color:#e5c77b">Open ›</span></button></div>';
  return(FB.req?row('req','👥 '+FB.req+' friend request'+(FB.req>1?'s':'')+' waiting'):'')+(FB.gifts?row('gift','🎁 '+FB.gifts+' gift'+(FB.gifts>1?'s':'')+' waiting'):'')}
-const FR={state:'idle',code:'',f:[],inc:[],out:[],blk:[],max:50,cap:10,tab:'friends',draft:'',busy:false};
+const FR={state:'idle',code:'',f:[],inc:[],out:[],blk:[],max:50,cap:10,used:0,tab:'friends',draft:'',busy:false};
 const FR_AGO={today:'Active today',week:'Active this week',older:'Active longer ago'};
 const frNorm=v=>{v=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return v.length===8?v:''};
 const frUrl=()=>location.origin+location.pathname+'?friend='+FR.code;
@@ -3635,8 +3681,31 @@ function frQr(txt){try{if(typeof qrcode!=='function')return'';const q=qrcode(0,'
  return'<svg viewBox="0 0 '+(n+2*m)+' '+(n+2*m)+'" shape-rendering="crispEdges" style="display:block;width:100%;max-width:210px;margin:8px auto;border-radius:6px;background:#fff"><path d="'+d+'" fill="#000"/></svg>'}catch(e){return''}}
 function frWho(c){const k=c.cls&&CLASSES[c.cls]?CLASSES[c.cls].n:'No class',t=c.ttl&&typeof TTL!=='undefined'&&TTL[c.ttl]?' · '+esc(TTL[c.ttl]):'';return esc(k)+' · Level '+(c.lvl|0)+t}
 function frBtn(a,id,label,red,full,dis){return'<button class="qbtn" data-fr="'+a+'" data-id="'+(+id||0)+'"'+(dis?' disabled':'')+' style="flex:'+(full?'1 1 100%':'1')+';width:auto;margin-top:0'+(red?';border-color:#ff5a4d;background:linear-gradient(180deg,#6a1f1a,#2c0f0c)':'')+(dis?';opacity:.55':'')+'">'+label+'</button>'}
-function frGiftBtn(c){return c.gid?frBtn('open',c.gid,'🎁 Open gift',0,1):c.sent?frBtn('giftx',0,'🎁 Gift sent today',0,1,1):frBtn('gift',c.id,'🎁 Send daily gift',0,1)}
-function frRow(c,top,sub,btns){return'<div class="qcard"><div class="qt"><b>'+esc(c.name)+'</b><span>'+top+'</span></div><div class="qs">'+sub+'</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+btns+'</div></div>'}
+/* ---- FRIENDSHIP: your own bar with each friend. All numbers come from the server (BOND and BOND_RANKS in index.ts); c.fr = {rk,rn,x,lo,hi,nx,td,cap,fl,gs,gm,gc}. ---- */
+const FRA='assets/friends/';   // painted pieces: rank_1 to rank_6, bar, bar_fill, gift_one, gift_five, gift_btn, sleeping (.webp)
+const bondBadge=(rk,sz)=>'<img class="bdg'+(rk?'':' b0')+'" alt="" draggable="false" src="'+FRA+'rank_'+Math.max(1,rk)+'.webp" style="width:'+sz+'px;height:'+sz+'px">';   // a New Friend shows the first badge in gray until it is earned
+function bondBar(b){if(!b)return'';const w=Math.max(0,Math.min(100,100*(b.x-b.lo)/Math.max(1,b.hi-b.lo)));
+ return'<div class="bnd">'+bondBadge(b.rk,58)+'<div class="bnx"><div class="bnt"><b>'+esc(b.rn)+'</b><span>today '+b.td+' / '+b.cap+'</span></div><div class="bnb"><div class="bnf"><i style="width:'+w+'%"></i></div><span>'+(+b.x).toLocaleString()+' / '+(+b.hi).toLocaleString()+' XP</span></div><div class="bns">'+(b.nx?'Next: '+esc(b.nx):'Next: Oathbound reward')+'</div></div></div>'}
+{const st=document.createElement('style');st.textContent='.bdg{display:block;flex:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 3px #000a)}.bdg.b0{filter:grayscale(1) brightness(.62)}.bnd{display:flex;align-items:center;gap:10px;margin-top:9px}.bnx{flex:1;min-width:0}.bnt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:15px Georgia,serif;color:#e5c77b}.bnt span{font:12px Arial,sans-serif;color:#cdbb92;white-space:nowrap}'
+ +'.bnb{position:relative;width:100%;aspect-ratio:1000/111;min-height:26px;margin:4px 0 3px;background:url('+FRA+'bar.webp) 0 0/100% 100% no-repeat}.bnf{position:absolute;left:1.9%;right:1.9%;top:18%;bottom:20%;clip-path:polygon(0 50%,3.6% 0,96.4% 0,100% 50%,96.4% 100%,3.6% 100%)}.bnf i{display:block;height:100%;background:url('+FRA+'bar_fill.webp) 0 0/100% 100% no-repeat}.bnb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 4px #000}.bns{font:12px/1.35 Arial,sans-serif;color:#b9ab88}'
+ +'#apanel .arbd{display:flex;align-items:center;gap:7px;margin-top:4px;font:14px Georgia,serif;color:#e5c77b}'
+ +'.fgb{display:flex;align-items:center;justify-content:center;flex:1 1 100%;box-sizing:border-box;height:58px;margin:0;padding:0 2px;border-style:solid;border-width:29px 20px 29px 49px;border-image:url('+FRA+'gift_btn.webp) 110 75 110 185 fill/29px 20px 29px 49px stretch;background:none;color:#ffe9b0;font:700 16px/1.1 Georgia,serif;text-shadow:0 1px 3px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}.fgb>span{white-space:nowrap}.fgb:active{filter:brightness(.7)}.fgb:disabled{filter:grayscale(.85) brightness(.82);cursor:default}'
+ +'.fgo{display:flex;align-items:center;gap:10px;flex:1 1 100%}.fgo img{width:62px;height:58px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 4px #000)}.fgo .qbtn{flex:1!important;min-height:48px}'
+ +'#frZz{position:fixed;inset:0;z-index:2600;display:none;align-items:center;justify-content:center;background:#000c;container-type:size}#frZz .zp{position:relative;width:min(94cqw,64cqh,520px);aspect-ratio:995/1424;background:url('+FRA+'sleeping.webp) 0 0/100% 100% no-repeat;container-type:inline-size}#frZz .zx{position:absolute;left:81.5%;top:.5%;width:17%;height:11.5%;border:0;background:none;cursor:pointer}#frZz .zx:active{background:#0006;border-radius:12%}#frZz .zt{position:absolute;left:9%;right:9%;top:50.5%;bottom:5.5%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:5cqw/1.4 Georgia,serif;color:#f1dfb9;text-shadow:0 2px 3px #000}#frZz h3{text-wrap:balance;margin:0 0 4cqw;font:700 7.6cqw/1.2 Georgia,serif;color:#ffd98a;overflow-wrap:anywhere}#frZz p{margin:0 0 3.4cqw}#frZz small{font-size:4.2cqw;color:#cdbb92}#frZz .zb{width:auto;min-width:46cqw;margin:2cqw 0 0;min-height:44px}';document.head.appendChild(st)}
+let frUpT=0;
+function frUp(u){clearInterval(frUpT);const show=()=>{   // waits until the fight screen is closed
+  showModal('bond',{iconHtml:'<img alt="" style="width:128px;height:128px;display:block;margin:0 auto;filter:drop-shadow(0 3px 8px #000)" src="'+FRA+'rank_'+Math.max(1,u.rk)+'.webp">',title:u.rep?'Oathbound reward!':u.rn+'!',text:(u.rep?'Your bond with '+u.name+' keeps growing.':'Your friendship with '+u.name+' reached '+u.rn+'.')+(u.lines&&u.lines.length?'\n\n'+u.lines.join('\n'):''),color:'#e5c77b',primary:'Continue',onPrimary:()=>hideModal('bond')})};
+ frUpT=setInterval(()=>{if(cb.style.display==='flex'||AR.on)return;clearInterval(frUpT);show()},400)}
+const frZi=new Image();frZi.src=FRA+'sleeping.webp';const frZ=document.createElement('div');frZ.id='frZz';document.body.appendChild(frZ);
+function frReset(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value])),m=1440-(p.hour*60+p.minute),h=Math.floor(m/60);return'in '+(h?h+' hour'+(h>1?'s':''):m+' minute'+(m>1?'s':''))}catch(e){return'at midnight Central'}}   // time left until midnight Central
+function frSleep(name){
+ if(!(frZi.complete&&frZi.naturalWidth))return showModal('sleep',{icon:'💤',title:name+' is sleeping it off.',text:'You have already fought 3 times today. Try again tomorrow.\n\nFights reset at midnight Central.',color:'#e5c77b',primary:'OK',onPrimary:()=>hideModal('sleep')});   // picture not loaded
+ frZ.innerHTML='<div class="zp" role="dialog" aria-label="'+esc(name)+' is sleeping it off"><button class="zx" aria-label="Close"></button><div class="zt"><h3>'+esc(name)+' is sleeping it off.</h3><p>You have already fought 3 times today. Try again tomorrow.</p><small>Fights reset '+frReset()+'.</small><button class="qbtn zb">OK</button></div></div>';
+ frZ.style.display='flex';frZ.onclick=e=>{if(e.target===frZ||e.target.closest('button'))frZ.style.display='none'}}
+function frGiftBtn(c){const b=c.fr||{},n=c.gn||(c.gid?1:0),o=n?'<div class="fgo"><img alt="" draggable="false" src="'+FRA+(n>1?'gift_five':'gift_one')+'.webp">'+frBtn('open',c.gid,n>=5?'Open full bundle':'Open '+(n>1?n+' gifts':'gift'))+'</div>':'';
+ const all=b.gc==null,btn='<button class="fgb" data-fr="'+(all?'giftx':'gift')+'" data-id="'+(+c.id||0)+'"'+(all||b.gc>(S.shards|0)?' disabled':'')+'><span>'+(all?'All '+(b.gm||5)+' gifts sent today':'Send gift '+(b.gs+1)+' of '+b.gm+' · '+(b.gc?'💠 '+b.gc:'Free'))+'</span></button>';
+ return o+btn}
+function frRow(c,top,sub,btns){return'<div class="qcard"><div class="qt"><b>'+esc(c.name)+'</b><span>'+top+'</span></div><div class="qs">'+sub+'</div>'+bondBar(c.fr)+'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'+btns+'</div></div>'}
 function heroFriends(){
  const say=(t,b)=>'<div class="qcard"><div class="qs">'+t+'</div>'+(b||'')+'</div>';
  if(FR.state==='idle'){setTimeout(friendsLoad,0);return say('Loading…')}
@@ -3649,8 +3718,8 @@ function heroFriends(){
   +'<div class="qcard"><div class="qt"><b>Add a friend</b></div><input id="frIn" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" placeholder="Friend code" value="'+esc(FR.draft).replace(/"/g,'&quot;')+'" style="width:100%;box-sizing:border-box;margin-top:6px;padding:11px;border-radius:5px;border:1px solid #77552b;background:#0b0b09;color:#e5c77b;font:700 16px Georgia,serif;letter-spacing:2px;text-transform:uppercase"><button class="qbtn" data-fr="add">Send request</button></div>';
  const tab=(k,n)=>'<div class="qtab'+(FR.tab===k?' on':'')+'" data-fr="tab" data-t="'+k+'" style="white-space:nowrap">'+n+'</div>';
  o+='<div class="qtabs" style="margin:6px 0">'+tab('friends','Friends '+FR.f.length+'/'+FR.max)+tab('req','Requests'+(FR.inc.length?' ('+FR.inc.length+')':''))+tab('blk','Blocked')+'</div>';
- if(FR.tab==='friends'){if(FR.f.length){const waiting=FR.f.filter(c=>c.gid).length,used=(S.gf&&S.k&&S.gf.d===S.k.daily)?(S.gf.n|0):0;
-   o+='<div class="qcard"><div class="qt"><b>Daily gifts</b><span>'+used+' / '+FR.cap+' opened today</span></div><div class="qs">Send each friend one free gift a day. Opening a gift gives you XP. When a friend opens yours, you earn Rift Shards.</div>'+(waiting>1?'<button class="qbtn" data-fr="openall">Open all ('+waiting+')</button>':'')+'</div>'}
+ if(FR.tab==='friends'){if(FR.f.length){const waiting=FR.f.filter(c=>c.gid).length;
+   o+='<div class="qcard"><div class="qt"><b>Daily gifts</b><span>'+FR.used+' / '+FR.cap+' friends opened</span></div><div class="qs">Send each friend up to 5 gifts a day. The first is free, then 5, 10, 20 and 35 Rift Shards. Opening gifts gives you Rift Shards and XP, and you earn both when a friend opens yours. All 5 make a full bundle with a surprise inside. The higher your friendship rank, the more you get.</div><div class="qs" style="margin-top:6px">Friendship grows when you send gifts (+10 each) and fight friends in the Arena (win +20, loss +10, 3 fights a day each). Up to 100 XP a day per friend. Resets at midnight Central.</div>'+(waiting>1?'<button class="qbtn" data-fr="openall">Open all ('+waiting+')</button>':'')+'</div>'}
   o+=FR.f.length?FR.f.map(c=>frRow(c,esc(FR_AGO[c.ago]||FR_AGO.older),frWho(c),frGiftBtn(c)+frBtn('remove',c.id,'Remove')+frBtn('block',c.id,'Block',1)+frBtn('report',c.id,'Report',1))).join(''):say('No friends yet. Share your code or enter a friend\'s code above.')}
  else if(FR.tab==='req'){
   o+='<div class="qh"><span>Incoming</span><span>'+FR.inc.length+'</span></div>'+(FR.inc.length?FR.inc.map(c=>frRow(c,'Wants to be friends',frWho(c),frBtn('accept',c.id,'Accept')+frBtn('decline',c.id,'Decline')+frBtn('block',c.id,'Block',1)+frBtn('report',c.id,'Report',1))).join(''):say('No incoming requests.'));
@@ -3661,7 +3730,7 @@ async function friendsLoad(quiet,nopay){
  if(!quiet){FR.state='loading';invRender()}
  const r=await supCall('friend_list');
  if(!r||r.error||!r.ok||!r.code)FR.state='error';
- else{FR.code=r.code;FR.f=r.friends||[];FR.inc=r.incoming||[];FR.out=r.outgoing||[];FR.blk=r.blocked||[];FR.max=r.max||50;FR.cap=r.giftCap||10;FR.state='ok';FB.req=FR.inc.length;FB.gifts=FR.f.filter(c=>c.gid).length;FB.pay=r.pay|0;try{mailDot()}catch(e){}}
+ else{FR.code=r.code;FR.f=r.friends||[];FR.inc=r.incoming||[];FR.out=r.outgoing||[];FR.blk=r.blocked||[];FR.max=r.max||50;FR.cap=r.giftCap||10;FR.used=r.giftUsed|0;FR.state='ok';FB.req=FR.inc.length;FB.gifts=FR.f.reduce((n,c)=>n+(c.gn||0),0);FB.pay=r.pay|0;try{mailDot()}catch(e){}}
  if(r&&r.pay>0&&!nopay)friendsPay()
  if(heroSec==='social'&&heroSub.social==='friends')invRender()}
 async function frShare(){
@@ -3691,7 +3760,7 @@ inv.addEventListener('click',async e=>{const b=e.target.closest('[data-fr]');if(
  if(a==='reload')return friendsLoad();
  if(a==='share')return frShare();
  if(a==='add')return frAdd();
- if(a==='gift'){if(FR.busy||!id)return;FR.busy=true;const r=await supCall('friend_gift',{id});FR.busy=false;toast(r&&r.ok?'Gift sent to '+r.name+'!':((r&&r.error)||'Could not send the gift.'));if(r&&r.ok&&r.gid)act('giftsent',{id:r.gid}).catch(()=>{});friendsLoad(true,true);return}
+ if(a==='gift'){if(FR.busy||!id)return;FR.busy=true;const r=await act('gift',{op:'send',id});FR.busy=false;if(r&&r.result&&r.result.lines&&!r.result.fup)toast(r.result.lines.join('  '));friendsLoad(true,true);return}
  if(a==='open'||a==='openall'){if(FR.busy)return;FR.busy=true;const r=await act('gift',a==='open'?{op:'claim',id}:{op:'claim'});FR.busy=false;if(r&&r.result&&r.result.lines)toast(r.result.lines.join('  '));friendsLoad(true,true);return}
  const find=l=>l.find(x=>x.id===id),nm=(find(FR.f)||find(FR.inc)||find(FR.out)||find(FR.blk)||{}).name||'this player';
  if(a==='report'){if(id)openReport(id,nm);return}
