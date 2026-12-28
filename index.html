@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.034';window.__BUILD=B;
+(function(){var B='2.035';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js?v=2.034" defer></script>
+<script src="realm_anim.js?v=2.035" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2377,15 +2377,44 @@ function ccPotions(){const m=CCM;if(!m)return;
 // The d20 both sides roll: shown over the enemy for a moment. d = {r: roll, h: hit, c: critical} from the server.
 let ccDieT=0;
 function ccDie(d,foe){clearTimeout(ccDieT);cb.querySelectorAll('.ccdie').forEach(x=>x.remove());if(!d)return;const x=document.createElement('div');x.className='ccdie'+(foe?' foe':'')+(!d.h?' miss':d.c?' crit':'');x.innerHTML='<i>'+(d.r|0)+'</i><span>'+(foe?'Enemy: ':'You: ')+(!d.h?'Miss':d.c?'Critical!':'Hit')+'</span>';x.style.top=($('ccA').offsetTop+8)+'px';cb.appendChild(x);ccDieT=setTimeout(()=>x.remove(),foe?1500:2200)}
+/* KRAKEN'S CALL: Selora's special in the Arena. The painted tentacle (assets/combat/fx/kraken.webp) rises behind her, then crashes down in front of her. The server decides when it comes (foe:'kraken') and warns one turn ahead (omen).
+   KrakenFx.play() returns nothing; the slam lands KrakenFx.SLAM ms after it starts. KrakenFx.omen(on) shows dark water swirling at her feet. */
+const KrakenFx=(()=>{const R={"t2":[0,0,410,492,-198,-445],"t3":[412,0,482,395,-170,-352],"t1":[896,0,400,352,-193,-305],"t4":[0,494,642,310,-140,-262],"t5":[644,494,402,240,-192,-192],"t0":[0,806,400,212,-183,-165]},SLAM=1350,END=2350;let im=null,ok=null,cv=null,raf=0,t0=0,on=false,om=0,omOn=false,last=0;
+ const cl=x=>Math.min(1,Math.max(0,x)),ramp=(t,a,b)=>cl((t-a)/(b-a)),out=x=>1-(1-cl(x))**3;
+ const load=()=>ok||(ok=new Promise((y,n)=>{im=new Image();im.onload=()=>y(im);im.onerror=()=>{ok=null;n(new Error('kraken art'))};im.src=CCA+'fx/kraken.webp?v='+(window.__BUILD||'')}));
+ const NOTES=Array.from({length:12},(_,i)=>({a:i/12,b:(i*.618)%1,c:(i*.382+.2)%1,k:i%3===0}));
+ function mount(){const h=$('ccA');if(cv&&cv[0].parentNode===h)return;if(cv)cv.forEach(c=>c.remove());cv=[-1,3].map(z=>{const c=document.createElement('canvas');c.className='krfx';c.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:'+z;h.appendChild(c);return c})}
+ function note(g,x,y,z,a,two,rot){if(a<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(z,z);g.globalAlpha=a;g.fillStyle=g.strokeStyle='#d9f1ff';g.lineWidth=2.2;const H=u=>{g.beginPath();g.ellipse(u,0,4.6,3.4,-.35,0,7);g.fill();g.beginPath();g.moveTo(u+4,-1);g.lineTo(u+4,-19);g.stroke()};
+  if(two){H(-7);H(7);g.lineWidth=4;g.beginPath();g.moveTo(-3.6,-18);g.lineTo(11.6,-18);g.stroke()}else{H(0);g.beginPath();g.moveTo(4,-19);g.quadraticCurveTo(12,-14,9,-6);g.stroke()}g.restore()}
+ function tick(now){raf=0;if(!cv||!cv[0].isConnected){on=false;omOn=false;return}
+  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;om+=((omOn&&!on?1:0)-om)*Math.min(1,dt*5);
+  const q=on?(now-t0)/1000:-1,box=cv[0].getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1),W=box.width,H=box.height,g=cv.map(c=>{const w=Math.round(W*d),h=Math.round(H*d);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);return x});
+  const put=(c,n,x,y,k,a,sy=1)=>{if(a<=.004)return;const r=R[n];c.globalAlpha=a;c.drawImage(im,r[0],r[1],r[2],r[3],x+r[4]*k,y+r[5]*k*sy,r[2]*k,r[3]*k*sy);c.globalAlpha=1};
+  const fig=Math.min(W*.92,520),cx=W/2,by=H*.955;
+  if(om>.01){const p=.5+.12*Math.sin(now/420);put(g[0],'t5',cx,by,W/430*(1+.02*Math.sin(now/600)),om*p);
+   for(let i=0;i<6;i++){const n=NOTES[i*2],f=(now/3800+n.a)%1;note(g[1],cx+(n.b-.5)*fig*(.7+.5*f),by-H*(.12+.72*f),1.15+.5*n.c,om*.75*Math.min(1,f*6)*(1-f),n.k,Math.sin(f*6+i)*.3)}}
+  if(on){const S=SLAM/1000,dark=.42*Math.min(ramp(q,0,.25),1-ramp(q,1.7,2.3));if(dark>0){g[0].fillStyle='rgba(2,8,26,'+dark+')';g[0].fillRect(0,0,W,H)}
+   const k=Math.min(H/455,W/330),sway=q<S-.2?Math.sin(q*6)*.02:0,step=[[0,'t0'],[.26,'t1'],[.52,'t2']];
+   if(q<S-.04){let i=0;while(i<2&&step[i+1][0]<=q)i++;const f=ramp(q-step[i][0],0,.12),a=ramp(q,0,.12)*(1-ramp(q,S-.17,S-.04)),gr=1+.05*Math.min(1,q);g[0].save();g[0].translate(cx,by);g[0].rotate(sway);if(i&&f<1)put(g[0],step[i-1][1],0,0,k*gr,a*(1-f));put(g[0],step[i][1],0,0,k*gr,a*(i?Math.max(.4,f):1));g[0].restore()}
+   const f3=Math.min(ramp(q,S-.2,S-.1),1-ramp(q,S,S+.04));if(f3>0){const u=ramp(q,S-.2,S);put(g[1],'t3',W*(.42-.13*u),by+H*.02*u,W/520,f3)}
+   if(q>=S){const u=q-S,k4=W/600*(1+.05*out(u/.12)),a=1-ramp(u,.5,.75);put(g[1],'t4',W*.23,by+H*.02,k4,a,1-.12*Math.sin(Math.min(1,u/.3)*Math.PI));put(g[1],'t5',W*.45,by+H*.02,W/430,ramp(u,.45,.65)*(1-ramp(u,.72,1)));
+    const fl=1-ramp(u,0,.35);if(fl>0){const x=W*.8,y=by-H*.05,rr=W*.8,G=g[1].createRadialGradient(x,y,0,x,y,rr);G.addColorStop(0,'rgba(240,253,255,'+.95*fl+')');G.addColorStop(.3,'rgba(80,180,255,'+.5*fl+')');G.addColorStop(1,'rgba(60,150,255,0)');g[1].globalCompositeOperation='lighter';g[1].fillStyle=G;g[1].fillRect(0,0,W,H);g[1].globalCompositeOperation='source-over'}
+    const sh=u<.4&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)?(1-u/.4)*9:0;$('ccA').style.transform=sh?'translate('+Math.sin(now/11)*sh+'px,'+Math.cos(now/13)*sh*.7+'px)':''}
+   if(q<S+.2)NOTES.forEach((n,i)=>{const f=(q*.6+n.a)%1;note(g[1],cx+(n.b-.5)*fig*(.6+.9*f),by-H*(.45+.45*f*(.5+n.c)),1.3+.7*n.c,Math.min(1,q*4)*(1-ramp(q,S-.2,S+.2))*Math.min(1,f*7)*(1-f),n.k,Math.sin(f*6+i)*.35)});
+   if(q*1000>END){on=false;$('ccA').style.transform=''}}
+  if(on||omOn||om>.01)raf=requestAnimationFrame(tick);else{cv.forEach(c=>c.remove());cv=null}}
+ const go=()=>{mount();if(!raf){last=0;raf=requestAnimationFrame(tick)}};
+ return{SLAM,load:()=>load().catch(()=>null),play(){load().then(()=>{on=true;t0=performance.now();go()}).catch(()=>{})},omen(v){omOn=!!v;if(omOn)load().then(()=>{if(omOn)go()}).catch(()=>{omOn=false})}}})();
 // one move: every blow, drink and purchase is resolved on the server
 async function ccOp(op,k){if(cbBusy)return;cbBusy=true;const arena=!!(CCM&&CCM.arena),gd=arena&&!!CCM.guard;
  try{const r=arena?await act('arena_fight',{op,k}):await act('fight',{op,k,ll:targetLL});
   if(r&&r.result&&r.result.fight){const f=r.result.fight,show=arena?arShow:cbShow;
    if(op==='attack'||op==='pot'||op==='special'){const dc=f.dice||{},miss=!!(dc.me&&!dc.me.h);if(!miss)try{Sound.hit(S.cls)}catch(e){}const a=$('ccA');a.classList.remove('hit');void a.offsetWidth;if(!miss)a.classList.add('hit');ccDie(dc.me,false);
     const md=f.mid;   // turn by turn: your move lands first, then the enemy answers
-    const W=f.blk?1500:950;   // a blocked blow needs a moment more before the answer
+    const kr=f.foe==='kraken'&&!!(md&&md.n>0),K0=f.blk?900:450,W=kr?K0+KrakenFx.SLAM:f.blk?1500:950;   // a blocked blow needs a moment more before the answer, and the Kraken needs time to rise
+    if(kr)setTimeout(()=>KrakenFx.play(),K0);
     {const ra=RigPlayer.get(a);if(ra&&ra.fig&&f.eh>0&&ra.anim!=='death'){if(f.blk&&ra.block)ra.block();else if(!gd&&!miss)ra.play('hit')}if(ra&&md&&md.n>0&&f.eh>0&&f.foe!=='drink'&&f.foe!=='guard')setTimeout(()=>ra.attack(),Math.max(0,W-ra.hitAt('attack')*1000))}   // rigged creature: it strikes about a second after your blow, then goes back to idle
-    if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null,guard:gd&&!f.blk?1:0});await new Promise(res=>setTimeout(res,W));if(dc.foe)ccDie(dc.foe,true);cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420)}}
+    if(md&&md.n>0&&Array.isArray(f.log)){const lg=f.log.slice(0,Math.max(0,f.log.length-md.n));show({...f,phase:'choice',hp:md.hp,eh:md.eh,ms:0,log:lg,mid:null,omen:0,guard:gd&&!f.blk?1:0});await new Promise(res=>setTimeout(res,W));if(dc.foe)ccDie(dc.foe,true);cb.classList.remove('hurt');void cb.offsetWidth;if(f.hp<md.hp)cb.classList.add('hurt');setTimeout(()=>cb.classList.remove('hurt'),420);if(kr&&f.phase!=='choice')await new Promise(res=>setTimeout(res,800))}}   // let the tentacle land before the Defeated screen
    show(f)}
   else if(arena){if(act.err&&/no Arena fight/i.test(act.err))arClose()}   // the server already ended it (timed out); anything else keeps the screen so you can retry
   else await cbRecover(op)}
@@ -2649,6 +2678,7 @@ function arArt(f){try{if(f.phase==='end'||f.phase==='fallen')return null;const o
   const id=o.kind==='champ'?'champ_'+(o.ref||AR_CHAMP_NAME[o.name]):'npc_'+o.cls;return RigPlayer.has(id)?RigPlayer.load(id):null}catch(e){return null}}
 /* Get the opponent's art early, while the player is still choosing, so the fight only has to wait for the server. Loaded art is kept, so nothing downloads twice. */
 function arWarm(kind,o){try{if(!o||o.lock)return null;(arWarm.bg||(arWarm.bg=new Image())).src='assets/combat/bg_arena_pit.webp';
+  if(kind==='champ'&&(AR_CHAMP_NAME[o.name]||o.id)==='selora')KrakenFx.load();
   const id=kind==='champ'?'champ_'+(AR_CHAMP_NAME[o.name]||o.id):kind==='npc'?'npc_'+(o.cls||o.id):'';return id&&RigPlayer.has(id)?RigPlayer.load(id).catch(()=>null):null}catch(e){return null}}
 async function arWarmChamps(){if(arWarm.on)return;arWarm.on=true;try{for(const c of(AR.d&&AR.d.champs)||[]){if(AR.view!=='champ'||AR.on)break;await arWarm('champ',c)}}finally{arWarm.on=false}}   // one at a time, only the ones the player can fight
 async function arStart(kind,id,mode){if(AR.busy)return;AR.busy=true;
@@ -2668,6 +2698,7 @@ function arClose(){cb.style.display='none';try{ccFHide()}catch(e){}try{window.Re
 /* An opponent's equipped title (a catalog id from the server), shown under their name. Nothing at all when they have none or the id is unknown to this client. */
 function arTtl(id,big){const n=id&&typeof TTL!=='undefined'&&TTL[id];return n?'<div style="font-style:italic;color:#e6c77e;font-size:'+(big?'13':'12')+'px;line-height:1.25;overflow-wrap:anywhere">'+arEsc(n)+'</div>':''}
 function arDraw(f){
+ KrakenFx.omen(!!f.omen&&f.phase==='choice');
  try{window.RealmAnim&&RealmAnim.battleOff()}catch(e){}
  if(f.phase==='fallen'){ccFallen(f,true);return}
  if(f.phase==='end'&&ccAuto){ccAuto=false;ccFHide();arClose();return}   // Flee / Walk Away: close straight away
