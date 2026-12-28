@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.029';window.__BUILD=B;
+(function(){var B='2.034';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
  if(jobs.length)Promise.all(jobs).then(function(){if(!sessionStorage.getItem('tp_reloaded')){sessionStorage.setItem('tp_reloaded','1');location.reload()}}).catch(function(){})}}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.json">
-<script src="realm_anim.js?v=2.029" defer></script>
+<script src="realm_anim.js?v=2.034" defer></script>
 <meta name="theme-color" content="#14261d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -950,9 +950,19 @@ S.chaos=S.chaos||{last:0,fx:null};S.rift=S.rift||{fx:null,run:null};S.shards=S.s
 S.taken=S.taken||{};S.hashes=S.hashes||[];S.rnd=S.rnd||{n:0,done:[]};S.loot=S.loot||{claimed:{}};S.hero=S.hero||{hp:100,eq:{},inv:[],pot:{h35:0,full:0,res:0}};S.hero.buy=S.hero.buy||{h35:0,full:0,res:0};   // pot = earned stack (cap 20 each), buy = purchased stack (separate, never capped)
 /* ---- server-authoritative state: XP, level, loot, claims, potions, quests and Tempt Fate live on the server ---- */
 const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','gf','codex','pbuf','pact','bz'];
-let fighting=false,actChain=Promise.resolve();
+let fighting=false;
 function applyCore(c){if(!c)return;setTimeout(refreshLook,0);const pLvl=S.lvl,pCls=S.cls;CORE_KEYS.forEach(k=>{if(c[k]===undefined)return;if(!c[k]&&S[k]&&(k==='name'||k==='look'||k==='onboarded'))return;S[k]=c[k]});if(pLvl&&pCls&&S.cls===pCls&&S.lvl>pLvl){try{Sound.levelUp()}catch(e){}}try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}hud();render();try{if(inv.classList.contains('open'))invRender()}catch(e){}}
-function act(action,args){return actChain=actChain.then(async()=>{let fixed=false;try{fixed=gotFirst}catch(e){}
+/* Server calls still go out one at a time, but what the player taps goes first. Background upkeep (steps, resets, lair search, quest marker checks) waits its turn,
+   and does not start at all while a fight is being picked, started or fought. */
+const ACT_BG={sync:1,walk:1,lairs:1,slm:1,cal:1,sel:1},actHi=[],actLo=[];let actOn=false;
+const actHold=()=>{try{return AR.busy||AR.on||arP.style.display==='flex'}catch(e){return false}};
+function act(action,args){const low=!!(args&&args.quiet&&ACT_BG[action]&&(!args.op||args.op==='sync'));
+ if(low&&action==='sync'){const w=actLo.find(j=>j.action==='sync');if(w)return w.pr}
+ if(low&&action==='walk'){const w=actLo.find(j=>j.action==='walk');if(w){w.args={...w.args,m:w.args.m+args.m,ll:args.ll};return w.pr}}   // steps that had to wait go out as one call
+ const j={action,args,at:performance.now()};j.pr=new Promise(ok=>{j.ok=ok});(low?actLo:actHi).push(j);actRun();return j.pr}
+async function actRun(){if(actOn)return;actOn=true;try{let j;while((j=actHi.shift()||(actHold()?null:actLo.shift()))){const t=performance.now(),v=await actDo(j.action,j.args);act.t={line:t-j.at,server:performance.now()-t};j.ok(v)}}finally{actOn=false}}
+setInterval(()=>{if(actHi.length||(actLo.length&&!actHold()))actRun()},1000);
+function actDo(action,args){return Promise.resolve().then(async()=>{let fixed=false;try{fixed=gotFirst}catch(e){}
  if(!fixed&&args&&args.ll){act.err=null;return null}   // never send the default start position (Rockford) to the server before a real GPS fix exists
  const r=await window.realmCloud.api(action,args||{});if(r.error){act.err=r.error;if(!(args&&args.quiet))toast(r.error);return null}act.err=null;try{setTitles(r.titles)}catch(e){}applyCore(r.core);try{syncQPoints()}catch(e){}try{drawSlm()}catch(e){}try{drawCal()}catch(e){}if(r.result&&r.result.fup)try{frUp(r.result.fup)}catch(e){}(r.msgs||[]).forEach(m=>{toast(m);try{Sound.fromMsg(m)}catch(e){}});return r}).catch(e=>{console.error('act failed',action,e);act.err='Something went wrong. Try again.';return null})}
 let QV='home',tab='daily',rndOffers=[],expl=[],lastWalk=null,acc=0;
@@ -2130,7 +2140,9 @@ const PlayerFig=(()=>{const BASE='assets/player/',SL=['helm','chest','hands','fe
  const atk=(M,nm)=>{const m=(M.gear[nm[6]]||[])[0],o=M.gear[nm[7]]||[];return MOVE[m]?'attack_'+MOVE[m]:o[1]==='blade'||o[0]==='sword'?'attack_dual':'attack'};
  async function move(eq,a){const M=await getMeta(),nm=names(eq),m=(M.gear[nm[6]]||[])[0],o=M.gear[nm[7]]||[],dual=o[1]==='blade'||o[0]==='sword';return a==='attack'&&MOVE[m]?'attack_'+MOVE[m]:dual&&(a==='attack'||a==='defend')?a+'_dual':a}
  async function missing(eq){const M=await getMeta();return names(eq).filter(n=>n&&!M.gear[n])}
- return{html,load,move,missing,key:eq=>JSON.stringify(names(eq))}})();
+ const ready=eq=>load('fig:'+encodeURIComponent(JSON.stringify(names(eq))));   // everything one figure needs, downloaded and decoded
+ const warm=()=>{getMeta().catch(()=>{});pack('base').catch(()=>{})};   // the skeleton and the bare body, fetched while the player is still choosing
+ return{html,load,move,missing,ready,warm,key:eq=>JSON.stringify(names(eq))}})();
 const CCA='assets/combat/';
 // Placeholder: the background follows the kind of fight until each creature has its own location. To swap one, change the file name here (files live in assets/combat/).
 const CC_BG={mimic:'bg_old_hunters_camp',smimic:'bg_thornveil_clearing',boss:'bg_whispering_hollow',rift:'bg_great_mother_tree',arena:'bg_arena_pit'};
@@ -2558,7 +2570,7 @@ const afOn=()=>AF.cls.length+(AF.st?1:0);   // how many filters are switched on
 function afList(l){let o=l.filter(f=>(!AF.cls.length||AF.cls.includes(f.cls))&&(!AF.st||(AF.st==='on')===!!f.on));
  const nm=(a,b)=>String(a.name).localeCompare(String(b.name)),by={name:nm,active:(a,b)=>(a.la|0)-(b.la|0)||nm(a,b),bond:(a,b)=>((b.fr&&b.fr.x)|0)-((a.fr&&a.fr.x)|0)||nm(a,b)}[AF.sort];   // la = 0 for the friend who played most recently
  o=o.slice().sort(by);return AF.dir?o.reverse():o}
-function arFriendsView(d){const L=afList(d.friends||[]),n=(d.friends||[]).length,S0=AF_SORT[AF.sort];
+function arFriendsView(d){PlayerFig.warm();const L=afList(d.friends||[]),n=(d.friends||[]).length,S0=AF_SORT[AF.sort];
  const row=o=>{const cost=o.cost|0,b=o.fr,out=!!(b&&b.fl<1),off=!!d.lock||(d.coins|0)<cost;
   return'<div class="afr"><div class="afe">'+clsIcon(o.cls)+'</div><div class="afm"><div class="afn">'+(o.on==null?'':AFI(o.on?'on':'off'))+'<span>'+arEsc(o.name)+'</span></div><div class="afk">'+arEsc(o.cn||'Adventurer')+(o.ttl&&TTL[o.ttl]?' · <i>'+arEsc(TTL[o.ttl])+'</i>':'')+'</div>'+(b?'<div class="afh">'+bondBadge(b.rk,24)+'<span>'+arEsc(b.rn)+'</span></div>':'')+'</div>'
    +'<div class="afg"><button class="afb'+(off||out?' off':'')+'" data-ar="start" data-kind="friend" data-id="'+arEsc(o.id)+'" aria-label="Fight '+arEsc(o.name)+' for '+cost+' Arena Coin">'+AFI('fight')+'<b><img alt="" draggable="false" src="'+COIN_SRC+'">'+cost+'</b></button>'+(b?out?'💤 Asleep':b.fl+' fight'+(b.fl>1?'s':'')+' left':'')+'</div></div>'};
@@ -2594,7 +2606,7 @@ function arenaDraw(){{const l=ap.querySelector('.afl');if(l)AF.top=l.scrollTop}a
  if(AR.state==='loading'&&!AR.d){ap.innerHTML=say('<button class="qbtn" data-ar="home" style="width:auto;padding:8px 12px">← Arena</button> Loading…');return}
  if(AR.state==='error'&&!AR.d){ap.innerHTML=say('Could not reach the Arena.<br><span style="color:#ffb3a8">'+arEsc(AR.err)+'</span>','<button class="qbtn" data-ar="reload">Try again</button>');return}
  const d=AR.d;if(!d)return;
- if(AR.view==='champ'){ap.innerHTML=arChampView(d);return}
+ if(AR.view==='champ'){ap.innerHTML=arChampView(d);arWarmChamps();return}
  if(AR.view==='friend'){ap.classList.add('afs');ap.scrollTop=0;ap.innerHTML=arFriendsView(d);const l=ap.querySelector('.afl');if(l)l.scrollTop=AF.top;return}
  const row=(o,kind)=>{const champ=kind==='champ',cost=o.cost|0,broke=(d.coins|0)<cost,cl=!!o.lock,off=!!d.lock||broke||cl;
   return '<div class="qcard'+(champ?' arch':'')+'"><div class="arrow">'+(champ&&AR_CHAMP_IMG[o.id]?'<div class="chimg"><img src="'+AR_CHAMP_IMG[o.id]+'" alt=""></div>':clsIcon(o.cls))+'<div><div class="qt"><b style="min-width:0;overflow-wrap:anywhere">'+arEsc(o.name)+(champ?' (Champion)':'')+'</b></div>'+arTtl(o.ttl)+'<div class="qs">'+arEsc(o.cn||'Adventurer')+'</div>'+(cl?'<div class="qs" style="color:#ffb3a8">'+arEsc(o.lock)+'</div>':'')+(o.fr?'<div class="arbd">'+bondBadge(o.fr.rk,34)+'<span>'+arEsc(o.fr.rn)+'</span></div><div class="qs">'+(o.fr.fl>0?o.fr.fl+' fight'+(o.fr.fl>1?'s':'')+' left today':'💤 Sleeping it off until tomorrow')+'</div>':'')+'</div>'
@@ -2613,6 +2625,7 @@ ap.addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b||b.d
  if(a==='start'&&b.classList.contains('off'))return toast(AR.d&&AR.d.lock?AR.d.lock:'You need an Arena Coin to fight. Tap the coin counter to get more.');
  if(a==='start'){const kind=b.dataset.kind,id=b.dataset.id,list=AR.d?(kind==='friend'?AR.d.friends:kind==='champ'?AR.d.champs:AR.d.npcs):[],o=list.find(x=>String(x.id)===id);
   if(o&&kind==='friend')return arPick(o);
+  arWarm(kind,o);
   if(o)uiAsk({title:'Enter the Arena?',desc:'You will fight '+o.name+'.',note:'Costs '+o.cost+' Arena Coin'+(o.cost>1?'s':'')+', spent right away.',ok:'Fight'}).then(y=>{if(y)arStart(kind,id)})}});
 /* Friend fights: pick the rules first. The server owns the rules (ARENA_DUEL in index.ts); this window only explains them. */
 const AR_MODES=[['steel','Steel Only','No potions for either of you. Gear and class only.'],['honor','Honor Duel','2 potions each. Any kind, and a Resurrect Potion counts as one.'],['nhb','No Holds Barred','Drink all you like and use Resurrect. Your friend gets 3 free healing potions.']];
@@ -2628,8 +2641,26 @@ function arPick(o){if(arPI.complete&&arPI.naturalWidth){
   +AR_MODES.map(m=>'<button class="apm" data-m="'+m[0]+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>').join('')
   +'<div class="apf">'+coinImg('1.5em')+'<span>Costs '+(o.cost|0)+' Arena Coin'+(o.cost>1?'s':'')+' when the fight starts</span></div></div>';
  arP.style.display='flex';arP.onclick=e=>{if(e.target===arP||e.target.closest('.apx')){arP.style.display='none';return}const b=e.target.closest('.apm');if(b){arP.style.display='none';arStart('friend',String(o.id),b.dataset.m)}}}
-async function arStart(kind,id,mode){if(AR.busy)return;AR.busy=true;const r=await act('arena_start',mode?{kind,id,mode}:{kind,id});AR.busy=false;
- if(r&&r.result&&r.result.fight)arShow(r.result.fight);else arenaLoad()}
+/* The way into a fight: the arena shows at once, and stays up until the server has answered and the opponent's art is ready (6 seconds at most for the art). */
+const arW=document.createElement('div');arW.id='arWait';document.body.appendChild(arW);
+{const st=document.createElement('style');st.textContent='#arWait{position:fixed;inset:0;z-index:1650;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;box-sizing:border-box;text-align:center;background:linear-gradient(#0007,#000c),#0a0d10 url(assets/combat/bg_arena_pit.webp) center/cover no-repeat;color:#ffe9b0;font:700 24px/1.3 Georgia,serif;text-shadow:0 2px 4px #000}#arWait small{display:block;margin-top:4px;font:17px/1.4 Georgia,serif;color:#e2d3ab}#arWait i{width:62px;height:62px;border-radius:50%;box-sizing:border-box;border:5px solid #ffd27a44;border-top-color:#ffd27a;animation:arwsp .9s linear infinite}#arWait{animation:arwin .2s .5s both}@keyframes arwin{from{opacity:0}to{opacity:1}}@keyframes arwsp{to{transform:rotate(360deg)}}';document.head.appendChild(st)}
+function arArt(f){try{if(f.phase==='end'||f.phase==='fallen')return null;const o=f.opp;
+  if(o.eq&&typeof o.eq==='object')return PlayerFig.ready(Object.fromEntries(Object.entries(o.eq).map(([k,id])=>[k,{cid:id}])));
+  const id=o.kind==='champ'?'champ_'+(o.ref||AR_CHAMP_NAME[o.name]):'npc_'+o.cls;return RigPlayer.has(id)?RigPlayer.load(id):null}catch(e){return null}}
+/* Get the opponent's art early, while the player is still choosing, so the fight only has to wait for the server. Loaded art is kept, so nothing downloads twice. */
+function arWarm(kind,o){try{if(!o||o.lock)return null;(arWarm.bg||(arWarm.bg=new Image())).src='assets/combat/bg_arena_pit.webp';
+  const id=kind==='champ'?'champ_'+(AR_CHAMP_NAME[o.name]||o.id):kind==='npc'?'npc_'+(o.cls||o.id):'';return id&&RigPlayer.has(id)?RigPlayer.load(id).catch(()=>null):null}catch(e){return null}}
+async function arWarmChamps(){if(arWarm.on)return;arWarm.on=true;try{for(const c of(AR.d&&AR.d.champs)||[]){if(AR.view!=='champ'||AR.on)break;await arWarm('champ',c)}}finally{arWarm.on=false}}   // one at a time, only the ones the player can fight
+async function arStart(kind,id,mode){if(AR.busy)return;AR.busy=true;
+ const L=AR.d?(kind==='friend'?AR.d.friends:kind==='champ'?AR.d.champs:AR.d.npcs)||[]:[],o=L.find(x=>String(x.id)===String(id));
+ arW.innerHTML='<i></i><div role="status">Entering the Arena<small>'+(o?'Against '+arEsc(o.name):'')+'</small></div>';arW.style.display='flex';
+ try{const r=await act('arena_start',mode?{kind,id,mode}:{kind,id}),T=act.t||{};
+  if(r&&r.result&&r.result.fight){const f=r.result.fight,t=performance.now(),w=arArt(f);
+   if(w)await Promise.race([w.catch(()=>null),new Promise(ok=>setTimeout(ok,6000))]);
+   try{if(DEV())f.log=(f.log||[]).concat('Developer: fight start waited '+(T.line/1000).toFixed(1)+'s, server '+(T.server/1000).toFixed(1)+'s, art '+((performance.now()-t)/1000).toFixed(1)+'s')}catch(e){}
+   arShow(f)}
+  else arenaLoad()}
+ finally{AR.busy=false;arW.style.display='none'}}
 function arShow(f){fighting=true;AR.on=true;
  try{if(f.phase==='end'){Sound.music('map');Sound.sfx(f.result==='win'?'win':f.result==='loss'?'lose':'tap')}else Sound.music('battle_arena')}catch(e){}
  arDraw(f)}
