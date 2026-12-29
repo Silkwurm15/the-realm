@@ -8,6 +8,7 @@ html,body{margin:0;height:100%;background:#27401d;overflow:hidden;overscroll-beh
 #map{position:fixed;inset:0}
 #mist{position:fixed;inset:0 0 auto 0;height:34%;pointer-events:none;opacity:0;background:linear-gradient(to bottom,#a9c3cc 0,#a9c3cce0 18%,#a9c3cc80 48%,#a9c3cc00 100%)}
 #vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px #06100acc}
+body:not(.old) .pl{display:none}
 .old #mist,.old #vig{display:none}
 .pl{width:80px;height:92px;pointer-events:none}.pl img{position:absolute;inset:0 auto auto 0;width:80px;height:92px;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
 .pl i{position:absolute;left:-2px;bottom:-9px;width:84px;height:34px;box-sizing:border-box;border:3px solid #5fe6f5;border-radius:50%;background:#4fd3e833;box-shadow:0 0 12px #5fe6f599}
@@ -124,21 +125,21 @@ function buildings(kx,ky){ /* works in metres from the player */
    let A=0,X=0,Y=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length],c=p[0]*q[1]-q[0]*p[1];A+=c;X+=(p[0]+q[0])*c;Y+=(p[1]+q[1])*c}if(Math.abs(A)<30)continue;X/=3*A;Y/=3*A;const area=Math.abs(A)/2,d=Math.hypot(X,Y);if(d>850)continue;
    const key=Math.round(X/2)+','+Math.round(Y/2)+','+Math.round(area/20);if(seen.has(key))continue;seen.add(key);
    const real=f.properties.render_height||6,shr=k=>r.map(p=>[X+(p[0]-X)*k,Y+(p[1]-Y)*k]);
-   if(area>1800){n.castle++;const h=Math.max(16,Math.min(real*1.3,70));add(r,'b_castle',0,h);if(d>600)continue;
+   if(area>4000){n.castle++;const h=Math.max(8,Math.min(real*.6,22));add(r,'b_castle',0,h);if(d>600)continue;
     /* battlements along the walls, towers on the real corners */
     const far=[];for(let i=0;i<r.length;i++){const a=r[(i+r.length-1)%r.length],p=r[i],q=r[(i+1)%r.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);
      const t=Math.abs(Math.atan2((p[0]-a[0])*(q[1]-p[1])-(p[1]-a[1])*(q[0]-p[0]),(p[0]-a[0])*(q[0]-p[0])+(p[1]-a[1])*(q[1]-p[1])));
-     if(t>.8&&far.length<10&&!far.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<22)){far.push(p);block(p[0],p[1],7,'b_castle',0,h+9,8);block(p[0],p[1],8,'b_castle',h+9,h+11.5,8);block(p[0],p[1],6,'r_hall',h+11.5,h+15,8);block(p[0],p[1],3.6,'r_hall',h+15,h+19,8);block(p[0],p[1],1.6,'r_hall',h+19,h+23,8)}
-     const m=Math.min(40,Math.floor(L/6));for(let k=0;k<m;k++){const w=(k+.5)/m;block(p[0]+(q[0]-p[0])*w,p[1]+(q[1]-p[1])*w,2,'b_castle',h,h+3)}}
-   }else{const hall=area>350,w=hall?Math.max(9,Math.min(real*1.2,40)):Math.max(5,Math.min(real,9)),roof=hall?'r_hall':'r_cot',rise=Math.min(hall?9:7,Math.sqrt(area)*.42);n[hall?'hall':'cottage']++;
-    add(r,hall?'b_hall':'b_cot',0,w);if(d>600){add(shr(1.04),roof,w,w+2);continue}
+     if(t>.8&&far.length<10&&!far.some(z=>Math.hypot(z[0]-p[0],z[1]-p[1])<22)){far.push(p);block(p[0],p[1],5.5,'b_castle',0,h+4,8);block(p[0],p[1],6.2,'b_castle',h+4,h+5.2,8);block(p[0],p[1],4.8,'r_hall',h+5.2,h+7,8);block(p[0],p[1],3,'r_hall',h+7,h+9,8);block(p[0],p[1],1.4,'r_hall',h+9,h+11,8)}
+     const m=Math.min(40,Math.floor(L/6));for(let k=0;k<m;k++){const w=(k+.5)/m;block(p[0]+(q[0]-p[0])*w,p[1]+(q[1]-p[1])*w,1.6,'b_castle',h,h+1.7)}}
+   }else{const hall=area>350,w=hall?Math.max(5,Math.min(real*.6,16)):Math.max(3,Math.min(real*.6,5)),roof=hall?'r_hall':'r_cot',rise=Math.min(hall?5:4,Math.sqrt(area)*.28);n[hall?'hall':'cottage']++;
+    add(r,hall?'b_hall':'b_cot',0,w);if(d>600){add(shr(1.04),roof,w,w+1.4);continue}
     const N=d<260?7:4;for(let k=0;k<N;k++)add(shr(1.1-k*.98/N),roof,w+rise*k/N,w+rise*(k+1)/N)}
   }}
  bldData=FC(out);const s=map.getSource('bld');if(s)s.setData(bldData);return n}
 
 /* ---------- standing trees, rocks and flowers: one draw call on the graphics chip ---------- */
 /* name: [height in metres at the normal zoom] */
-const H={pineA:34,pineB:31,pineC:36,pineD:29,oak:28,round:25,fall:19,dead:25,rockA:8,rockB:15,rockC:10,flowA:12,flowB:9};
+const H={pineA:18,pineB:16,pineC:19,pineD:15,oak:15,round:13,fall:10,dead:13,rockA:4,rockB:7,rockC:5,flowA:5.5,flowB:4.5};
 const hash=(x,y,k)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(k,2147483647-k);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const pick=(r,list)=>{let t=0;for(const[,w]of list)t+=w;r*=t;for(const[n,w]of list){if((r-=w)<=0)return n}return list[0][0]};
 const FOREST=[['pineA',5],['pineC',5],['pineB',4],['pineD',4],['round',3],['oak',3]],PARK=[['oak',5],['round',5],['pineD',3],['pineB',2],['fall',1.2],['flowA',2],['flowB',2],['rockA',1]],
@@ -146,7 +147,7 @@ const FOREST=[['pineA',5],['pineC',5],['pineB',4],['pineD',4],['round',3],['oak'
  SHORE=[['rockA',5],['rockC',4],['rockB',2],['flowA',2],['pineD',1]],SWAMP=[['dead',5],['rockC',2],['pineB',1]];
 let props=null,scatterAt=null,scatterMs=0;
 function scatter(){
- const t0=performance.now(),C=maplibregl.MercatorCoordinate.fromLngLat(player),u=C.meterInMercatorCoordinateUnits(),PX=1.25,N=1280,half=N/2*PX;
+ const t0=performance.now(),C=maplibregl.MercatorCoordinate.fromLngLat(player),u=C.meterInMercatorCoordinateUnits(),PX=1.6,N=1500,half=N/2*PX;
  const cv=scatter.cv||(scatter.cv=document.createElement('canvas'));cv.width=cv.height=N;const g=cv.getContext('2d',{willReadFrequently:true});
  const X=lng=>((lng+180)/360-C.x)/u/PX+N/2,Y=lat=>((.5-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/2/Math.PI)-C.y)/u/PX+N/2;
  g.fillStyle='rgb(20,0,0)';g.fillRect(0,0,N,N);g.lineJoin=g.lineCap='round';
@@ -173,25 +174,31 @@ function scatter(){
  const kinds=buildings(1/(u*360),111320);
  props={C,u,list};scatterAt=player.slice();trees.dirty=true;scatterMs=performance.now()-t0;window.__stats={trees:list.length,buildings:nb,kinds,ms:Math.round(scatterMs)};map.triggerRepaint();
 }
+const PLAYER_PX=52,HB=[37, 18, 156, 182]; /* player height on screen, and where he sits in his picture */
 const trees={id:'trees',type:'custom',renderingMode:'3d',dirty:false,count:0,sortB:999,
  onAdd(m,gl){this.gl=gl;if(!gl.createVertexArray){this.off=true;return}
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
   const p=this.p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
-  in vec2 c;in vec4 a;in vec4 r;uniform mat4 M;uniform vec2 R,G;uniform vec2 U;uniform float s,u;uniform mediump float shadow;out vec2 uv;out vec2 q;out float tint;
-  void main(){float w=abs(a.z)*s,h=a.w*s;q=c;tint=fract(a.x*.137+a.y*.071);vec3 p;
-   if(shadow>.5){p=vec3(a.xy*u+R*(c.x-.5)*w*1.05+G*(c.y-.5)*w*.5,0.);}
+  in vec2 c;in vec4 a;in vec4 r;uniform mat4 M;uniform vec2 R,G;uniform vec2 U,P;uniform float s,u,solo;uniform mediump float shadow;out vec2 uv;out vec2 q;out float tint;
+  void main(){float w=abs(a.z)*s,h=a.w*s;if(solo<.5){vec2 d=a.xy-P;vec2 f=-G/u;float ah=dot(d,f),sd=abs(dot(d,vec2(-f.y,f.x)));float front=ah>0.?ah/(solo<-.5?1.:(h*1.7+12.*s)):-ah/(9.*s);float k=smoothstep(.75,1.1,length(vec2(front,sd/(w*.5+13.*s))));w*=k;h*=k;}q=c;tint=fract(a.x*.137+a.y*.071);vec3 p;
+   if(shadow>.5){float e=shadow>1.5?1.:.5;p=vec3(a.xy*u+R*(c.x-.5)*w*1.05+G*(c.y-.5)*w*e,0.);}
    else p=vec3(a.xy*u+R*(c.x-.5)*w+G*U.x*c.y*h,U.y*c.y*h*u);
    uv=vec2(a.z<0.?1.-c.x:c.x,1.-c.y)*r.zw+r.xy;gl_Position=M*vec4(p,1.);}`));
   gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
-  precision mediump float;in vec2 uv;in vec2 q;in float tint;uniform sampler2D T;uniform float shadow;out vec4 o;
-  void main(){if(shadow>.5){float d=length(q-.5)*2.;o=vec4(0.02,.05,.01,1.)*(1.-smoothstep(.25,1.,d))*.55;return;}
-   vec4 t=texture(T,uv);if(t.a<.12)discard;o=vec4(t.rgb*(.86+.26*tint),t.a);}`));
-  gl.linkProgram(p);this.l={};for(const n of['M','R','G','U','s','u','shadow','T'])this.l[n]=gl.getUniformLocation(p,n);
+  precision mediump float;in vec2 uv;in vec2 q;in float tint;uniform sampler2D T;uniform float shadow,al;out vec4 o;
+  void main(){if(shadow>1.5){float d=length(q-.5)*2.;float g=smoothstep(.82,.87,d)*(1.-smoothstep(.93,.98,d)),m=(1.-smoothstep(.5,.9,d))*.22;o=vec4(.37,.9,.96,1.)*(g*.95+m);o+=vec4(0.,.02,.02,1.)*(1.-smoothstep(0.,.55,d))*.45*(1.-o.a);return;}
+   if(shadow>.5){float d=length(q-.5)*2.;o=vec4(0.02,.05,.01,1.)*(1.-smoothstep(.25,1.,d))*.55;return;}
+   vec4 t=texture(T,uv);if(t.a<.12)discard;o=al<0.?vec4(t.rgb*(.86+.26*tint),t.a):t*al;}`));
+  gl.linkProgram(p);this.l={};for(const n of['M','R','G','U','s','u','shadow','T','P','solo','al'])this.l[n]=gl.getUniformLocation(p,n);
   this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);
   const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);let k=gl.getAttribLocation(p,'c');gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,2,gl.FLOAT,false,0,0);
   this.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.buf);[['a',0],['r',16]].forEach(([n,o])=>{k=gl.getAttribLocation(p,n);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,4,gl.FLOAT,false,32,o);gl.vertexAttribDivisor(k,1)});
   gl.bindVertexArray(null);
+  /* one more stand-up picture: the player */
+  this.pvao=gl.createVertexArray();gl.bindVertexArray(this.pvao);gl.bindBuffer(gl.ARRAY_BUFFER,q);k=gl.getAttribLocation(p,'c');gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,2,gl.FLOAT,false,0,0);
+  this.pa=gl.getAttribLocation(p,'a');this.pr=gl.getAttribLocation(p,'r');gl.bindVertexArray(null);
+  gl.activeTexture(gl.TEXTURE0);this.pt=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.pt);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IMG.hero);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   this.t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,IMG.atlas);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LOD,3);
@@ -208,8 +215,15 @@ const trees={id:'trees',type:'custom',renderingMode:'3d',dirty:false,count:0,sor
   gl.uniform1f(L.s,Math.pow(2,(16.6-map.getZoom())*.5));gl.uniform1f(L.u,u);gl.uniform1i(L.T,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
-  gl.depthMask(false);gl.uniform1f(L.shadow,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.count);
-  gl.depthMask(true);gl.uniform1f(L.shadow,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.count);gl.bindVertexArray(null)}
+  const pc=maplibregl.MercatorCoordinate.fromLngLat(player),px=(pc.x-C.x)/u,py=(pc.y-C.y)/u,S=Math.pow(2,(16.6-map.getZoom())*.5),mpp=1/(u*512*Math.pow(2,map.getZoom())),ps=PLAYER_PX*mpp/S;
+  gl.uniform2f(L.P,px,py);gl.uniform1f(L.solo,0);gl.uniform1f(L.al,-1);
+  gl.depthMask(false);
+  const man=(mode,w,h,alpha)=>{gl.bindVertexArray(this.pvao);gl.uniform1f(L.solo,1);gl.uniform1f(L.shadow,mode);gl.uniform1f(L.al,alpha);gl.vertexAttrib4f(this.pa,px,py,w,h);gl.vertexAttrib4f(this.pr,HB[0]/192,HB[1]/192,(HB[2]-HB[0])/192,(HB[3]-HB[1])/192);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,1);gl.bindVertexArray(this.vao);gl.uniform1f(L.solo,0);gl.uniform1f(L.al,-1)};
+  man(2,ps*1.15,ps,1);
+  gl.uniform1f(L.shadow,1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.count);
+  gl.depthMask(true);gl.uniform1f(L.shadow,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,this.count);
+  /* the player stands in the scene: things in front cover him, and a faint ghost shows through walls so he is never lost */
+  gl.bindTexture(gl.TEXTURE_2D,this.pt);const asp=(HB[2]-HB[0])/(HB[3]-HB[1]);gl.depthMask(false);man(0,ps*asp,ps,1);gl.depthFunc(gl.GREATER);man(0,ps*asp,ps,.45);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.bindVertexArray(null)}
 };
 
 /* ---------- moving water: two slow layers sliding past each other, plus glints ---------- */
@@ -229,13 +243,13 @@ function ring(c,m){const f=[];for(let i=0;i<=72;i++){const a=i*Math.PI/36;f.push
 function overlays(){
  if(!map.getSource('range'))map.addSource('range',{type:'geojson',data:ring(player,100)});
  if(!map.getLayer('range'))map.addLayer({id:'range',type:'line',source:'range',paint:{'line-color':'#8ff0fa','line-width':3,'line-dasharray':[3,2],'line-opacity':.9}});
- if(isNew){if(!map.getSource('bld'))map.addSource('bld',{type:'geojson',data:bldData,tolerance:.05,maxzoom:17});if(!map.getLayer('bld'))map.addLayer(bldLayer,'range');if(!map.getLayer('trees'))map.addLayer(trees,'range');newTiles=true}
+ if(isNew){if(!map.getSource('bld'))map.addSource('bld',{type:'geojson',data:bldData,tolerance:.05,maxzoom:17});if(!map.getLayer('bld'))map.addLayer(bldLayer);if(!map.getLayer('trees'))map.addLayer(trees);newTiles=true}
 }
 let newTiles=true;
 function place(p){player=p;me.setLngLat(p);map.jumpTo({center:p});const s=map.getSource('range');if(s)s.setData(ring(p,100));newTiles=true}
 async function start(){
  await Promise.all(Object.entries(ART).map(([k,s])=>new Promise((ok,no)=>{const i=new Image();i.onload=ok;i.onerror=()=>no(Error('picture '+k));i.src=s;IMG[k]=i})));
- map=window.__map=new maplibregl.Map({container:'map',style:painted,center:player,zoom:16.6,pitch:62,bearing:-18,maxPitch:68,minZoom:15,maxZoom:18.5,attributionControl:{compact:true},dragRotate:true,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2)});
+ map=window.__map=new maplibregl.Map({container:'map',style:painted,center:player,zoom:16.6,pitch:62,bearing:-18,maxPitch:68,minZoom:15.6,maxZoom:18.5,attributionControl:{compact:true},dragRotate:true,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2)});
  map.dragPan.disable();map.doubleClickZoom.disable();map.scrollZoom.enable({around:'center'});map.touchZoomRotate.enable({around:'center'});map.touchZoomRotate.disableRotation();
  const el=map.getCanvasContainer();el.style.touchAction='none';let xl,yl,on=false;
  el.addEventListener('touchstart',e=>{on=e.touches.length===1;if(on){xl=e.touches[0].clientX;yl=e.touches[0].clientY}},{passive:true});
@@ -246,7 +260,7 @@ async function start(){
  map.on('idle',()=>{if(isNew&&newTiles&&map.areTilesLoaded()){newTiles=false;scatter()}ready=true});
  const look=()=>{seen=isNew&&!!map.getLayer('water')&&map.queryRenderedFeatures({layers:['water','ww']}).length>0};map.on('moveend',look);setInterval(look,3000);
  let bad=false;map.on('error',e=>{console.error(e&&e.error||e);bad=true;say('Map problem: '+((e.error&&e.error.message)||'unknown').slice(0,120))});
- const mist=()=>{$('mist').style.opacity=Math.max(0,Math.min(1,(map.getPitch()-42)/20))};map.on('pitch',mist);mist();
+ const mist=()=>{$('mist').style.opacity=Math.max(0,Math.min(1,(map.getPitch()-30)/28))};map.on('pitch',mist);mist();
  const pe=document.createElement('div');pe.className='pl';pe.innerHTML='<i></i><img alt="" src="'+ART.hero+'">';me=new maplibregl.Marker({element:pe,anchor:'bottom'}).setLngLat(player).addTo(map);
  /* speed while moving: counts only frames the map really draws */
  let last=0,ft=[];map.on('render',()=>{if(!map.isMoving()){last=0;return}const n=performance.now(),d=n-last;last=n;if(d<250){ft.push(d);if(ft.length>40)ft.shift()}});
