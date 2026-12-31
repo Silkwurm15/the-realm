@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.049';window.__BUILD=B;
+(function(){var B='2.049.1';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -772,7 +772,7 @@ function openPoi(it){if(it.gone)return;if(it.t!=='nature'&&lowHp()){dnShow();ret
  if(it.t==='selora'){selIntro(it);return}
  if(it.t==='bridgette'){briIntro(it);return}
  if(it.t==='qpoint'&&it.q==='bridgette'){if(it.used||it.busy)return;it.busy=true;questVisit(it).finally(()=>{it.busy=false});return}   // straight to the full-art card
- if(it.t==='rift'){portalOpen(it);return}
+ if(it.t==='rift'||it.t==='qpoint'&&it.q==='calaun'&&it.k==='rift'){portalOpen(it);return}
  if(it.t==='bestiary'){bestOpen(it);return}
  if(it.t==='nature'){natOpen(it);return}
  if(it.t==='qpoint'&&it.q==='lights'){slOpen(it);return}   // Strange Lights: animated art card per light   // Nature Discovery: animated art screen replaces the pop-up box   // Arcane Rift: portal screen replaces the pop-up box
@@ -5285,7 +5285,7 @@ function ptEnter(){
   const el=PT.el,stage=el.querySelector('#ptStage'),voidEl=el.querySelector('#ptVoid');
   // ask the server now so the room is ready by the time the screen is black
   const _rm=r=>r&&r.result&&r.result.rift?r.result.rift.room:null,
-    tryEnter=()=>useMarker(it,()=>act('rift',{op:'enter',key:it.key,exp:it.exp,ll:targetLL})).then(_rm,()=>null),
+    tryEnter=()=>(it.t==='qpoint'?act('rift',{op:'enter',cq:it.qid,i:it.i,ll:targetLL}):useMarker(it,()=>act('rift',{op:'enter',key:it.key,exp:it.exp,ll:targetLL}))).then(_rm,()=>null),
     tryResume=()=>act('rift',{op:'resume',quiet:true}).then(_rm,()=>null);
   // never bounce the player back out: if the call got lost, pick up the run the server already rolled, or roll once more
   PT.room=tryEnter().then(r=>r||(it.used||!act.err?tryResume():null)).then(r=>r||(!it.used&&!act.err?tryEnter():null)).catch(()=>null);
