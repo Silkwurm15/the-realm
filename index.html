@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.073';window.__BUILD=B;
+(function(){var B='2.074';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -4662,6 +4662,13 @@ $('setModal').addEventListener('click',e=>{if(e.target===$('setModal'))return cl
  setSave();applySettings();Sound.sfx('tap');setPage(curPage)});
 $('setModal').addEventListener('input',e=>{const r=e.target.closest('[data-rk]');if(!r)return;const k=r.dataset.rk;SET[k]=+r.value;const o=$('sv_'+k);if(o)o.textContent=r.value;setSave();Sound.refresh()});
 $('setModal').addEventListener('change',e=>{const r=e.target.closest('[data-rk]');if(!r)return;if(r.dataset.rk==='music'){Sound.music('map')}else Sound.sfx('tap')});   // letting go of a slider plays a sample so you can hear the level
+// Check for Updates: reads the build stamp from the first bytes of the live page (never from the phone's saved copy) and reloads only when it is newer than this one
+let updBusy=false;async function liveBuild(){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(location.pathname+'?u='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-16383'},signal:c.signal});if(!r.ok||!r.body)return 0;
+ const rd=r.body.getReader(),d=new TextDecoder();let x='',m=null;while(x.length<65536&&!m){const{done,value}=await rd.read();if(done)break;x+=d.decode(value,{stream:true});m=/var B='([0-9]+\.[0-9]+)'/.exec(x)}rd.cancel().catch(()=>{});return m?parseFloat(m[1]):0}catch(e){return 0}finally{clearTimeout(t)}}
+async function updCheck(){if(updBusy)return;updBusy=true;toast('Checking for updates…');const v=await liveBuild(),me=parseFloat(window.__BUILD);
+ if(!v){updBusy=false;return toast('Could not check. Look at your connection and try again.')}
+ if(v<=me){updBusy=false;return toast('You’re up to date! Build '+window.__BUILD+'.')}
+ toast('New version found! Updating to '+v.toFixed(3)+'…');setTimeout(hardReload,1400)}
 function hardReload(){const jobs=[];try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(r=>Promise.all(r.map(x=>x.unregister()))))}catch(e){}try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))))}catch(e){}Promise.all(jobs).catch(()=>{}).then(()=>location.replace(location.pathname+'?u='+Date.now()))}
 function resetSettings(){SET={...SET_DEF,rm:sysReduced()};setSave();applySettings();toast('Settings reset to default.');if(DEV!==undefined)devApply()}
 
@@ -5029,7 +5036,7 @@ function supFaq(){
  const Q=[['My location is not updating','Allow location access for your browser, turn on precise location, and move to a spot with a clear view of the sky. Then reload the game.'],
   ['How do quests work?','Daily, weekly and monthly quests refresh on a schedule. Finish quests to fill the milestone bar for bonus XP and potions.'],
   ['My hero was downed in a fight','A Resurrect Potion revives you at half health. You also recover health over time. Resurrect Potions come from weekly and monthly milestones.'],
-  ['It says a new version is available','Reload the page. If it keeps showing, go to Menu, Account Management, then Check for updates or Clear cache and reload.'],
+  ['It says a new version is available','Reload the page. If it keeps showing, go to Menu, Help, then Check for Updates. If that does not fix it, use Clear Cache and Reload in Account Management.'],
   ['I lost my progress','Progress is saved to your account. Make sure you are signed in with the same email you used before. If it is still missing, send us a ticket.'],
   ['How do I delete my account?','Menu, Account Management, Delete account. This permanently erases your character and any support tickets.']];
  menuSub('How to Play &amp; FAQ',Q.map(q=>'<div class="qcard"><details><summary style="cursor:pointer;font:700 13px Georgia,serif;color:#f2d795">'+q[0]+'</summary><div class="qs" style="margin-top:8px">'+q[1]+'</div></details></div>').join('')+'<div class="qcard"><div class="qs">Still stuck?</div><button class="qbtn" data-m="sup_new">Contact Support</button></div>')}
@@ -5074,7 +5081,7 @@ mp.addEventListener('click',async e=>{const b=e.target.closest('[data-m]');if(!b
  if(m==='rename')return askRename();
  if(m==='pass'){const p=await uiAsk({title:'New password',desc:'Choose a new password, 8 or more characters.',ok:'Save',input:{type:'password'}});if(p==null)return;if(p.length<8)return toast('Password must be 8+ characters.');const{error}=await window.realmCloud.sb.auth.updateUser({password:p});return toast(error?error.message:'Password updated.')}
  if(m==='del')return deleteAccount();
- if(m==='upd'){toast('Checking for updates…');return setTimeout(hardReload,600)}
+ if(m==='upd')return updCheck();
  if(m==='cc'){if(await uiAsk({title:'Clear cached files?',desc:'The game will reload.',note:'Your progress is safe.',ok:'Clear'}))hardReload();return}
  if(m==='rset'){if(await uiAsk({title:'Reset settings?',desc:'All settings go back to default.',ok:'Reset'}))resetSettings();return}
  if(m==='out')return window.realmCloud&&window.realmCloud.signOut()});
