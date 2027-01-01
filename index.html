@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.063';window.__BUILD=B;
+(function(){var B='2.064';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -2987,6 +2987,7 @@ const uqSt=document.createElement('style');uqSt.textContent=[
 '#cc>.hornb{left:10px;top:calc(8px + env(safe-area-inset-top,0px))}',
 '.ccfx .hornr{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:5px 20px 5px 6px;border:2px solid #c9a25a;border-radius:40px;background:#0d1a0ef2;color:#ffe9b0;font:700 clamp(17px,5vw,24px) BriSC,Georgia,serif;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}.ccfx .hornr .hornb{position:static;width:50px;height:50px;flex:none}',
 '#hornFx{position:fixed;inset:0;z-index:1700;pointer-events:none}',
+'#hornSay{position:fixed;z-index:1701;left:50%;width:max-content;white-space:pre-line;max-width:92vw;box-sizing:border-box;padding:8px 20px 11px;border:3px solid #6b3f17;border-radius:18px;background:#f6e7c1;box-shadow:0 0 0 2px #c9a25a,0 8px 20px #000b;color:#2b180a;font:700 clamp(21px,6vw,27px)/1.15 BriSC,Georgia,serif;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transform:translate(-50%,-92%) scale(.85);transform-origin:30% 100%;transition:.25s}#hornSay.in{opacity:1;transform:translate(-50%,-100%)}#hornSay::after{content:"";position:absolute;left:30%;bottom:-15px;width:24px;height:24px;background:#f6e7c1;border:solid #6b3f17;border-width:0 3px 3px 0;transform:rotate(45deg) skew(8deg,8deg)}',
 '#awk{position:fixed;inset:0;z-index:2400;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#3a0f04,#0a0302 70%);opacity:0;transition:opacity .5s;touch-action:manipulation;-webkit-user-select:none;user-select:none}#awk.in{opacity:1}#awk canvas{width:min(100vw,62vh);height:min(100vw,62vh);-webkit-mask:radial-gradient(closest-side,#000 82%,#0000);mask:radial-gradient(closest-side,#000 82%,#0000)}',
 '@font-face{font-family:AwkF;font-weight:900;font-display:swap;src:url(assets/fonts/cinzel-decorative-900.woff2) format("woff2")}',
 '#awk div{min-height:210px;text-align:center;opacity:0;transform:translateY(12px);transition:.7s;padding:0 16px}#awk.done div{opacity:1;transform:none}#awk h2{margin:0;font:900 clamp(40px,12.4vw,60px)/1 AwkF,Georgia,serif;background:linear-gradient(#fff3c0,#ffb33c 45%,#d2480c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 14px #ff5a0099)}#awk p{margin:12px 0 16px;font:900 21px/1.2 AwkF,Georgia,serif;color:#ffe3ad;text-shadow:0 2px 4px #000}',
@@ -3000,18 +3001,18 @@ function hornDraw(m){let b=cb.querySelector(':scope>.hornb');const on=hornS>0&&!
  if(!b){b=document.createElement('button');b.onclick=hornTap;b.setAttribute('aria-label','Blow Titan’s Horn');cb.appendChild(b);HornFx.warm()}b.className='hornb '+(hornS===1?'on':'off')}
 function hornFallen(){if(hornS!==1)return;const d=document.createElement('button');d.className='hornr';d.style.top='89%';d.innerHTML='<span class="hornb on"></span>Call Titan';d.onclick=hornTap;$('ccF').firstChild.appendChild(d);HornFx.warm()}
 /* Titan walks in from the left, does his part and leaves. play(kind, beat): beat() runs at the moment he strikes, heals or lifts you up. R = his drawings: x, y, width, height, and the offset from his feet. */
-const HornFx=(()=>{const R={d1:[0,0,446,497,-11,-493],d2:[448,0,460,509,-6,-506],g0:[910,0,340,576,-9,-573],a3:[1252,0,518,574,-110,-571],t3:[1772,0,797,597,-4,-594],a2:[2571,0,507,556,-85,-553],y2:[3080,0,496,424,-35,-420],t1:[3578,0,385,505,-5,-502]};let P=null;
+const HornFx=(()=>{const R={d1:[0,0,446,497,-11,-493],d2:[448,0,460,509,-6,-506],g0:[910,0,340,576,-9,-573],a3:[1252,0,518,574,-110,-571],t3:[1772,0,797,597,-4,-594],a2:[2571,0,507,556,-85,-553],y2:[3080,0,496,424,-35,-420],t1:[3578,0,385,505,-5,-502]};const SAY='You called?\nI told you I’d be here.',D=1300;let P=null;   // SAY = his words, chosen by the owner. D = how long he stands and speaks before he acts
  const warm=()=>P||(P=uqPic('assets/combat/drawn/ulfur/horn.webp').catch(e=>{P=null;throw e}));
  async function play(kind,beat){try{Sound.sfx('horn')}catch(e){}let im;try{[im]=await Promise.all([warm(),uqWait(650)])}catch(e){beat();return uqWait(600)}
   const cv=document.createElement('canvas');cv.id='hornFx';document.body.appendChild(cv);const W=innerWidth,H=innerHeight,K=Math.min(2,devicePixelRatio||1);cv.width=W*K;cv.height=H*K;cv.style.width=W+'px';cv.style.height=H+'px';const g=cv.getContext('2d'),s=H*.36/576,Y=H*.66,X1=W*.06,X0=-470*s;
-  const gold='255,200,90',green='120,255,150',T=kind==='hit'?{b:1700,e:3000}:{b:1750,e:3300};let hit=false;
+  const gold='255,200,90',green='120,255,150',T=kind==='hit'?{b:1700+D,e:3200+D}:{b:1750+D,e:3500+D};const say=document.createElement('div');say.id='hornSay';say.textContent=SAY;say.style.top=(Y-585*s)+'px';document.body.appendChild(say);let hit=false;
   await new Promise(done=>{const t0=performance.now();(function f(){const t=performance.now()-t0;g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);
    const a=uqZ(t,0,250)*(1-uqZ(t,T.e-450,T.e));let x=X0+(X1-X0)*uqZ(t,0,950),y=0,k;
    if(t<950){k=Math.floor(t/190)%2?'d1':'d2';y=-Math.abs(Math.sin(t/190*Math.PI))*7}
-   else if(kind==='hit')k=t<1350?'d2':t<T.b?'a3':t<2350?'t3':'g0';
-   else if(kind==='heal')k=t<1350?'g0':t<T.b?'y2':'a2';
-   else k=t<1250?'g0':t<2350?'y2':'t1';
-   if(kind==='hit'&&t>1350)x+=(Math.min(W*.3,W*.97-797*s)-X1)*uqZ(t,1350,T.b);
+   else if(kind==='hit')k=t<1350+D?'g0':t<T.b?'a3':t<2350+D?'t3':'g0';
+   else if(kind==='heal')k=t<1350+D?'g0':t<T.b?'y2':'a2';
+   else k=t<1250+D?'g0':t<2350+D?'y2':'t1';
+   if(kind==='hit'&&t>1350+D)x+=(Math.min(W*.3,W*.97-797*s)-X1)*uqZ(t,1350+D,T.b);say.classList.toggle('in',t>800&&t<T.e-350);
    if(t>950)y+=Math.sin(t/420)*1.2;
    g.globalAlpha=a;const gl=g.createRadialGradient(x+200*s,Y-230*s,10,x+200*s,Y-230*s,430*s);gl.addColorStop(0,'rgba('+gold+',.34)');gl.addColorStop(1,'rgba('+gold+',0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
    g.fillStyle='#0007';g.beginPath();g.ellipse(x+210*s,Y-4,190*s,18*s,0,0,7);g.fill();
@@ -3019,7 +3020,7 @@ const HornFx=(()=>{const R={d1:[0,0,446,497,-11,-493],d2:[448,0,460,509,-6,-506]
    if(t>T.b){const u=(t-T.b)/700;if(u<1){if(kind==='hit'){const ix=x+760*s,iy=Y-400*s;g.globalAlpha=(1-u)*a;g.strokeStyle='#ffe6a8';g.lineWidth=7*(1-u)+1;g.beginPath();g.arc(ix,iy,20+110*uqZ(u,0,1),0,7);g.stroke();for(let i=0;i<14;i++){const an=i*.449+1,d=30+130*u;g.fillStyle=i%2?'#ffb43c':'#fff1c4';g.beginPath();g.arc(ix+Math.cos(an)*d,iy+Math.sin(an)*d,5*(1-u)+1,0,7);g.fill()}}}
     if(kind!=='hit'){const v=Math.min(1,(t-T.b)/1300);for(let i=0;i<26;i++){const p=(v*1.3+i*.137)%1,xx=W*((i*.618)%1),yy=H-(H*.42)*p;g.globalAlpha=a*(1-p)*Math.min(1,v*5)*.9;g.fillStyle='rgb('+(i%3?green:gold)+')';g.beginPath();g.arc(xx+Math.sin(p*6+i)*8,yy,2.5+i%3,0,7);g.fill()}}}
    if(!hit&&t>=T.b){hit=true;beat()}
-   if(t<T.e)requestAnimationFrame(f);else done()})()});cv.remove()}
+   if(t<T.e)requestAnimationFrame(f);else done()})()});cv.remove();say.remove()}
  return{play,warm}})();
 /* The ring awakens: once Dragon's Hoard is full, the eye in its gem opens. Shown once per ring on this device, and again when its Dragon's Hoard box is tapped. The lids are drawn in columns that get shorter as they open; mask = the gem without the claws in front of it. */
 const ringAwake=it=>!!(it&&CAT[it.cid]&&CAT[it.cid].sp&&CAT[it.cid].sp.k==='hoard'&&hoardN(it)>=DHOARD.max);
