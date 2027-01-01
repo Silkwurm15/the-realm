@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.065';window.__BUILD=B;
+(function(){var B='2.069';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1075,10 +1075,10 @@ const qmNote=t=>'<div class="qnote" style="'+QX(162,560,700,330)+';background-im
 // Questlines: one book per champion, from the first accepted quest on. Active books first (A-Z), finished ones last.
 const QBOOK={calaun:['npcs/ar_champ_img_calaun','62% 10%/260%'],selora:['npcs/ar_champ_img_selora','56% 9%/330%'],bridgette:['npcs/ar_champ_img_bridgette','38% 3%/250%'],slumber:['npcs/ar_champ_img_ulfur','52% 15%/290%']};
 const QWAIT={calaun:'The Dragonborn\'s trail has gone cold. Check back after the daily reset. A new sighting is bound to surface.',selora:'Selora is pacing her deck and plotting her next scheme. Another job comes along right meow, after the daily reset.',bridgette:'Bridgette is entertaining guests and pouring something strong. She will have more work for you after the daily reset, darling.',slumber:'Titan Ulfur has wandered off to nap somewhere new. Give the Realm until the next daily reset to find him.'};
-function qBooks(){return[['Sir Calaun Dawnblight',(S.cal&&S.cal.n)|0,8,'calaun'],['Selora Dawnblight',(S.sel&&S.sel.n)|0,8,'selora'],['Bridgette von Giggigen',(S.bri&&S.bri.n)|0,8,'bridgette'],['Titan Ulfur',Object.keys((S.ach&&S.ach.f)||{}).length,10,'slumber']].filter(l=>l[1]>0||sqList().some(q=>q.id===l[3])).sort((x,y)=>((x[1]>=x[2])-(y[1]>=y[2]))||x[0].localeCompare(y[0]))}
+function qBooks(){return[['Sir Calaun Dawnblight',qStp(S.cal),8,'calaun',qRep(S.cal)],['Selora Dawnblight',qStp(S.sel),8,'selora',qRep(S.sel)],['Bridgette von Giggigen',qStp(S.bri),8,'bridgette',qRep(S.bri)],['Titan Ulfur',Object.keys((S.ach&&S.ach.f)||{}).length,10,'slumber']].filter(l=>l[1]>0||l[4]||sqList().some(q=>q.id===l[3])).sort((x,y)=>((x[1]>=x[2])-(y[1]>=y[2]))||x[0].localeCompare(y[0]))}
 function qExtra(){const L=qBooks();
- return qPage('lines',L.length?L.map((l,i)=>{const k=l[3],q=sqList().find(q=>q.id===k),fin=l[1]>=l[2],b=QBOOK[k],sub=fin?'The tale is told':q?(q.ready?'Ready to finish!':sqInfo(q).name.replace(/^Bridgette: /,'')):'More after the daily reset';
-  return'<div class="qbk'+(fin?' fin':'')+(q&&q.ready?' rdy':'')+'" data-act="book" data-i="'+k+'" role="button" style="'+QX(156,272+i*262,712,248)+';background-image:url('+QA('book_'+(k==='slumber'?'ulfur':k))+')"><i class="pt" style="background:url(assets/'+b[0]+'.webp?v='+window.__BUILD+') '+b[1]+' no-repeat"></i><div class="tx"><b>'+l[0]+'</b><em>'+sub+'</em><div class="b"><i style="width:'+Math.round(100*Math.min(1,l[1]/l[2]))+'%"></i><span>'+(fin?'Completed ✔':l[1]+' of '+l[2]+' done')+'</span></div></div></div>'}).join(''):qmNote('No tales have begun. Somewhere on the map a stranger waits with a story to tell. Answer their call, and the legend begins.'))}
+ return qPage('lines',L.length?L.map((l,i)=>{const k=l[3],q=sqList().find(q=>q.id===k),fin=l[1]>=l[2],b=QBOOK[k],sub=fin&&k==='slumber'&&(achC().repulf|0)>0?'Found again: '+achC().repulf+(achC().repulf===1?' time':' times'):fin?(QLINES[k]&&qCanRep(k)?'Tap to play it again':'The tale is told'):q?(q.ready?'Ready to finish!':sqInfo(q).name.replace(/^Bridgette: /,'')):'More after the daily reset';
+  return'<div class="qbk'+(fin?' fin':'')+(q&&q.ready?' rdy':'')+'" data-act="book" data-i="'+k+'" role="button" style="'+QX(156,272+i*262,712,248)+';background-image:url('+QA('book_'+(k==='slumber'?'ulfur':k))+')"><i class="pt" style="background:url(assets/'+b[0]+'.webp?v='+window.__BUILD+') '+b[1]+' no-repeat"></i><div class="tx"><b>'+l[0]+'</b><em>'+sub+'</em><div class="b"><i style="width:'+Math.round(100*Math.min(1,l[1]/l[2]))+'%"></i><span>'+(fin?'Completed ✔':(l[4]?'Replay: ':'')+l[1]+' of '+l[2]+' done')+'</span></div></div></div>'}).join(''):qmNote('No tales have begun. Somewhere on the map a stranger waits with a story to tell. Answer their call, and the legend begins.'))}
 // Explorable quests: pictures pinned on the map, joined by red string
 const QPH={lights:['lights/lights_card_page.jpg','50% 2%'],door:['door/wd_door.webp','50% 3%'],satchel:['slumber/slm_img_camp.webp','40% 50%'],traveler:['combat/bg_great_mother_tree.webp','50% 25%']},QPP=[[158,232,-3],[516,292,3],[166,744,3],[512,806,-3]],QPP5=[[180,226,-3],[540,262,3],[172,600,2],[546,640,-3],[362,985,2]];   // up to five at once: smaller pictures
 function qMap(){const L=sqList().filter(q=>!QLINES[q.id]).slice(0,5),P=L.length>4?QPP5:QPP,W=L.length>4?300:350,H=W*428/350;
@@ -1199,7 +1199,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b|
  if(a==='qhome'){QV='home';panel.scrollTop=0;render();return}
  if(a==='qhub'){QV=i;if(i in {daily:1,weekly:1,monthly:1})tab=i;panel.scrollTop=0;render();return}
  if(a==='tab'){tab=i;render();return}
- if(a==='book'){const q=sqList().find(q=>q.id===i),l=qBooks().find(l=>l[3]===i);if(q)return sqPanel(q.qid);if(l)qpGeneric({title:l[0],desc:l[1]>=l[2]?'You have finished every quest in this tale.':QWAIT[i],note:l[1]+' of '+l[2]+' quests done',btn:'Close',on:()=>{}});return}
+ if(a==='book'){const q=sqList().find(q=>q.id===i),l=qBooks().find(l=>l[3]===i);if(q)return sqPanel(q.qid);if(l&&l[1]>=l[2]&&qCanRep(i))qpGeneric({title:l[0],desc:'You have finished every quest in this tale. Live it again, one quest a day? Everything you earned stays yours.',note:REP_PAY,btn:'Play Again',on:()=>qReplay(i)});else if(l)qpGeneric({title:l[0],desc:l[1]>=l[2]?'You have finished every quest in this tale.':QWAIT[i],note:l[1]+' of '+l[2]+' quests done',btn:'Close',on:()=>{}});return}
  if(a==='sq')return sqPanel(i);
  const tr=tab,M=MULT[tr];
  if(a==='q'||a==='ms')return qpShow(b,tr,a==='q'?parseInt(i,10):'ms');
@@ -4343,6 +4343,11 @@ const ACH=[
  {id:'sel',cat:'Questlines',ic:'🏴‍☠️',n:'Accepted into the Clowder',d:'Complete all 8 quests in Sterling Dread Pirate Selora Dawnblight\'s questline',c:'sel',t:[8],rw:[{xp:400,ttl:'selora'}]},
  {id:'hoard',cat:'Questlines',ic:'💰',n:'Luckiest Cat Alive',d:'Take all 8 grabs from the cursed hoard without waking the octopus god',c:'hoard',t:[1],rw:[{xp:400,ttl:'hoard'}]},
  {id:'bri',cat:'Questlines',ic:'🕷️',n:'Nobody Touches My People',d:'Complete all 8 quests in Bridgette von Giggigen\'s questline',c:'bri',t:[8],rw:[{xp:400,ttl:'bridgette'}]},
+ {id:'repcal',cat:'Questlines',ic:'🐉',n:'Still Not a Thief',d:'Play Sir Calaun Dawnblight\'s questline again, from start to end',c:'repcal',t:[1,3,5,10],rw:[{xp:200},{xp:300,pot:'full',x:' + Full Health Potion'},{xp:400,key:1,x:' + Key of the Forsaken'},{xp:600,pot:'res',x:' + Resurrect Potion'}]},
+ {id:'repsel',cat:'Questlines',ic:'🏴‍☠️',n:'Nine More Lives',d:'Play Selora Dawnblight\'s questline again, from start to end',c:'repsel',t:[1,3,5,10],rw:[{xp:200},{xp:300,pot:'full',x:' + Full Health Potion'},{xp:400,key:1,x:' + Key of the Forsaken'},{xp:600,pot:'res',x:' + Resurrect Potion'}]},
+ {id:'repbri',cat:'Questlines',ic:'🕷️',n:'Another Round',d:'Play Bridgette von Giggigen\'s questline again, from start to end',c:'repbri',t:[1,3,5,10],rw:[{xp:200},{xp:300,pot:'full',x:' + Full Health Potion'},{xp:400,key:1,x:' + Key of the Forsaken'},{xp:600,pot:'res',x:' + Resurrect Potion'}]},
+ {id:'repulf',cat:'Questlines',ic:'😴',n:'Ten More Minutes',d:'After finding all 10 places, find Titan Ulfur again',c:'repulf',t:[1,3,5,10],rw:[{xp:200},{xp:300,pot:'full',x:' + Full Health Potion'},{xp:400,key:1,x:' + Key of the Forsaken'},{xp:600,pot:'res',x:' + Resurrect Potion'}]},
+ {id:'tales',cat:'Questlines',ic:'📖',n:'Every Tale Told',d:'Finish the achievement of every questline below',c:'tales',t:[4],rw:[{xp:600,ttl:'teller'}]},
  {id:'arena',cat:'Arena',ic:'⚔️',n:'Defeat Enemies',d:'Win Arena matches',c:'arenaWin',t:[1,5,10,25,50,100,250,500,1000],rw:[{xp:40,ttl:'onedone'},{xp:60},{xp:90,pot:'full',x:' + Full Health Potion'},{xp:120,ttl:'crowd'},{xp:180,key:1,x:' + Key of the Forsaken'},{xp:250,ttl:'regular'},{xp:350,pot:'res',ttl:'blood',x:' + Resurrect Potion'},{xp:500},{xp:750,key:1,ttl:'immortal',x:' + Key of the Forsaken'}]},
  {id:'fighters',cat:'Arena',ic:'🛡️',n:'Arena Fighters',d:'Defeat Arena fighters',c:'arenaNpc',t:[5,15,30,60,100],rw:[{xp:50},{xp:100,pot:'full',x:' + Full Health Potion'},{xp:180,key:1,x:' + Key of the Forsaken'},{xp:300,pot:'res',x:' + Resurrect Potion'},{xp:450,ttl:'gladiator'}]},
  {id:'beef',cat:'Arena',ic:'🥊',n:'Personal Beef',d:'Beat the same friend in the Arena',c:'arenaBeef',t:[1,5,10,25],rw:[{xp:60,ttl:'frenemy'},{xp:120,pot:'full',ttl:'foeever',x:' + Full Health Potion'},{xp:220,key:1,ttl:'nemesis',x:' + Key of the Forsaken'},{xp:400,pot:'res',ttl:'friendender',x:' + Resurrect Potion'}]},
@@ -4356,7 +4361,9 @@ function setTitles(l){if(!Array.isArray(l)||!l.length)return;TCAT=l;for(const k 
 try{setTitles(JSON.parse(localStorage.getItem('realm_tcat')||'null'))}catch(e){}
 const ACH_RW=[{xp:40,x:''},{xp:90,x:' + Full Health Potion'},{xp:180,x:' + Key of the Forsaken'},{xp:350,x:' + Resurrect Potion'}];
 const achC=()=>(S.ach&&S.ach.c)||{},achK=()=>(S.ach&&S.ach.k)||{};
-const achVal=d=>d.c==='champs'?((achC().arenaCal>0?1:0)+(achC().arenaSel>0?1:0)+(achC().arenaUlf>0?1:0)):d.c==='lvl'?(S.lvl|0):d.c==='m'?(achC().m||0)/MI_M:d.c==='slm'?Object.keys((S.ach&&S.ach.f)||{}).length:d.c==='cal'?((S.cal&&S.cal.n)|0):d.c==='sel'?((S.sel&&S.sel.n)|0):d.c==='bri'?((S.bri&&S.bri.n)|0):(achC()[d.c]||0);
+// EVERY TALE TOLD: one tick per questline. Calaun, Selora and Bridgette tick when their replay achievement is finished, Titan when he was found 10 more times after all 10 places (S.ach.c.repulf). A new questline gets a line here, and t:[...] of 'tales' goes up by one. Same list in index.ts and index.html.
+const TALES=[['repcal','Still Not a Thief (Calaun)',()=>((S.cal&&S.cal.rn)|0)>=10],['repsel','Nine More Lives (Selora)',()=>((S.sel&&S.sel.rn)|0)>=10],['repbri','Another Round (Bridgette)',()=>((S.bri&&S.bri.rn)|0)>=10],['repulf','Ten More Minutes (Titan)',()=>((S.ach&&S.ach.c&&S.ach.c.repulf)|0)>=10]];
+const achVal=d=>d.c==='repcal'?(S.cal&&S.cal.rn)|0:d.c==='repsel'?(S.sel&&S.sel.rn)|0:d.c==='repbri'?(S.bri&&S.bri.rn)|0:d.c==='tales'?TALES.reduce((n,x)=>n+(x[2]()?1:0),0):d.c==='champs'?((achC().arenaCal>0?1:0)+(achC().arenaSel>0?1:0)+(achC().arenaUlf>0?1:0)):d.c==='lvl'?(S.lvl|0):d.c==='m'?(achC().m||0)/MI_M:d.c==='slm'?Object.keys((S.ach&&S.ach.f)||{}).length:d.c==='cal'?((S.cal&&S.cal.n)|0):d.c==='sel'?((S.sel&&S.sel.n)|0):d.c==='bri'?((S.bri&&S.bri.n)|0):(achC()[d.c]||0);
 const achTier=d=>Math.min(d.t.length,achK()[d.id]|0);
 const achOk=d=>achTier(d)<d.t.length&&achVal(d)>=d.t[achTier(d)];
 const achReady=()=>ACH.reduce((n,d)=>n+Math.max(0,d.t.filter(x=>achVal(d)>=x).length-achTier(d)),0);
@@ -4367,10 +4374,12 @@ const SLM_LOCS_UI=[['tree','Ancient Tree'],['watchtower','Old Watchtower'],['cav
 // "Let Sleeping Titans Lie" lists the 10 places Ulfur was found; "A League of Their Own" lists the 3 Arena champions.
 const ACH_CHAMPS_UI=[['arenaCal','Sir Calaun Dawnblight'],['arenaSel','Selora Dawnblight'],['arenaUlf','Titan Ulfur']];
 function achListRows(rows,cols){return '<div style="margin-top:6px;display:grid;grid-template-columns:'+(cols>1?'1fr 1fr':'1fr')+';gap:5px">'+rows.map(x=>{const on=x[0];return '<div style="padding:7px 8px;border-radius:5px;border:1px solid '+(on?'#7be37a':'#4a4030')+';background:'+(on?'#143a1f':'#171510')+';color:'+(on?'#9bf59a':'#7d7360')+';font:700 12px Georgia,serif">'+(on?'✔ ':'')+x[1]+'</div>'}).join('')+'</div>'}
-function achList(id){if(id!=='slm'&&id!=='league')return '';
- const open=!!achX[id];let h='<div class="qs" style="margin-top:6px;opacity:.85">'+(open?'▴ Hide ':'▾ Tap to see ')+(id==='slm'?'locations':'champions')+'</div>';
+const ACH_DD=new Set(['slm','league','tales']);
+function achList(id){if(!ACH_DD.has(id))return '';
+ const open=!!achX[id];let h='<div class="qs" style="margin-top:6px;opacity:.85">'+(open?'▴ Hide ':'▾ Tap to see ')+(id==='slm'?'locations':id==='tales'?'questlines':'champions')+'</div>';
  if(!open)return h;
  if(id==='slm'){const f=(S.ach&&S.ach.f)||{};return h+achListRows(SLM_LOCS_UI.map(x=>[!!f[x[0]],x[1]]),2)}
+ if(id==='tales')return h+achListRows(TALES.map(x=>[x[2](),x[1]]),1);
  const c=achC();return h+achListRows(ACH_CHAMPS_UI.map(x=>[c[x[0]]>0,x[1]]),1)}
 function heroAch(){
  const done=ACH.reduce((n,d)=>n+achTier(d),0),all=ACH.reduce((n,d)=>n+d.t.length,0),rdy=achReady();
@@ -4385,13 +4394,13 @@ function heroAch(){
   const fmt=x=>d.mi?(Math.round(x*10)/10).toLocaleString():Math.floor(x).toLocaleString();
   const pips=d.t.map((_,i)=>'<i'+(i<t?'':' class="off"')+'></i>').join('');
   const rw=d.rw?d.rw[Math.min(t,d.rw.length-1)]:ACH_RW[Math.min(t,3)];
-  o+='<div class="qcard ach'+(ready?' rdy':'')+(fin?' done':'')+'"'+(d.id==='slm'||d.id==='league'?' data-ax="'+d.id+'" role="button" tabindex="0" style="cursor:pointer"':'')+'>'
+  o+='<div class="qcard ach'+(ready?' rdy':'')+(fin?' done':'')+'"'+(ACH_DD.has(d.id)?' data-ax="'+d.id+'" role="button" tabindex="0" style="cursor:pointer"':'')+'>'
    +(ACH_SH[d.id]?'<div class="ach-em" style="background-image:url(assets/achv/ach_shield_'+ACH_SH[d.id]+'.webp?v='+window.__BUILD+')"></div>':'<div class="ach-em"><span>'+d.ic+'</span></div>')
    +'<div class="ach-main"><div class="ach-top"><b>'+d.n+(t&&d.t.length>1?' · '+ROMAN[t-1]:'')+'</b><span class="ach-pips">'+pips+'</span></div>'
    +'<div class="ach-d">'+d.d+'</div>'
    +'<div class="qbar"><i style="width:'+Math.round(100*Math.min(1,v/goal))+'%"></i></div>'
-   +'<div class="ach-r">'+(fin?'Complete ✔':fmt(Math.min(v,goal))+' / '+fmt(goal)+' · Reward: '+Math.max(1,Math.round(rw.xp*lvlScale()))+' XP'+(rw.x||'')+(rw.ttl?' + Title: '+TTL[rw.ttl]:''))+'</div></div>'
-   +(d.id==='slm'||d.id==='league'?'<div class="ach-x">'+achList(d.id)+'</div>':'')+(ready?'<button class="qbtn" data-ac="'+d.id+'">Claim '+d.n+(d.t.length>1?' '+ROMAN[t]:'')+'</button>':'')+'</div>'});
+   +'<div class="ach-r">'+(fin?'Complete ✔':fmt(Math.min(v,goal))+' / '+fmt(goal)+' · Reward: '+Math.max(1,Math.round(rw.xp*lvlScale()))+' XP'+(rw.x||'')+(rw.ttl?' + Title: '+(TTL[rw.ttl]||(rw.ttl==='teller'?'The Storyteller':'a new title')):''))+'</div></div>'
+   +(ACH_DD.has(d.id)?'<div class="ach-x">'+achList(d.id)+'</div>':'')+(ready?'<button class="qbtn" data-ac="'+d.id+'">Claim '+d.n+(d.t.length>1?' '+ROMAN[t]:'')+'</button>':'')+'</div>'});
  if(!shown)o+='<div class="qcard"><div class="qs" style="text-align:center">'+(achCat==='Questlines'?'Questline achievements are coming soon.':'No achievements match this filter.')+'</div></div>';
  return o}
 function askTitle(b){const id=b.dataset.tt,rm=!!(S.ach&&S.ach.eq===id),nm=TTL[id]||'this title';
@@ -5615,6 +5624,9 @@ function sqInfo(q){const name={lights:'Investigate the Strange Lights',door:'The
  return{name,sub,left:Math.max(1,Math.ceil((q.until-Date.now())/6e4))}}
 function sqList(){if(!S.sq)S.sq={list:[],n:0};if(S.sq.active){(S.sq.list=S.sq.list||[]).push(S.sq.active);delete S.sq.active}const L=S.sq.list||(S.sq.list=[]),keep=L.filter(q=>q.until>Date.now());if(keep.length!==L.length)S.sq.list=keep;return S.sq.list}   // quests whose time ran out disappear right away, no server round-trip needed
 const sqGet=id=>sqList().find(q=>q.qid===id);   // a quest whose time ran out disappears right away, no server round-trip needed
+// REPLAYS (same rules as index.ts): m.n stays 8, m.r = the quest a replay is at, m.rn = finished replays. qStp = the next quest, 8 = none. qWasRep = the quest that just ended belonged to a replay.
+const REPLAY_SH=[15,75],qRep=m=>!!m&&(m.n|0)>=8&&Number.isInteger(m.r),qStp=m=>!m?0:(m.n|0)<8?m.n|0:qRep(m)?m.r:8,qWasRep=(m,step)=>!!m&&(m.n|0)>=8&&(m.r===step+1||step===7&&!qRep(m)&&(m.rn|0)>0),qM=k=>({calaun:S.cal,selora:S.sel,bridgette:S.bri})[k],qCanRep=k=>{const m=qM(k);return!!m&&(m.n|0)>=8&&!qRep(m)&&!sqList().some(q=>q.id===k)},REP_PAY='Each quest: 15 Rift Shards. The last one: 75.';
+async function qReplay(k){const r=await act('quest',{op:'replay',line:k}),x=r&&r.result&&r.result.replay;if(!x)return;try{Sound.queue('quest_start')}catch(e){}briHide();calLL=selLL=briLL=null;try{k==='calaun'?syncCal():k==='selora'?syncSel():syncBri()}catch(e){}toast(x.today?'The story begins again. Look for the marker on your map.':'The story begins again tomorrow, after the daily reset.')}
 const QLINES={slumber:1,calaun:1,selora:1,bridgette:1};
 function sqCard(id){return sqList().filter(q=>id?q.id===id:!QLINES[q.id]).map(q=>{const i=sqInfo(q);return '<div class="qcard ms" data-act="sq" data-i="'+q.qid+'"><div class="qt"><b>📜 '+i.name+'</b><span>'+(QLINES[q.id]?'':i.left+' min')+'</span></div><div class="qs">'+i.sub+'</div></div>'}).join('')}
 async function sqAbandon(id){if(await uiAsk({title:'Abandon this quest?',desc:'You will not get the reward.',ok:'Abandon'}))act('quest',{op:'abandon',qid:id}).then(()=>{rf.style.display='none';render();try{syncQPoints()}catch(e){}})}
@@ -5656,12 +5668,12 @@ function briItem(im,c){const cv=document.createElement('canvas'),w=c.w,h=c.h,n=M
  const o=cv.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(t,0,0,w,h);return cv}
 let briSeq=0;
 // one card. o.xp = the XP line, o.b = [[label, action], ...]: the first is the red button, a second one the dark Close
-async function briCard(id,o){const c=BRI_C[id],seq=++briSeq;let bg,it,bm,bc;
+async function briCard(id,o){const c=BRI_C[id],seq=++briSeq,qRepLine=!!o.sh&&qWasRep(S.bri,c.q-1);let bg,it,bm,bc;
  try{[bg,it,bm,bc]=await Promise.all([briPic(c.bg||id),briPic('q'+c.q+'_item'),briPic('btn_main'),briPic('btn_close'),...(document.fonts?[document.fonts.load('700 40px BriSC').catch(()=>0),document.fonts.load('500 40px BriSans').catch(()=>0)]:[])])}
  catch(e){if(seq!==briSeq)return;return rfDraw({icon:'🕷️',title:c.t,text:c.L.join(' '),lines:[...(o.xp?['+ '+o.xp+' XP']:[])],btns:o.b.map((b,i)=>({html:b[0],alt:i>0,fn:()=>{rf.style.display='none';b[1]()}}))})}   // a picture is missing: the plain quest window instead
  if(seq!==briSeq)return;const img=(im,k)=>{const x=document.createElement('img');x.className=k;x.alt='';x.draggable=false;x.src=im.src;return x},st=document.createElement('div');st.className='bst';st.append(img(bg,'bbg'),briItem(it,c));
  const tx=(t,y,z,col,k,lh)=>{const e=document.createElement('div');e.className='btx '+k;e.style.cssText='top:'+y+'px;font-size:'+z+'px;line-height:'+(lh||z)+'px;color:'+col;e.textContent=t;st.appendChild(e)};
- let y=c.y;tx(c.t,y-6,c.ts,c.c[0],'btt');y+=66;tx('Quest '+c.q+' of 8',y-4,36,c.c[1],'bsa',44);y+=62;for(const l of c.L){tx(l,y-6,c.fs,c.c[2],'bsa',c.lh);y+=c.lh}if(o.xp)tx('+ '+o.xp+' XP',y+2,48,c.c[3],'btt');
+ let y=c.y;tx(c.t,y-6,c.ts,c.c[0],'btt');y+=66;tx('Quest '+c.q+' of 8',y-4,36,c.c[1],'bsa',44);y+=62;for(const l of c.L){tx(l,y-6,c.fs,c.c[2],'bsa',c.lh);y+=c.lh}if(o.xp)tx('+ '+o.xp+' XP'+(o.sh&&qRepLine?' · '+o.sh+' Rift Shards':''),y+2,o.sh&&qRepLine?40:48,c.c[3],'btt');
  const two=o.b.length>1;o.b.forEach((b,i)=>{const e=document.createElement('button'),w=two?i?410:480:500,im=i?bc:bm,h=Math.round(w*im.naturalHeight/im.naturalWidth);e.textContent=b[0];e.style.cssText='width:'+w+'px;height:'+h+'px;left:'+((two?i?770:300:512)-w/2)+'px;top:'+(1464-h/2)+'px;font-size:'+(i?40:54)+'px;color:'+(i?'#e6cfae':'#ffeccd')+';background-image:url('+im.src+')';e.onclick=()=>{try{Sound.sfx('tap')}catch(x){}b[1](e)};st.appendChild(e)});
  briOv.setAttribute('aria-label',c.t);briOv.replaceChildren(img(bg,'bbk'),st);briOv.style.display='block';briFit()}
 function briFit(){const st=briOv.querySelector('.bst');if(!st)return;const W=briOv.clientWidth,H=briOv.clientHeight,k=Math.min(W/1024,H/1536),y=H-1536*k;st.style.transform='translate('+(W-1024*k)/2+'px,'+y/2+'px) scale('+k+')';st.classList.toggle('ly',y>8)}
@@ -5669,16 +5681,16 @@ addEventListener('resize',briFit);
 function briHide(){briSeq++;briOv.style.display='none';briOv.replaceChildren()}
 function briEnd(){briHide();sqClose()}
 const briWarm=n=>{for(const k in BRI_C)if(BRI_C[k].q===n)briPic(BRI_C[k].bg||k).catch(()=>{})};
-function drawBri(){const m=S.bri,n=m?(m.n|0):0,on=!!(m&&n<8&&m.st===0&&m.ll&&!sqList().some(q=>q.id==='bridgette')&&!(S&&S.tutDone===false)),key=on?'bri|'+m.d+'|'+n:'';let have=false,ch=false;
+function drawBri(){const m=S.bri,n=qStp(m),on=!!(m&&n<8&&m.st===0&&m.ll&&!sqList().some(q=>q.id==='bridgette')&&!(S&&S.tutDone===false)),key=on?'bri|'+m.d+'|'+n:'';let have=false,ch=false;
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.t!=='bridgette')continue;if(on&&!it.used&&it.key===key&&it.ll[0]===m.ll[0]&&it.ll[1]===m.ll[1])have=true;else{dropItem(i);ch=true}}
  if(on&&!have){addItem({t:'bridgette',ll:m.ll,key,live:1});ch=true}
  if(ch)updateCards()}
-function syncBri(){if(briBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(sqList().some(q=>q.id==='bridgette'))return;if(S.bri&&(S.bri.n|0)>=8)return;
+function syncBri(){if(briBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(sqList().some(q=>q.id==='bridgette'))return;if(S.bri&&qStp(S.bri)>=8)return;
  const now=Date.now();if(briLL&&now-briT<6e5&&dist(briLL,targetLL)<400)return;
  const cands=gatherCands();if(!cands.length)return;briBusy=true;briT=now;briLL=targetLL.slice();
  act('bri',{op:'sync',ll:targetLL,cands,quiet:true}).finally(()=>{briBusy=false;try{drawBri()}catch(e){}})}
 const briInfo=q=>q.ready?'Done! Bridgette is waiting for you.':(BRI_T[q.step|0]||BRI_T[0])[1]+' ('+(q.s|0)+' / '+(q.n|0)+')';
-function briIntro(it){const n=Math.min(7,(S.bri&&S.bri.n)|0);briWarm(n+1);briCard('q'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;briAccept(it)}],['Close',briEnd]]})}
+function briIntro(it){const n=Math.min(7,qStp(S.bri));briWarm(n+1);briCard('q'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;briAccept(it)}],['Close',briEnd]]})}
 async function briAccept(it){if(it.used||it.busy)return;it.busy=true;let r,c=[];try{c=gatherCands();r=await useMarker(it,()=>act('quest',{op:'start',t:'bridgette',key:it.key,ll:targetLL,cands:c}))}finally{it.busy=false}
  briHide();if(r&&r.result&&r.result.sq){try{Sound.queue('quest_start')}catch(e){}sqClose();toast('New quest: '+BRI_T[r.result.sq.step|0][1]);return}
  const why=act.err||((typeof gotFirst!=='undefined'&&!gotFirst)?'Still waiting for your GPS location. Make sure location is allowed, then try again.':c.length?'Could not reach the server. Check your connection and location, then try again.':'The map is still loading safe spots near you. Wait a few seconds and try again.');
@@ -5686,7 +5698,7 @@ async function briAccept(it){if(it.used||it.busy)return;it.busy=true;let r,c=[];
 function briShow(sq){const n=sq.step|0,q='q'+(n+1);
  if(sq.phase==='clue'){try{Sound.queue('quest_progress')}catch(e){}return briCard(q+'_stop'+sq.n,{b:[['Continue',briEnd]]})}
  if(sq.phase==='boss')return briCard('q8_stop',{b:[['Continue',()=>briCard('q8_boss',{b:[['Fight',e=>{e.disabled=true;briFight(sq.qid)}],['Close',briEnd]]})]]});
- if(sq.phase==='done'){briWarm(n+1);const end=()=>briCard(q+'_complete',{xp:sq.xp,b:[['Continue',()=>{briEnd();if(n===7)toast('Bridgette von Giggigen will now meet you in the Arena.')}]]});
+ if(sq.phase==='done'){briWarm(n+1);const end=()=>briCard(q+'_complete',{xp:sq.xp,sh:((sq.lines||[]).map(l=>/^\+(\d+) Rift Shards/.exec(l)).find(Boolean)||[])[1],b:[['Continue',()=>{briEnd();if(n===7&&!qWasRep(S.bri,7))toast('Bridgette von Giggigen will now meet you in the Arena.')}]]});
   return n===7?briCard('q8_after',{b:[['Continue',end]]}):BRI_S[n]?briCard(q+'_stop3',{b:[['Continue',end]]}):end()}
  briEnd()}
 // she won, or the player fled: the quest is over until the next daily reset
@@ -5780,17 +5792,17 @@ const CAL_C={
 var calT=0,calLL=null,calBusy=false,calN0=-1;
 const calSub=n=>'Quest '+(n+1)+' of 8',calBg=k=>CAL_DIR+k.replace(/^c5_page\d/,'c5_page').replace('c4_lost','c4_stop3').replace('c7_lost','c7_start')+'.webp';
 function calCard(k,o){const c=CAL_C[k],n=+k[1]-1,t=c.slice(1);if(k==='c8_start'&&S.cal&&S.cal.br==='bring')t[0]='“You fought me, and then you listened. '+t[0].slice(1).replace(' Help me finish this, adventurer.',' Help me finish this.');
- return qCard({line:'calaun',ic:'🐉',bg:calBg(k),item:'c'+(n+1),title:c[0],sub:calSub(n),text:t,...(k==='c8_dark'?{up:95,top:858,h:572}:k==='c8_start'?{up:40}:o&&o.xp?(o.gain&&o.gain.length>3?{top:570,h:870,bm:150}:{top:o.gain&&o.gain.length>1?640:706,h:o.gain&&o.gain.length>1?800:734}):{}),...o})}
+ return qCard({line:'calaun',ic:'🐉',bg:calBg(k),item:'c'+(n+1),title:c[0],sub:calSub(n),text:t,...(k==='c8_dark'?{up:95,top:858,h:572}:k==='c8_start'?{up:40}:o&&o.xp?(o.gain&&o.gain.length>(k[1]==='8'?2:3)?{top:570,h:870,bm:150}:{top:o.gain&&o.gain.length>1?640:706,h:o.gain&&o.gain.length>1?800:734}):{}),...o})}
 const calWarm=n=>{if(n>8)return;for(const k in CAL_C)if(+k[1]===n)qPic(calBg(k)).catch(()=>{});qPic(CAL_DIR+'c'+n+'_item.webp').catch(()=>{})};
-function drawCal(){const m=S.cal,n=m?(m.n|0):0,on=!!(m&&n<8&&m.st===0&&m.ll&&!sqList().some(q=>q.id==='calaun')&&!(S&&S.tutDone===false)),key=on?'cal|'+m.d+'|'+n:'';let have=false,ch=false;
+function drawCal(){const m=S.cal,n=qStp(m),on=!!(m&&n<8&&m.st===0&&m.ll&&!sqList().some(q=>q.id==='calaun')&&!(S&&S.tutDone===false)),key=on?'cal|'+m.d+'|'+n:'';let have=false,ch=false;
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.t!=='calaun')continue;if(on&&!it.used&&it.key===key&&it.ll[0]===m.ll[0]&&it.ll[1]===m.ll[1])have=true;else{dropItem(i);ch=true}}
  if(on&&!have){addItem({t:'calaun',ll:m.ll,key,live:1});ch=true}
  if(ch)updateCards()}
-function syncCal(){if(calBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(sqList().some(q=>q.id==='calaun'))return;if(S.cal&&(S.cal.n|0)>=8)return;
+function syncCal(){if(calBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(sqList().some(q=>q.id==='calaun'))return;if(S.cal&&qStp(S.cal)>=8)return;
  const now=Date.now();if(calLL&&now-calT<6e5&&dist(calLL,targetLL)<400)return;
  const cands=gatherCands();if(!cands.length)return;calBusy=true;calT=now;calLL=targetLL.slice();
  act('cal',{op:'sync',ll:targetLL,cands,quiet:true}).finally(()=>{calBusy=false;try{drawCal()}catch(e){}})}
-function calIntro(it){const n=Math.min(7,(S.cal&&S.cal.n)|0);calWarm(n+1);calCard('c'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;calAccept(it)}],['Close',briEnd,1]]})}
+function calIntro(it){const n=Math.min(7,qStp(S.cal));calWarm(n+1);calCard('c'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;calAccept(it)}],['Close',briEnd,1]]})}
 async function calAccept(it){if(it.used||it.busy)return;it.busy=true;let r,c=[];try{c=gatherCands();r=await useMarker(it,()=>act('quest',{op:'start',t:'calaun',key:it.key,ll:targetLL,cands:c}))}finally{it.busy=false}
  briHide();if(r&&r.result&&r.result.sq){const n=r.result.sq.step|0;try{Sound.queue('quest_start')}catch(e){}sqClose();try{syncQPoints()}catch(e){}if(n===7)return calCard('c8_warning',{b:[['Continue',briEnd]]});toast('New quest: '+CAL_T[n].o);return}
  rfDraw({icon:'🐉',title:'The quest did not start',text:act.err||(c.length?'Could not reach the server. Check your connection and location, then try again.':'The map is still loading safe spots near you. Wait a few seconds and try again.'),btns:[...(it.used?[]:[{html:'Try again',fn:()=>{rf.style.display='none';calAccept(it)}}]),{html:'Close',alt:1,fn:sqClose}]})}
@@ -5800,7 +5812,8 @@ async function calDuel(e,o,ids){e.disabled=true;ids.forEach(k=>RigPlayer.load('c
  await Promise.race([RigPlayer.load('champ_'+ids[0]).catch(()=>0),new Promise(ok=>setTimeout(ok,6000))]);briHide();arShow(r.result.fight)}
 async function calBeast(e,qid){e.disabled=true;const r=await act('quest',{op:'calbeast',qid,ll:targetLL});briHide();if(!r||!r.result||!r.result.fight){sqClose();return}cbShow(r.result.fight)}
 async function calSeal(e,sq){e.disabled=true;const r=await act('quest',{op:'calseal',qid:sq.qid,i:sq.i,ll:targetLL});if(!r||!r.result||!r.result.sq){briEnd();return}const x=r.result.sq;sqSnd(x.phase==='lit'?{phase:'progress'}:x.phase==='dark'?{phase:'done',ok:false}:x);calShow(x)}
-function calGain(sq){return[...(sq.lines||[]).filter(l=>l&&!/^Reward:|^Stop /.test(l)),'New chapter in Legends']}
+function calGain(sq){return[...(sq.lines||[]).filter(l=>l&&!/^Reward:|^Stop /.test(l)),...qNews(S.cal,sq.step|0)]}
+const qNews=(m,st)=>qWasRep(m,st)?(st===7?['Story replayed: '+(m.rn|0)+((m.rn|0)===1?' time':' times')]:[]):['New chapter in Legends'];
 function calShow(sq){const n=sq.step|0,q='c'+(n+1),end=[['Continue',briEnd]];
  if(sq.phase==='clue'){try{Sound.queue('quest_progress')}catch(e){}return calCard((CAL_S[n]||[])[sq.stop.i|0]||q+'_start',{sub:sq.n+' of '+sq.total,b:end})}
  if(sq.phase==='beast')return calCard('c2_stop',{b:[['Fight',e=>calBeast(e,sq.qid)],['Not now',briEnd,1]]});
@@ -5809,14 +5822,14 @@ function calShow(sq){const n=sq.step|0,q='c'+(n+1),end=[['Continue',briEnd]];
  if(sq.phase==='seal')return calCard(CAL_SEAL[sq.el],{sub:sq.n?sq.n+' of 3 stones lit':'No stone is lit',b:[['Light it',e=>calSeal(e,sq)],['Not yet',briEnd,1]]});
  if(sq.phase==='lit')return calCard(CAL_SEAL[sq.el],{title:'The Stone Burns Bright',sub:sq.n+' of 3 stones lit',text:[sq.n===1?'The ground stops shaking. Something below lets out a long, slow breath.':'The light runs along the ground to the next stone. One more.'],b:end});
  if(sq.phase==='dark')return calCard('c8_dark',{b:[['Start over',briEnd]]});
- if(sq.phase==='done'){calN0=n+1;calWarm(n+2);const k=n===6?(sq.br==='bring'?'c7_bring':'c7_protect'):q+'_complete',fin=()=>calCard(k,{xp:sq.xp,gain:calGain(sq),b:[['Continue',()=>{briEnd();if(n===7)toast('Sir Calaun Dawnblight will now meet you in the Arena.')}]]});
+ if(sq.phase==='done'){calN0=n+1;calWarm(n+2);const k=n===6?(sq.br==='bring'?'c7_bring':'c7_protect'):q+'_complete',fin=()=>calCard(k,{xp:sq.xp,gain:calGain(sq),b:[['Continue',()=>{briEnd();if(n===7&&!qWasRep(S.cal,7))toast('Sir Calaun Dawnblight will now meet you in the Arena.')}]]});
   const L=CAL_S[n]&&CAL_S[n][sq.i==null?-1:sq.i];return L?calCard(L,{sub:CAL_T[n].n+' of '+CAL_T[n].n,b:[['Continue',fin]]}):fin()}
  briEnd()}
 function calLost(step){sqClose();calCard(step===3?'c4_lost':'c7_lost',{b:[['Continue',briEnd]]})}
 // a quest fight ended without a win: f = {id, step} from the server
 const qLost=f=>f&&f.id==='calaun'?calLost(f.step|0):f&&f.id==='selora'?selLost(f.step|0):briLost(),qGoneStep=m=>/^Mother Hemlock/.test(m)?{id:'bridgette'}:/^The (squatters|crew)/.test(m)?{id:'selora',step:/^The crew/.test(m)?6:4}:{id:'calaun',step:/^Dorran/.test(m)?3:6},QGONE=/^(Mother Hemlock got away|Dorran Rusk got away|Sir Calaun got away|The bounty hunters drove you off|The squatters chased you off|The crew threw you off)/;
 // quest 6 ends inside a rift, which has its own result screen: his card comes as soon as the player is back on the map
-setInterval(()=>{try{if(!S||document.hidden)return;const n=(S.cal&&S.cal.n)|0;if(calN0<0)calN0=n;if(n!==calN0&&briFree()&&!(S.rift&&S.rift.run)){const was=calN0;calN0=n;if(n===6&&was===5)calCard('c6_complete',{gain:['New chapter in Legends'],b:[['Continue',briEnd]]})}}catch(e){}},1200);
+setInterval(()=>{try{if(!S||document.hidden)return;const n=qStp(S.cal);if(calN0<0)calN0=n;if(n!==calN0&&briFree()&&!(S.rift&&S.rift.run)){const was=calN0;calN0=n;if(n===6&&was===5)calCard('c6_complete',{gain:qRep(S.cal)?['+'+REPLAY_SH[0]+' Rift Shards']:['New chapter in Legends'],b:[['Continue',briEnd]]})}}catch(e){}},1200);
 
 /* ---- Quest markers (Calaun, Selora, Bridgette) move by themselves: every new day, and when the player is half a mile (805 m) or more away. There is no button for it on purpose: players could reroll until a marker lands next to them. ---- */
 const qLeft=q=>[...(q.pts||[]).filter(p=>!p.v),...(q.id==='slumber'&&q.fin?[q.fin]:[])];   // markers of a questline that still wait for a visit (Ulfur himself too, once his place is known)
@@ -5856,7 +5869,8 @@ const LEG_BR={protect:'You stood between Calaun and the hunters. First Dorran Ru
 const legFound=()=>LEG.reduce((a,b)=>a+Math.min(b.ch.length,b.n()),0);
 function legShelf(){qFonts();return'<div class="lgs"><h2>Legends</h2><p>Every quest you finish for a champion adds a chapter to their book.</p>'+LEG.map((b,i)=>{const n=Math.min(8,b.n());return'<button class="lgb" data-leg="'+i+'" style="--k:'+b.c[0]+';--e:'+b.c[1]+';--t:'+b.c[2]+'"><img alt="" draggable="false" src="'+b.img+'"><div><b>'+b.t+'</b><span>'+b.who+'</span><span>'+(n?n+' of 8 chapters':'No chapters yet')+'</span><u>'+b.ch.map((_,j)=>'<i'+(j<n?' class="on"':'')+'></i>').join('')+'</u></div></button>'}).join('')+'<button class="lgk" data-leg="back">Back to Codex</button></div>'}
 function legNav(a){if(a==='back'){cxView={v:'main'};invRender();inv.scrollTop=0;return}try{Sound.sfx('tap')}catch(e){}legBook(+a)}
-function legBook(i){const b=LEG[i],n=Math.min(8,b.n());qCard({line:b.k,ic:'📖',bg:b.cov,item:b.ci,top:470,h:960,title:b.t,sub:b.who,list:b.ch.map((c,j)=>j<n?[c[0],()=>legPage(i,j)]:['???',null]),b:b.k==='selora'&&selCan()?[['To the Hoard',selReturn],['Close',briHide,1]]:[['Close',briHide,1]]})}
+function legReplay(i){const b=LEG[i];qCard({line:b.k,ic:'📖',bg:b.cov,item:b.ci,top:690,h:750,title:'Tell It Again?',sub:b.t,text:['Live the whole story again, one quest a day. Everything you earned stays yours.'],gain:['Quests 1 to 7: '+REPLAY_SH[0]+' Rift Shards each','Quest 8: '+REPLAY_SH[1]+' Rift Shards'],b:[['Begin',e=>{e.disabled=true;qReplay(b.k)}],['Not now',()=>legBook(i),1]]})}
+function legBook(i){const b=LEG[i],n=Math.min(8,b.n()),m=qM(b.k),can=qCanRep(b.k),hoard=b.k==='selora'&&selCan(),again=['Play Again',()=>legReplay(i),hoard?1:0];qCard({line:b.k,ic:'📖',bg:b.cov,item:b.ci,top:470,h:960,title:b.t,sub:qRep(m)?'Playing again: quest '+(m.r+1)+' of 8':(m&&m.rn|0)>0?b.who+' · Replayed '+(m.rn|0)+'×':b.who,...(can&&hoard?{x:briHide}:{}),list:b.ch.map((c,j)=>j<n?[c[0],()=>legPage(i,j)]:['???',null]),b:can?(hoard?[['To the Hoard',selReturn],again]:[again,['Close',briHide,1]]):hoard?[['To the Hoard',selReturn],['Close',briHide,1]]:[['Close',briHide,1]]})}
 function legPage(i,j){const b=LEG[i],n=Math.min(8,b.n()),c=b.ch[j],p=b.pg(j),t=b.k==='calaun'&&j===6?[LEG_BR[S.cal&&S.cal.br]||'The hunters found him first, and you had to pick a side. By the end of it, you knew the bounty was a lie.']:c.slice(1);
  if(j+1<n)qPic(b.pg(j+1).bg).catch(()=>{});qCard({line:b.k,ic:'📖',bg:p.bg,item:p.item,top:690,h:750,title:c[0],sub:'Chapter '+(j+1),text:t,x:briHide,flip:1,b:[['Chapters',()=>legBook(i),1],j+1<n?['Next',()=>legPage(i,j+1)]:['Close',briHide]]})}
 
@@ -5927,15 +5941,15 @@ var selT=0,selLL=null,selBusy=false,selTry=0,selSnz='';
 const selImg=k=>SEL_DIR+({s2_mimic:'s2_found',s5_lost:'s5_curse',s7_lost:'s7_crew',s8_leave:'s8_hoard'}[k]||k)+'.webp',selQ=()=>sqList().find(q=>q.id==='selora');
 function selCard(k,o){const c=SEL_C[k]||[''],n=+k[1];return qCard({line:'selora',ic:'🏴‍☠️',bg:selImg(k),item:'s'+n,title:c[0],sub:'Quest '+n+' of 8',text:c.slice(1),...(o&&o.xp?{top:o.gain&&o.gain.length>1?640:706,h:o.gain&&o.gain.length>1?800:734}:{}),...o})}
 const selWarm=n=>{if(n>8)return;for(const k in SEL_C)if(+k[1]===n)qPic(selImg(k)).catch(()=>{});qPic(SEL_DIR+'s'+n+'_item.webp').catch(()=>{})};
-function drawSel(){const m=S.sel,n=m?(m.n|0):0,on=!!(m&&n<8&&m.st===0&&m.ll&&!selQ()&&!(S&&S.tutDone===false)),key=on?'sel|'+m.d+'|'+n:'';let have=false,ch=false;
+function drawSel(){const m=S.sel,n=qStp(m),on=!!(m&&n<8&&m.st===0&&m.ll&&!selQ()&&!(S&&S.tutDone===false)),key=on?'sel|'+m.d+'|'+n:'';let have=false,ch=false;
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(it.t!=='selora')continue;if(on&&!it.used&&it.key===key&&it.ll[0]===m.ll[0]&&it.ll[1]===m.ll[1])have=true;else{dropItem(i);ch=true}}
  if(on&&!have){addItem({t:'selora',ll:m.ll,key,live:1});ch=true}
  if(ch)updateCards()}
-function syncSel(){if(selBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(selQ())return;if(S.sel&&(S.sel.n|0)>=8)return;
+function syncSel(){if(selBusy||!window.realmCloud||!S||S.tutDone===false||!targetLL)return;if(selQ())return;if(S.sel&&qStp(S.sel)>=8)return;
  const now=Date.now();if(selLL&&now-selT<6e5&&dist(selLL,targetLL)<400)return;
  const cands=gatherCands();if(!cands.length)return;selBusy=true;selT=now;selLL=targetLL.slice();
  act('sel',{op:'sync',ll:targetLL,cands,quiet:true}).finally(()=>{selBusy=false;try{drawSel()}catch(e){}})}
-function selIntro(it){const n=Math.min(7,(S.sel&&S.sel.n)|0);selWarm(n+1);selCard('s'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;selAccept(it)}],['Close',briEnd,1]]})}
+function selIntro(it){const n=Math.min(7,qStp(S.sel));selWarm(n+1);selCard('s'+(n+1)+'_start',{b:[['Accept',e=>{e.disabled=true;selAccept(it)}],['Close',briEnd,1]]})}
 async function selAccept(it){if(it.used||it.busy)return;it.busy=true;let r,c=[];try{c=gatherCands();r=await useMarker(it,()=>act('quest',{op:'start',t:'selora',key:it.key,ll:targetLL,cands:c}))}finally{it.busy=false}
  briHide();if(r&&r.result&&r.result.sq){const n=r.result.sq.step|0;try{Sound.queue('quest_start')}catch(e){}sqClose();try{syncQPoints()}catch(e){}toast('New quest: '+SEL_T[n].o);return}
  rfDraw({icon:'🏴‍☠️',title:'The quest did not start',text:act.err||(c.length?'Could not reach the server. Check your connection and location, then try again.':'The map is still loading safe spots near you. Wait a few seconds and try again.'),btns:[...(it.used?[]:[{html:'Try again',fn:()=>{rf.style.display='none';selAccept(it)}}]),{html:'Close',alt:1,fn:sqClose}]})}
@@ -5956,8 +5970,8 @@ function selShow(sq){const n=sq.step|0,q='s'+(n+1),end=[['Continue',briEnd]],id=
  if(sq.phase==='ask')return selAsk(sq,sq.who,sq.k,sq.say);
  if(sq.phase==='hoard'){const g=sq.g|0;return selCard('s8_hoard',{sub:g?(sq.roll?'You rolled '+sq.roll+'. Safe!':'So far, so good'):n===8?'Return to the Hoard':'8 grabs, if you dare',top:650,h:790,text:[...(g?['Your bag: '+selLoot(sq.got)]:SEL_C.s8_hoard.slice(1)),'Grab '+(g+1)+' of 8: '+sq.next+'. Curse chance: '+sq.risk+'%.'],b:[['Grab it',e=>selDo(e,{op:'selgrab',qid:id})],g?['Walk away',e=>selDo(e,{op:'selleave',qid:id}),1]:['Not now',selLater(id),1]]})}
  if(sq.phase==='hoardend')return selEnd(sq,sq,null);
- if(sq.phase==='done'){selWarm(n+2);let k=q+'_complete',gain=[...L(sq.lines),'New chapter in Legends'];if(n===6)gain=[...(sq.br===0?['First try: double reward!']:sq.br===1?['Second try: bonus reward!']:[]),...gain];if(sq.hoard){const h=sq.hoard.got||[];gain=gain.filter(x=>!h.includes(x))}
-  const fin=()=>selCard(k,{xp:sq.xp,gain,b:[['Continue',()=>{briEnd();if(n===7)toast('Selora Dawnblight will now meet you in the Arena.')}]]}),pre=(c,o)=>selCard(c,{b:[['Continue',fin]],...o});
+ if(sq.phase==='done'){selWarm(n+2);let k=q+'_complete',gain=[...L(sq.lines),...qNews(S.sel,n)];if(n===6)gain=[...(sq.br===0?['First try: double reward!']:sq.br===1?['Second try: bonus reward!']:[]),...gain];if(sq.hoard){const h=sq.hoard.got||[];gain=gain.filter(x=>!h.includes(x))}
+  const fin=()=>selCard(k,{xp:sq.xp,gain,b:[['Continue',()=>{briEnd();if(n===7&&!qWasRep(S.sel,7))toast('Selora Dawnblight will now meet you in the Arena.')}]]}),pre=(c,o)=>selCard(c,{b:[['Continue',fin]],...o});
   if(n===0)return pre('s1_stop3',{sub:'3 of 3'});
   if(n===1&&sq.how==='chest'){try{Sound.sfx('chest')}catch(e){}return pre('s2_found')}
   if(n===2)return pre('s3_ship',{sub:'The last light'});
