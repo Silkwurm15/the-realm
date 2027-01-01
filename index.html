@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.057';window.__BUILD=B;
+(function(){var B='2.058';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -772,9 +772,9 @@ function spawn(){const c=safeCtx();if(!c.ready){if((spawn.r=(spawn.r||0)+1)<8)ma
 function updateCards(){items.forEach((it,i)=>{const m=markers[i];if(!m)return;const near=dist(targetLL,it.ll)<=RANGE,el=m.getElement();el.classList.toggle('near',near);el.classList.toggle('far',!near)});
  }
 
-function lookSrc(){return(window.LOOK_IMG&&window.LOOK_IMG[S.look||'black'])||''}
+function lookSrc(){const z=typeof cosOn==='function'&&S.cos?cosOn('tabard'):'';if(z)return'assets/cosm/'+COSM[z].s+'_hero.webp?v='+window.__BUILD;return(window.LOOK_IMG&&window.LOOK_IMG[S.look||'black'])||''}
 function refreshLook(){document.querySelectorAll('.pl .plimg').forEach(i=>{i.src=lookSrc()})}
-function makePlayerEl(){const el=document.createElement('div');el.className='pl';el.innerHTML='<div class="col"></div><div class="disc"></div><img class="plimg" alt="" src="'+lookSrc()+'">';return el}
+function makePlayerEl(){const el=document.createElement('div');el.className='pl';el.innerHTML='<div class="col"></div><div class="disc"><i></i></div><img class="plimg" alt="" src="'+lookSrc()+'">';return el}
 // First-time setup: Welcome -> name -> type -> class -> look. Players who already have a class only pick a name and a look.
 async function runOnboarding(){
  const CL=Object.keys(CLASSES).map(id=>{const c=CLASSES[id],i=clsInfo(c);return{id,name:c.n,desc:c.d,pros:i.P,cons:i.N}});
@@ -956,7 +956,7 @@ if(S.xpv!==2){S.lvl=Math.min(100,Math.max(1,S.lvl|0));S.need=needFor(S.lvl);S.xp
 S.chaos=S.chaos||{last:0,fx:null};S.rift=S.rift||{fx:null,run:null};S.shards=S.shards||0;S.sq=S.sq||{list:[],n:0};
 S.taken=S.taken||{};S.hashes=S.hashes||[];S.rnd=S.rnd||{n:0,done:[]};S.loot=S.loot||{claimed:{}};S.hero=S.hero||{hp:100,eq:{},inv:[],pot:{h35:0,full:0,res:0}};S.hero.buy=S.hero.buy||{h35:0,full:0,res:0};   // pot = earned stack (cap 20 each), buy = purchased stack (separate, never capped)
 /* ---- server-authoritative state: XP, level, loot, claims, potions, quests and Tempt Fate live on the server ---- */
-const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','bri','gf','codex','pbuf','pact','bz'];
+const CORE_KEYS=['xpv','xp','need','lvl','cls','hero','loot','chaos','enc','k','daily','weekly','monthly','claimed','rnd','lairs','rift','shards','sq','name','look','onboarded','cx','cu','tut','bag','keys','coins','cd','lo','los','ach','slm','cal','sel','bri','gf','codex','pbuf','pact','bz','cos'];
 let fighting=false;
 function applyCore(c){if(!c)return;setTimeout(refreshLook,0);const pLvl=S.lvl,pCls=S.cls;CORE_KEYS.forEach(k=>{if(c[k]===undefined)return;if(!c[k]&&S[k]&&(k==='name'||k==='look'||k==='onboarded'))return;S[k]=c[k]});if(pLvl&&pCls&&S.cls===pCls&&S.lvl>pLvl){try{Sound.levelUp()}catch(e){}}try{localStorage.setItem(QK,JSON.stringify(S))}catch(e){}hud();render();try{if(inv.classList.contains('open'))invRender()}catch(e){}}
 /* Server calls still go out one at a time, but what the player taps goes first. Background upkeep (steps, resets, lair search, quest marker checks) waits its turn,
@@ -1461,7 +1461,7 @@ const clsIcon=k=>CLS_EMB[k]?'<img class="emb" alt="" draggable="false" src="'+CL
 let hudHood=null;
 function hudPlus(){const pt=document.querySelector('.portrait'),c=CLASSES[S.cls],h=H(),mx=stats().hp,pn=document.querySelector('.player-name'),ey=document.querySelector('.eyebrow'),hf=document.querySelector('.hpfill'),ht=document.querySelector('.hptext');
  if(pt){if(hudHood===null)hudHood=pt.innerHTML;if(c&&CLS_ICON[S.cls]){if(pt.dataset.k!==S.cls){pt.innerHTML=clsIcon(S.cls);pt.dataset.k=S.cls;pt.classList.add('cls');try{const sv=pt.firstChild,bb=sv.getBBox();if(bb.width&&bb.height)sv.setAttribute('viewBox',(bb.x+bb.width/2-12)+' '+(bb.y+bb.height/2-12)+' 24 24')}catch(e){}}}else if(pt.dataset.k){pt.innerHTML=hudHood;delete pt.dataset.k;pt.classList.remove('cls')}}
- if(pn)pn.textContent=S.name||(c?c.n:'Adventurer');{const tid=S.ach&&S.ach.eq&&S.ach.tt&&S.ach.tt[S.ach.eq]?S.ach.eq:'',tn=tid&&TTL[tid]||'';if(ey)ey.textContent=tn;const tb=document.querySelector('.topbar');if(tb)tb.classList.toggle('has-ttl',!!tn)}
+ try{cosApply()}catch(e){}if(pn)pn.textContent=S.name||(c?c.n:'Adventurer');{const tid=S.ach&&S.ach.eq&&S.ach.tt&&S.ach.tt[S.ach.eq]?S.ach.eq:'',tn=tid&&TTL[tid]||'';if(ey)ey.textContent=tn;const tb=document.querySelector('.topbar');if(tb)tb.classList.toggle('has-ttl',!!tn)}
  const hp=Math.max(0,Math.floor(h.hp)),pct=Math.max(0,Math.min(100,100*h.hp/mx));
  if(hf){hf.style.width=pct+'%';hf.style.background=pct>50?'linear-gradient(180deg,#4ee05f,#17a02c 55%,#0c6d1d)':pct>25?'linear-gradient(180deg,#f0cc5a,#c4901e 55%,#855c0e)':'linear-gradient(180deg,#f0705a,#b3301f 55%,#771a10)'}
  hudRing('rgHp',pct,pct>50?'#2fb53c':pct>25?'#d9a024':'#cf3a26');if(ht){ht.classList.toggle('mid',pct<=50&&pct>25);ht.classList.toggle('bad',pct<=25)}
@@ -2563,8 +2563,8 @@ const PlayerFig=(()=>{const BASE='assets/player/',SL=['helm','chest','hands','fe
  const getMeta=()=>meta||(meta=fetch(BASE+'fig_rig.json'+V()).then(r=>{if(!r.ok)throw new Error('figure '+r.status);return r.json()}).catch(e=>{meta=null;throw e}));
  const pack=t=>packs[t]||(packs[t]=fetch(BASE+'fig_'+t.toLowerCase()+'.bin'+V()).then(r=>{if(!r.ok)throw new Error('figure art '+t+' '+r.status);return r.arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true);return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),b,o:4+n}}).catch(e=>{delete packs[t];throw e}));
  const tag=g=>{const t=(g.split('#')[1]||'base');return t==='bare'?'base':t};
- const pic=(n,g)=>pics[n]||(pics[n]=pack(tag(g)).then(p=>new Promise((ok,no)=>{const [o,l]=p.h[n],u=URL.createObjectURL(new Blob([new Uint8Array(p.b,p.o+o,l)],{type:'image/webp'})),im=new Image();im.onload=()=>ok([n,im]);im.onerror=()=>no(new Error('figure part '+n));im.src=u})).catch(e=>{delete pics[n];throw e}));
- const names=eq=>SL.map(k=>eq&&eq[k]&&CAT[eq[k].cid]?CAT[eq[k].cid].name:'');
+ const pic=(n,g)=>pics[n]||(pics[n]=g.startsWith('tabard#')?new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok([n,im]);im.onerror=()=>{delete pics[n];no(new Error('tabard'))};im.src='assets/cosm/'+g.slice(7)+'_fig.webp'+V()}):pack(tag(g)).then(p=>new Promise((ok,no)=>{const [o,l]=p.h[n],u=URL.createObjectURL(new Blob([new Uint8Array(p.b,p.o+o,l)],{type:'image/webp'})),im=new Image();im.onload=()=>ok([n,im]);im.onerror=()=>no(new Error('figure part '+n));im.src=u})).catch(e=>{delete pics[n];throw e}));
+ const names=eq=>{const n=SL.map(k=>eq&&eq[k]&&CAT[eq[k].cid]?CAT[eq[k].cid].name:''),t=eq&&eq.tabard&&COSM[eq.tabard.cid];if(t)n.push(t.n);return n};   // the tabard (a cosmetic) comes after the 8 gear slots
  function groups(M,nm){const G=nm.map(n=>n&&M.gear[n]?M.gear[n]:null),g=i=>G[i]&&G[i][0],on=new Set(['body','fx']),glove=g(2)?(g(2).split('#')[1]||'base'):'bare';
   G.forEach(x=>x&&on.add(x[0]));
   if(g(1))on.add(g(1).replace('chest','pants'));if(g(5)&&!g(0))on.add(g(5).replace('cloak','hood'));if(g(0)&&(g(1)||g(5)))on.add(g(0).replace('helm','bib'));
@@ -3115,7 +3115,7 @@ const ArLine=(()=>{const DIR='assets/arena/line/',SET={champ:'',npc:'_gladiators
  function info(o){const w=t=>'<span class="w">'+arEsc(t)+'</span>';if(D.lock)return w(D.lock);if(o.lock)return'🔒 '+w(o.lock);if(kind!=='friend')return'';const b=o.fr;
   return(o.on==null?'':'<img class="dot" alt="'+(o.on?'Online':'Offline')+'" src="assets/friends/'+(o.on?'on':'off')+'.webp">')+(o.ttl&&TTL[o.ttl]?'<span>'+arEsc(o.cn||'Adventurer')+'</span>':'')+(b?bondBadge(b.rk,26)+'<span>'+arEsc(b.rn)+' · '+(b.fl<1?'💤 Asleep until tomorrow':b.fl+' fight'+(b.fl>1?'s':'')+' left')+'</span>':'')}
  function card(){if(!R||!R.isConnected||!N)return;const f=L[shown],o=f.o,cost=o.cost|0,go=$q('.go'),off=!!D.lock||!!o.lock||(D.coins|0)<cost||!!(o.fr&&o.fr.fl<1);
-  $q('.aln').innerHTML=f.c.t.filter(Boolean).map((t,i)=>'<b'+(i&&kind==='npc'?' class="cl"':'')+'>'+arEsc(t)+'</b>').join('');fit();$q('.alc').textContent=cost;{const t=info(o);$q('.ali').innerHTML=t&&'<i>'+t+'</i>'}
+  $q('.aln').innerHTML=f.c.t.filter(Boolean).map((t,i)=>'<b'+(i&&kind==='npc'?' class="cl"':'')+'>'+arEsc(t)+'</b>').join('');fit();{const p=$q('.aln').parentNode,z=kind==='friend'&&COSM[o.ban]?COSM[o.ban].s:'';let m=p.querySelector('.alban');p.classList.toggle('hasban',!!z);if(z&&!m){m=document.createElement('img');m.className='alban';m.alt='';p.insertBefore(m,$q('.aln'))}if(z)m.src='assets/cosm/'+z+'_banner.webp?v='+window.__BUILD;fit()}$q('.alc').textContent=cost;{const t=info(o);$q('.ali').innerHTML=t&&'<i>'+t+'</i>'}
   go.classList.toggle('off',off);go.dataset.kind=kind;go.dataset.id=o.id;go.setAttribute('aria-label','Fight '+o.name+' for '+cost+' Arena Coin'+(cost>1?'s':''));R.classList.remove('sw')}
  function fit(){const n=$q('.aln'),b=[...n.children];if(!b.length)return;b.forEach(x=>x.style.setProperty('--k',1));const q=b.map(x=>Math.min(1,n.clientWidth/x.offsetWidth));b.forEach((x,i)=>x.style.setProperty('--k',kind==='friend'?q[i]:Math.min(...q)))}   // long names shrink to fit the plate
  function size(){if(!R||!R.isConnected)return;const W=R.clientWidth,H=R.clientHeight;if(!W||!H)return;u=Math.min(W/932,H/1700);gap=Math.max(SPAN*u,W/2+620*u);const e=Math.max(0,H-1700*u);mid=W/2;eye=508*u+e*.5;
@@ -3200,7 +3200,7 @@ ap.addEventListener('click',e=>{const b=e.target.closest('[data-af]');if(!b)retu
  if(a==='sort'){if(AF.sort!==v)AF.dir=0;AF.sort=v;AF.top=0}if(a==='dir'){AF.dir=+v;AF.top=0}if(a==='clear'){AF.cls=[];AF.st=''}
  if(a==='sort'||a==='dir')try{localStorage.setItem('realm_afs',JSON.stringify({s:AF.sort,d:AF.dir}))}catch(x){}
  arenaDraw()});
-{const st=document.createElement('style');st.textContent='#apanel .arhub{display:block;background:#0c0908}#apanel .artop{position:absolute;left:0;top:0;width:100%;height:max(47cqh,64cqw);object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}#apanel .arlow{position:absolute;left:0;bottom:0;width:100%;height:26cqh;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}#apanel .arttl{position:absolute;left:0;right:0;top:33.5cqh;margin:0;text-align:center;font:700 min(7.4cqw,4.6cqh)/1.1 BriSC,Georgia,serif;letter-spacing:.02em;color:#ffdf9c;text-shadow:0 2px 3px #000,0 0 10px #000,0 0 18px #000}#apanel .arsg{position:absolute;left:0;right:0;top:40cqh;bottom:1.5cqh;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}#apanel .arsn{padding:0;margin:0;border:0;background:none;width:min(95cqw,56.5cqh);line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s,filter .09s;filter:drop-shadow(0 7px 8px #000c)}#apanel .arsn img{width:100%;height:auto;display:block;pointer-events:none}#apanel .arsn:active{transform:scale(.96) translateY(2px);filter:brightness(1.2) drop-shadow(0 3px 4px #000c)}#apanel .arlk{z-index:2}#apanel .al .aln b.cl{font-size:calc(var(--u)*44*var(--k,1));margin-top:.12em}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#apanel .arhub{display:block;background:#0c0908}#apanel .artop{position:absolute;left:0;top:0;width:100%;height:max(47cqh,64cqw);object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}#apanel .arlow{position:absolute;left:0;bottom:0;width:100%;height:26cqh;object-fit:cover;-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}#apanel .arttl{position:absolute;left:0;right:0;top:33.5cqh;margin:0;text-align:center;font:700 min(7.4cqw,4.6cqh)/1.1 BriSC,Georgia,serif;letter-spacing:.02em;color:#ffdf9c;text-shadow:0 2px 3px #000,0 0 10px #000,0 0 18px #000}#apanel .arsg{position:absolute;left:0;right:0;top:40cqh;bottom:1.5cqh;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly}#apanel .arsn{padding:0;margin:0;border:0;background:none;width:min(95cqw,56.5cqh);line-height:0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s,filter .09s;filter:drop-shadow(0 7px 8px #000c)}#apanel .arsn img{width:100%;height:auto;display:block;pointer-events:none}#apanel .arsn:active{transform:scale(.96) translateY(2px);filter:brightness(1.2) drop-shadow(0 3px 4px #000c)}#apanel .arlk{z-index:2}#apanel .al .hasban>img:first-child{visibility:hidden}#apanel .al .alban{position:absolute;left:-3.85%;top:50%;width:107.6%!important;max-width:none!important;height:auto;transform:translateY(-50%);pointer-events:none}#apanel .al .p:not(.hasban)>.alban{display:none}#apanel .al .hasban .aln{left:21%!important;right:21%!important;width:58%!important}#apanel .al .aln b.cl{font-size:calc(var(--u)*44*var(--k,1));margin-top:.12em}';document.head.appendChild(st)}
 let arPre=0;function arenaWarm(){if(arPre)return;arPre=1;const v='?v='+window.__BUILD;['ban_champions','ban_gladiators','ban_allies','fight','fight_gladiators','fight_allies','plate','plate_gladiators','cost','cost_gladiators','arena','arena_gladiators'].forEach(n=>{new Image().src='assets/arena/line/'+n+'.webp'});['champ_calaun','npc_warrior'].forEach(n=>{new Image().src='assets/arena/line/fig/'+n+'.webp'+v})}   // the line-up pictures start loading as soon as the Arena opens
 function arenaDraw(){arenaWarm();ap.classList.remove('arfull','arline');if(AR.view!=='home'){ArLine.draw(AR.view,AR.d);return}
  const say=(t,b)=>'<div class="qcard"><div class="qs">'+t+'</div>'+(b||'')+'</div>';
@@ -3909,12 +3909,12 @@ function statsHTML(){const h=H(),p=parts(),s=p.s,row=(n,v,x)=>'<div class="prow"
 let vsTab='gear';
 function statsPop(tab){if(tab)vsTab=tab;const gear=vsTab==='gear';
  openPop('<div class="ist vst"><div class="press'+(gear?' on':'')+'" data-vst="gear">Gear</div><div class="press'+(gear?'':' on')+'" data-vst="stats">Stats</div></div>'
-  +(gear?'<div class="figb" id="figB">'+PlayerFig.html(H().eq)+'<div class="figl">Loading your gear...</div></div><div class="qs" id="figN" style="margin:8px 0 0;text-align:center"></div>':'<div class="vss">'+statsHTML()+'</div>'),'ipv');
- if(!gear)return;const box=$('figB'),eq=H().eq;box.dataset.k=PlayerFig.key(eq);
+  +(gear?'<div class="figb" id="figB">'+PlayerFig.html(myLook())+'<div class="figl">Loading your gear...</div></div><div class="qs" id="figN" style="margin:8px 0 0;text-align:center"></div>':'<div class="vss">'+statsHTML()+'</div>'),'ipv');
+ if(!gear)return;const box=$('figB'),eq=myLook();box.dataset.k=PlayerFig.key(eq);
  Promise.resolve(RigPlayer.mount(box)).then(p=>{const l=box.querySelector('.figl');if(l)p?l.remove():l.textContent='Your hero could not be loaded. Close this and try again.'});
  PlayerFig.missing(eq).then(m=>{const n=$('figN');if(n&&m.length)n.textContent='Not shown yet: '+m.join(', ')}).catch(()=>{})}
 /* gear changed while the page is open: dress the hero again */
-function figSync(){const b=$('figB');if(b&&b.dataset.k!==PlayerFig.key(H().eq))statsPop('gear')}
+function figSync(){const b=$('figB');if(b&&b.dataset.k!==PlayerFig.key(myLook()))statsPop('gear')}
 {let x0=null,y0=0;ipop.addEventListener('touchstart',e=>{x0=ipop.querySelector('.ipv')?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
  ipop.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))statsPop(dx<0?'stats':'gear')},{passive:true})}
 function guidePop(){openPop('<div class="ix gx" data-pclose="1" role="button" aria-label="Close"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#2a0806" stroke="#d9a947" stroke-width="2.5"/><path d="M14 14L30 30M30 14L14 30" stroke="#ff2a2a" stroke-width="5.5" stroke-linecap="round"/></svg></div><img class="gd" alt="Guide" src="'+IV('inv_guide')+'">','ipg');ipop.classList.add('clear')}
@@ -4226,25 +4226,15 @@ function heroClasses(){
    return'<div class="cc'+(on?' on':'')+'"'+(own.has(k)&&!on?' data-a="clspick" data-k="'+k+'" style="cursor:pointer"':has?'':' style="opacity:.5;filter:grayscale(1)"')+'>'+clsIcon(k)+'<div style="min-width:0;flex:1"><b>'+CLASSES[k].n+'</b><small>'+(has?'Level '+L:'Locked')+'</small>'+'</div></div>'}).join('')+'</div>'
   +(S.classChange?'<button class="qbtn" data-a="cls">🔒 Class Locked</button>':'')}
 /* ---- Profile dropdown menus (Cosmetics + Achievements): bars and rows cut from the mockup art ---- */
-let cosmTop='titles',cosmTopOpen=false,cosmSubOpen=true,cosmSub='',achMenu=false;
-const COSM_TOP=[['interface','Interface'],['looks','Looks'],['titles','Titles']];
-const COSM_SUB={looks:[['colors','Character Colors'],['portrait','Portrait Frames'],['bframes','Banner Frames'],['bemblems','Banner Emblems'],['nameplates','Nameplates'],['markers','Map Markers']],interface:[['health','Health Bars'],['xp','XP Bars'],['notif','Notifications']]};
+let cosmTop='all',cosmTopOpen=false,achMenu=false;
+const COSM_TOP=[['all','Sets'],['tabard','Tabards'],['header','Headers'],['banner','Arena Banners'],['circle','Map Circles'],['dice','Dice'],['titles','Titles'],['later','Coming Soon']];
 const DD_CHEV=d=>'<svg class="ddc'+(d?' '+d:'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ddBar=(act,label,open)=>'<div class="ddbar" data-dd="'+act+'" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'"><span>'+esc(label)+'</span>'+DD_CHEV(open?'up':'')+'</div>';
 const ddRows=(act,list,cur)=>'<div class="ddpanel">'+list.map(r=>'<div class="ddrow'+(r[0]===cur?' cur':'')+'" data-dd="'+act+'" data-v="'+r[0]+'" role="button" tabindex="0"><span>'+esc(r[1])+'</span>'+DD_CHEV('rt')+'</div>').join('')+'</div>';
-function cosmMenu(){
- const topLbl=(COSM_TOP.find(t=>t[0]===cosmTop)||COSM_TOP[2])[1],sub=COSM_SUB[cosmTop];
- let o='<div class="ddwrap">'+ddBar('ctop',topLbl,cosmTopOpen);
- if(cosmTopOpen)o+=ddRows('ctopset',COSM_TOP,cosmTop);
- else if(sub){o+=ddBar('csub',topLbl+' Options',cosmSubOpen);if(cosmSubOpen)o+=ddRows('csubset',sub,cosmSub)}
- return o+'</div>'}
-function cosmStub(){const sub=COSM_SUB[cosmTop]||[],r=sub.find(x=>x[0]===cosmSub);
- return r?'<div class="qcard"><div class="qt"><b>'+esc(r[1])+'</b></div><div class="qs">Nothing here yet. This is coming in a future update.</div></div>':''}
+function cosmMenu(){return'<div class="ddwrap">'+ddBar('ctop',(COSM_TOP.find(t=>t[0]===cosmTop)||COSM_TOP[0])[1],cosmTopOpen)+(cosmTopOpen?ddRows('ctopset',COSM_TOP,cosmTop):'')+'</div>'}
 function ddAct(b){const a=b.dataset.dd,v=b.dataset.v;
  if(a==='ctop')cosmTopOpen=!cosmTopOpen;
- else if(a==='ctopset'){cosmTop=v;cosmTopOpen=false;cosmSub='';cosmSubOpen=true}
- else if(a==='csub')cosmSubOpen=!cosmSubOpen;
- else if(a==='csubset'){cosmSub=v;cosmSubOpen=false}
+ else if(a==='ctopset'){cosmTop=v;cosmTopOpen=false}
  else if(a==='ach')achMenu=!achMenu;
  else if(a==='achset'){achCat=v;achMenu=false}
  else return;
@@ -4252,7 +4242,7 @@ function ddAct(b){const a=b.dataset.dd,v=b.dataset.v;
 inv.addEventListener('click',e=>{const b=e.target.closest('[data-dd]');if(b)ddAct(b)});
 inv.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest&&e.target.closest('[data-dd]');if(b){e.preventDefault();ddAct(b)}});
 function heroCosm(){const own=(S.ach&&S.ach.tt)||{},eq=(S.ach&&S.ach.eq)||'',coming=k=>'<div class="qh" style="margin-top:6px"><span>'+HERO_PH[k][1]+'</span></div><div class="qcard"><div class="qs">'+HERO_PH[k][2]+'</div><div class="qs" style="margin-top:8px;color:#e5c77b"><b>Coming soon</b></div></div>';
- let o=cosmMenu();if(cosmTop!=='titles')return o+cosmStub(); if(!TCAT.length)o+='<div class="qcard"><div class="qs" style="text-align:center">Titles load when you are online.</div></div>';
+ let o=cosmMenu();if(cosmTop==='all')return o+cosmAll();if(cosmTop==='later')return o+'<div class="qcard"><div class="qs" style="text-align:center">Portrait frames, nameplates, map markers, character colors, health bars and XP bars are coming in a later update.</div></div>';if(cosmTop!=='titles')return o+cosmList(cosmTop); if(!TCAT.length)o+='<div class="qcard"><div class="qs" style="text-align:center">Titles load when you are online.</div></div>';
  else for(const g of [...new Set(TCAT.map(t=>t.g))]){const L=TCAT.filter(t=>t.g===g&&own[t.id]);if(!L.length)continue;
   o+='<div class="qh"><span>'+esc(g)+'</span></div>'+L.map(t=>'<div class="qcard tap ttl'+(t.id===eq?' rdy':'')+'" data-tt="'+esc(t.id)+'" role="button" tabindex="0"><div class="qt"><b>'+esc(t.n)+'</b></div></div>').join('')}
  if(TCAT.length&&!TCAT.some(t=>own[t.id]))o+='<div class="qcard"><div class="qs" style="text-align:center">No titles unlocked yet.</div></div>';
@@ -5054,7 +5044,7 @@ function shopUnlocks(){const lo=S.los||LO_BASE,cap=bagCap(),L=lo<LO_MAX,B=cap<BA
   {i:'classes',t:'Class Change',d:'Unlock new classes, alone or in packs.',p:shopOwned().size+' / 12',a:'data-s="cc"',deal:1},
   {i:'equip',t:'Equipment Slots',d:'Save one more gear set. '+lo+' of '+LO_MAX+' owned.',p:L?priceTxt(SHOP_PRICE2.lo):'Max',a:L?'data-s="buy" data-i="lo" data-n="1"':'',off:!L},
   {i:'bag',t:'Backpack Expansion',d:'10 more slots. You have '+cap+' of '+BAG_MAX+'.',p:B?priceTxt(SHOP_PRICE2.bag):'Max',a:B?'data-s="buy" data-i="bag" data-n="1"':'',off:!B},
-  {i:'cosm',t:'Cosmetics',d:'Frames, borders and name colors.',p:'Soon',off:1}])+shBack('home'))}
+  {i:'cosm',t:'Cosmetics',d:'New looks for you. First set: Lost Winds.',p:cosSet('lw').filter(cosOwn).length+' / 5',a:'data-s="cosm"'}])+shBack('home'))}
 function shopCC(){const f=shopLocked(PACKS.fighter.list).length,e=shopLocked(PACKS.explorer.list).length,a=shopLocked().length,R=(k,i,t,d,n,dl)=>({i,t,d:n?d:'You own all of these.',p:n?priceTxt(SHOP_PRICE[k]):'Owned',off:!n,deal:dl,a:n?(k==='single'?'data-s="single"':'data-s="pack" data-p="'+k+'"'):''});
  shPage('armory',shRows(368,204,[R('single','classes','Single Unlock','Pick one class yourself.',a),R('fighter','fighter','Fighter Pack','6 melee classes. '+f+' new for you.',f),R('explorer','explorer','Explorer Pack','6 ranged and support classes. '+e+' new.',e),R('random','random','Random Unlock','One surprise class you do not own.',a),R('mass','mass','Mass Unlock','Every class you do not own yet. '+a+' new.',a,1)])+shBack('unlocks'))}
 const shopPacks=shopCC;   // the packs are on the Classes page now
@@ -5099,9 +5089,49 @@ function buyPack(key){const o=shopOwned();let list;
  if(key==='mass'){list=shopLocked();if(!list.length)return toast('You already own every class.');
   return shopConfirm({iconHtml:sIco('mass'),title:'Mass Unlock?',text:'You will unlock '+(list.length>1?'these '+list.length+' classes':'this class')+':\n'+list.map(k=>noBr(CLASSES[k].n)).join(', '),price:SHOP_PRICE.mass,ok:()=>{const g=shopLocked();if(!g.length)return;shopGrant(g);shopDone('Every class unlocked!',g);shopPacks()}})}}
 sp.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const a=b.dataset.s;
- if(a==='home')return shopHome(true);if(a==='curr')return shopCurr();if(a==='cc')return shopCC();if(a==='shards')return shopSoon('shards','Rift Shards','Shard packs are on the way. For now you earn shards by selling gear, clearing Dark Lairs and Arcane Rifts. Your balance can hold up to 100,000.');if(a==='boost')return shopSoon('boost','Boosts','Short XP, luck and Nature Discovery boosts are coming.');if(a==='gift')return shopSoon('gift','Friend Gift Packs','Send gift packs to your friends once the Friends screen is live.');if(a==='coins')return shopCoins();if(a==='keys')return shopKeys();if(a==='unlocks')return shopUnlocks();if(a==='buy')return shopBuy(b.dataset.i,+b.dataset.n||1);if(a==='single')return shopSingle();if(a==='packs')return shopPacks();
+ if(a==='home')return shopHome(true);if(a==='curr')return shopCurr();if(a==='cc')return shopCC();if(a==='shards')return shopSoon('shards','Rift Shards','Shard packs are on the way. For now you earn shards by selling gear, clearing Dark Lairs and Arcane Rifts. Your balance can hold up to 100,000.');if(a==='boost')return shopSoon('boost','Boosts','Short XP, luck and Nature Discovery boosts are coming.');if(a==='gift')return shopSoon('gift','Friend Gift Packs','Send gift packs to your friends once the Friends screen is live.');if(a==='coins')return shopCoins();if(a==='keys')return shopKeys();if(a==='unlocks')return shopUnlocks();if(a==='cosm')return shopCosm();if(a==='buy')return shopBuy(b.dataset.i,+b.dataset.n||1);if(a==='single')return shopSingle();if(a==='packs')return shopPacks();
  if(a==='rename')return askRename();if(a==='buy1')return buySingle(b.dataset.k);if(a==='pack')return buyPack(b.dataset.p)});
 
+
+/* ---- COSMETICS: looks only, no stats. Same list as COSM in the server index.ts. t = the kind (one of each kind can be worn), s = the set.
+   S.cos = {o:{id:1} owned, e:{kind:id} worn}, kept by the server. Pictures: assets/cosm/<set>_*.webp. To add a set: add it here, in index.ts and in cosApply(). ---- */
+const COSM={lw_tabard:{n:'Lost Winds Tabard',k:'Tabard',t:'tabard',s:'lw',d:'Worn over your armor on the map, in the Arena and on your Hero page.'},lw_header:{n:'Lost Winds Header',k:'Header',t:'header',s:'lw',d:'A green and gold badge and name sign at the top of your screen.'},lw_banner:{n:'Lost Winds Banner',k:'Banner',t:'banner',s:'lw',d:'Your name hangs on this banner when friends see you in the Arena.'},lw_circle:{n:'Lost Winds Map Circle',k:'Map Circle',t:'circle',s:'lw',d:'A slowly turning gold circle under your character on the map.'},lw_dice:{n:'Lost Winds Dice',k:'Dice',t:'dice',s:'lw',d:'A green and gold die for tempting fate.'}};
+const COSM_SETS={lw:{n:'Lost Winds',ttl:'Of the Lost Winds',price:0}},COSM_PRICE={lw_tabard:0,lw_header:0,lw_banner:0,lw_circle:0,lw_dice:0};   // shown prices, 0 = FREE for now (the server holds the real prices)
+const CZI=(k,f)=>'assets/cosm/'+COSM[k].s+'_i_'+COSM[k].t+'.webp?v='+window.__BUILD,cosOwn=k=>!!(S.cos&&S.cos.o&&S.cos.o[k]),cosOn=t=>{const k=S.cos&&S.cos.e&&S.cos.e[t];return k&&COSM[k]&&cosOwn(k)?k:''},cosSet=s=>Object.keys(COSM).filter(k=>COSM[k].s===s);
+const myLook=()=>{const t=cosOn('tabard');return t?{...H().eq,tabard:{cid:t}}:H().eq};   // your gear plus the tabard, for the figure
+let cosK='';
+function cosApply(){const w=t=>{const k=cosOn(t);return k?COSM[k].s:''},h=w('header'),c=w('circle'),d=w('dice'),t=w('tabard'),k=[h,c,d,t].join();if(k===cosK)return;cosK=k;
+ let e=document.getElementById('czCss');if(!e){e=document.createElement('style');e.id='czCss';document.head.appendChild(e)}const u=(s,f)=>'url(assets/cosm/'+s+'_'+f+'.webp?v='+window.__BUILD+')';
+ e.textContent=(h?'.topbar .hbadge{background-image:'+u(h,'badge')+'}.topbar .hplank{background-image:'+u(h,'plank')+'}':'')+(c?'.pl .disc{border:0;background:none;box-shadow:none;left:-32px;bottom:-63px;width:144px;height:144px;border-radius:0;transform:scaleY(.43)}.pl .disc i{position:absolute;inset:0;background:'+u(c,'circle')+' center/100% 100% no-repeat;filter:drop-shadow(0 0 5px #ffd76aaa);animation:czTurn 26s linear infinite}@keyframes czTurn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pl .disc i{animation:none}}.pl .col{opacity:.25}':'')+(d?'.chaosDie{background-image:'+u(d,'die')+'}':'');
+ refreshLook()}
+const cosPrice=s=>{const A=cosSet(s);return Math.ceil(COSM_SETS[s].price*A.filter(k=>!cosOwn(k)).length/A.length)};
+const cosAct=(a,ok)=>act('cosm',a).then(r=>{if(!r)return;cosApply();hud();if(heroSec==='profile')invRender();if(ok)toast(ok)});
+/* Shop > Unlocks > Cosmetics */
+function shopCosm(s){s=COSM_SETS[s]?s:'lw';const A=cosSet(s),own=A.filter(cosOwn).length,all=own===A.length,pos=[[131,622],[387,622],[643,622],[131,992],[387,992],[643,992]],cd=(i,win,t,p,a,off)=>shCard(pos[i][0],pos[i][1],250,{win,t,p,a,off});
+ shPage('workshop',shHead(336,COSM_SETS[s].n+' Set')+shRow(408,{i:'cosm',t:'Full Set',d:all?'You own every piece.':'All 5 pieces and the title.'+(own?' You only pay for the '+(A.length-own)+' you miss.':''),p:all?'Owned':priceTxt(cosPrice(s)),a:all?'':'data-cs="set" data-k="'+s+'"',deal:1,off:all})
+  +A.map((k,i)=>cd(i,'<img class="cz" alt="" src="'+CZI(k)+'">',COSM[k].k,cosOwn(k)?'Owned':priceTxt(COSM_PRICE[k]),'data-cs="one" data-k="'+k+'"',0)).join('')
+  +cd(5,'<img alt="" src="'+SHA('s_q_title')+'">','Title',all?'Owned':'Bonus','data-cs="ttl" data-k="'+s+'"',0)+shBack('unlocks'))}
+const czPic=k=>'<span class="shem"><img alt="" draggable="false" src="'+CZI(k)+'"></span>';
+function cosGot(r){if(!r)return;const g=r.result&&r.result.cos,got=g&&g.got||[];cosApply();hud();const s=got[0]&&COSM[got[0]].s||'lw';shopCosm(s);
+ showModal('shopdone',{iconHtml:got.length===1?czPic(got[0]):sIco('cosm'),title:got.length===1?COSM[got[0]].n:COSM_SETS[s].n+' Set',text:(g&&g.ttl?'Full set! New title: '+g.ttl+'.\n\n':'')+'Find it in Hero, Profile, Cosmetics.',primary:'Wear It Now',onPrimary:()=>{hideModal('shopdone');cosAct(got.length===1?{op:'wear',id:got[0]}:{op:'set',s},'Looking good!')},secondary:'Later',onSecondary:()=>hideModal('shopdone')})}
+sp.addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const k=b.dataset.k,o=b.dataset.cs;
+ if(o==='ttl')return showModal('shopdone',{iconHtml:'<span class="shem big"><img alt="" src="'+SHA('s_q_title')+'"></span>',title:COSM_SETS[k].ttl,text:'A title for your name. It cannot be bought. You get it free when you own all 5 pieces.',primary:'OK',onPrimary:()=>hideModal('shopdone')});
+ if(o==='one'&&cosOwn(k))return showModal('shopdone',{iconHtml:czPic(k),title:COSM[k].n,text:'You own this.\n\n'+COSM[k].d,primary:'Open Cosmetics',onPrimary:()=>{hideModal('shopdone');goCosm(COSM[k].t)},secondary:'Close',onSecondary:()=>hideModal('shopdone')});
+ const p=o==='set'?cosPrice(k):COSM_PRICE[k];
+ showModal('shop',{iconHtml:o==='set'?sIco('cosm'):czPic(k),title:o==='set'?COSM_SETS[k].n+' Set?':COSM[k].n+'?',text:(o==='set'?cosSet(k).filter(x=>!cosOwn(x)).map(x=>COSM[x].k).join(', ')+', and the title "'+COSM_SETS[k].ttl+'".':COSM[k].d)+'\n\nPrice: '+priceTxt(p),primary:p>0?'Buy ('+priceTxt(p)+')':'Get (Free)',onPrimary:()=>{hideModal('shop');act('buy',{item:o==='set'?'cosset':'cos',id:k}).then(cosGot)},secondary:'Cancel',onSecondary:()=>hideModal('shop')})});
+/* Hero > Profile > Cosmetics: picked by kind, with a shortcut per set */
+function goCosm(t){const c=document.querySelector('.nav-item[data-tab="Character"]');if(c)c.click();heroSec='profile';heroSub.profile='cosmetics';cosmTop=t||'all';cosmTopOpen=false;invRender();inv.scrollTop=0}
+{const e=document.createElement('style');e.textContent='.czs{display:flex;gap:6px;margin:10px 0}.czs img{flex:1;min-width:0;width:0;aspect-ratio:1;object-fit:contain;padding:3px;border:1px solid #6b4a1d;border-radius:6px;background:radial-gradient(#4a3a26,#1a120b)}.czs img.no{filter:grayscale(1) brightness(.45)}.czs img.on{border-color:#ffd76a;box-shadow:0 0 7px #ffd76a99}.czr{display:flex;align-items:center;gap:12px}.czr>img{flex:none;width:72px;height:72px;object-fit:contain;padding:3px;box-sizing:border-box;border:1px solid #6b4a1d;border-radius:6px;background:radial-gradient(#4a3a26,#1a120b)}.czr>div{flex:1;min-width:0}.czr .qbtn{width:auto;min-width:84px;margin:0;padding:11px 10px;flex:none}.czb{display:flex;gap:8px}.czb .qbtn{flex:1;margin:0;padding-left:4px;padding-right:4px}';document.head.appendChild(e)}
+{const e=document.createElement('style');e.textContent='.shcard .cw>img.cz{height:104%}';document.head.appendChild(e)}
+function cosmList(t){const L=Object.keys(COSM).filter(k=>COSM[k].t===t),on=cosOn(t);
+ return'<div class="qcard'+(on?'':' rdy')+'"><div class="czr"><div><div class="qt"><b>Default</b></div><div class="qs">The normal look.</div></div><button class="qbtn" data-cz="off" data-k="'+t+'"'+(on?'':' disabled')+'>'+(on?'Use':'In use')+'</button></div></div>'
+  +L.map(k=>{const o=cosOwn(k);return'<div class="qcard'+(on===k?' rdy':'')+'"><div class="czr"><img alt="" src="'+CZI(k)+'"><div><div class="qt"><b>'+COSM[k].n+'</b></div><div class="qs">'+COSM_SETS[COSM[k].s].n+' set</div></div><button class="qbtn" data-cz="'+(!o?'shop':on===k?'off':'wear')+'" data-k="'+(o&&on===k?t:k)+'">'+(!o?'Shop':on===k?'Take off':'Wear')+'</button></div></div>'}).join('')}
+function cosmAll(){return Object.keys(COSM_SETS).map(s=>{const A=cosSet(s),own=A.filter(cosOwn),on=own.filter(k=>cosOn(COSM[k].t)===k);
+  return'<div class="qcard"><div class="qt"><b>'+COSM_SETS[s].n+' Set</b><span>'+own.length+' of '+A.length+'</span></div><div class="czs">'+A.map(k=>'<img alt="'+COSM[k].k+'" class="'+(!cosOwn(k)?'no':on.includes(k)?'on':'')+'" src="'+CZI(k)+'" data-cz="open" data-k="'+COSM[k].t+'" role="button">').join('')+'</div><div class="czb">'+(own.length?'<button class="qbtn" data-cz="set" data-k="'+s+'"'+(on.length===own.length?' disabled':'')+'>Wear set</button>':'')+(on.length?'<button class="qbtn" data-cz="setoff" data-k="'+s+'">Take off</button>':'')+(own.length<A.length?'<button class="qbtn" data-cz="shop" data-k="'+A[0]+'">Shop</button>':'')+'</div></div>'}).join('')
+  +'<div class="qcard"><div class="qs" style="text-align:center">Pick a kind in the menu above to change one piece at a time.</div></div>'}
+inv.addEventListener('click',e=>{const b=e.target.closest('[data-cz]');if(!b||b.disabled)return;const o=b.dataset.cz,k=b.dataset.k;
+ if(o==='shop')return goShop(()=>shopCosm(COSM[k].s));if(o==='open'){cosmTop=k;cosmTopOpen=false;return invRender()}
+ if(o==='wear')return cosAct({op:'wear',id:k});if(o==='off')return cosAct({op:'off',t:k});return cosAct({op:o,s:k},o==='set'?'Looking good!':'')});
 
 /* ---- Character Rename: confirm popup -> rename window. Cancel/No just closes and leaves you where you were. ---- */
 const rn=document.createElement('div');rn.style.cssText='position:absolute;inset:0;z-index:890;display:none;overflow-y:auto;padding:14px 12px 24px;background:#0b0a08;color:#ead8ac';panel.parentNode.appendChild(rn);
