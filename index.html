@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.064';window.__BUILD=B;
+(function(){var B='2.065';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1359,7 +1359,7 @@ const DHOARD={atk:2,max:25};
 CAT.dawnblight_ring=Object.freeze({id:'dawnblight_ring',name:'The Dawnblight Ring',type:'ring',rarity:'unique',...baseStat('ring','legendary'),atk:50,color:'#ffd34a',unique:true,desc:'A cracked sunrise, held shut by dragon claws.',sp:{k:'hoard',n:'Dragon’s Hoard',t:'Beat a Dark Lair while wearing it: +2 Attack for good, up to +50.'}});
 CAT.velvet_claws=Object.freeze({id:'velvet_claws',name:'Velvet Claws',type:'hands',rarity:'unique',atk:90,def:60,hp:0,color:'#ffd34a',unique:true,desc:'Soft until they are not.',sp:{k:'nine',n:'Nine Lives',t:'Once a day, a killing blow leaves you at 1 HP. Not in the Arena.'}});
 // TITAN'S HORN: for finding Titan Ulfur at all 10 places. Works from the bag too, can never be dismantled (keep). Once a day, in any fight outside the Arena, he shows up. It never fails.
-CAT.titans_horn=Object.freeze({id:'titans_horn',name:'Titan’s Horn',type:'amulet',rarity:'unique',...baseStat('amulet','legendary'),color:'#ffd34a',unique:true,keep:true,desc:'You call. He shows up.',sp:{k:'horn',n:'He Always Shows Up',t:'Once a day, blow the horn in a fight and Titan comes to help. Works from your bag too. Not in the Arena.'}});Object.freeze(CAT);
+CAT.titans_horn=Object.freeze({id:'titans_horn',name:'Ulfur’s Promise',type:'amulet',rarity:'unique',...baseStat('amulet','legendary'),color:'#ffd34a',unique:true,keep:true,desc:'You call. He shows up.',sp:{k:'horn',n:'He Always Shows Up',t:'Once a day, blow the horn in a fight and Titan comes to help. Works from your bag too. Not in the Arena.'}});Object.freeze(CAT);
 const hoardN=it=>it&&CAT[it.cid]&&CAT[it.cid].sp&&CAT[it.cid].sp.k==='hoard'?Math.max(0,Math.min(DHOARD.max,Math.floor(+it.hoard)||0)):0,itAtk=it=>(CAT[it.cid].atk||0)+hoardN(it)*DHOARD.atk;   // built-in Attack of one item, the hoard included
    // same as index.ts
 const attrCount=r=>ATTR_COUNT[r]||1;
@@ -2998,7 +2998,7 @@ const uqPic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.on
 let hornS=0;
 const hornTap=()=>{if(hornS===1)ccOp('horn');else toast('Titan was already here today. Call him again tomorrow.')};
 function hornDraw(m){let b=cb.querySelector(':scope>.hornb');const on=hornS>0&&!!m.panel;if(!on){if(b)b.remove();return}
- if(!b){b=document.createElement('button');b.onclick=hornTap;b.setAttribute('aria-label','Blow Titan’s Horn');cb.appendChild(b);HornFx.warm()}b.className='hornb '+(hornS===1?'on':'off')}
+ if(!b){b=document.createElement('button');b.onclick=hornTap;b.setAttribute('aria-label','Call Titan');cb.appendChild(b);HornFx.warm()}b.className='hornb '+(hornS===1?'on':'off')}
 function hornFallen(){if(hornS!==1)return;const d=document.createElement('button');d.className='hornr';d.style.top='89%';d.innerHTML='<span class="hornb on"></span>Call Titan';d.onclick=hornTap;$('ccF').firstChild.appendChild(d);HornFx.warm()}
 /* Titan walks in from the left, does his part and leaves. play(kind, beat): beat() runs at the moment he strikes, heals or lifts you up. R = his drawings: x, y, width, height, and the offset from his feet. */
 const HornFx=(()=>{const R={d1:[0,0,446,497,-11,-493],d2:[448,0,460,509,-6,-506],g0:[910,0,340,576,-9,-573],a3:[1252,0,518,574,-110,-571],t3:[1772,0,797,597,-4,-594],a2:[2571,0,507,556,-85,-553],y2:[3080,0,496,424,-35,-420],t1:[3578,0,385,505,-5,-502]};const SAY='You called?\nI told you I’d be here.',D=1300;let P=null;   // SAY = his words, chosen by the owner. D = how long he stands and speaks before he acts
