@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><script>try{var __s=JSON.parse(localStorage.getItem('tp_settings_v1')||'{}'),__r=document.documentElement.classList;if(__s.bigtext)__r.add('bigtext');if(__s.hc)__r.add('hc');if(__s.rm)__r.add('rm');if(__s.fx==='low')__r.add('fx-low');if(__s.fx==='off')__r.add('fx-off')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>TITAN'S PATH — 3D Map Prototype</title>
 <script>
 /* Build stamp + cache self-heal: if an older copy was cached by the service worker, clear it once and reload. */
-(function(){var B='2.075';window.__BUILD=B;
+(function(){var B='2.076';window.__BUILD=B;
 try{if(localStorage.getItem('tp_build')!==B){localStorage.setItem('tp_build',B);
  var jobs=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));
@@ -1189,7 +1189,7 @@ function uaEnd(v){const f=uaDone;uaDone=null;UASK.classList.remove('open');UASK.
 const uaPic=t=>/Arena/.test(t)?'arena':/password/i.test(t)?'lock':/[Cc]lear this loadout|cached|settings|Remove|Delete|Abandon|Are you sure|Sign out/.test(t)?'warn':/friend/i.test(t)?'letter':'gear';
 function uiAsk(o){if(uaDone)uaEnd(uaNo);const I=o.input;uaNo=I?null:false;
  return new Promise(res=>{uaDone=res;
-  UASK.innerHTML='<div class="modal-card shpop"><div class="m-icon">'+popPic(o.pic||uaPic(o.title))+'</div><h2>'+esc(o.title)+'</h2>'+(o.desc||o.note?'<p>'+esc([o.desc,o.note].filter(Boolean).join('\n'))+'</p>':'')+(I?'<input class="uin" autocomplete="off">':'')+'<button class="m-btn uok" type="button">'+esc(o.ok||(I?'Save':'Yes'))+'</button><button class="m-btn ghost uno" type="button">Cancel</button></div>';UASK.classList.add('open');
+  UASK.innerHTML='<div class="modal-card shpop"><div class="m-icon">'+popPic(o.pic||uaPic(o.title))+'</div><h2>'+esc(o.title)+'</h2>'+(o.desc||o.note?'<p>'+esc([o.desc,o.note].filter(Boolean).join('\n'))+'</p>':'')+(I?'<input class="uin" autocomplete="off">':'')+'<button class="m-btn uok" type="button">'+esc(o.ok||(I?'Save':'Yes'))+'</button><button class="m-btn ghost uno" type="button">'+esc(o.no||'Cancel')+'</button></div>';UASK.classList.add('open');
   if(!I)return;const n=UASK.querySelector('.uin');n.type=I.type||'text';if(I.max)n.maxLength=I.max;n.value=I.value||'';n.readOnly=!!I.ro;n.setAttribute('aria-label',o.title);n.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')uaEnd(n.value)};n.focus();n.select()})}
 let uaNo=false;
 UASK.addEventListener('click',e=>{e.stopPropagation();if(e.target===UASK||e.target.closest('.uno'))return uaEnd(uaNo);
@@ -3467,10 +3467,10 @@ const PTIC=k=>'<img class="pt-ic" alt="" src="assets/profile/ptic_'+k+'.webp?v='
 const HERO_PH={friends:['👥','Friends','Add friends with a friend code, see their class and level, and send gifts each day.'],mail:['✉️','Mailbox','Rewards, compensation and announcements from the realm will arrive here.'],titles:['📛','Titles','Titles you earn will appear here.'],flairs:['✨','Flairs','Flairs you unlock will appear here.'],scores:['🏆','Scores','Compare chests opened, Dark Lairs cleared, Nature Discoveries, Rifts closed, distance walked, Mimics defeated and Chaos rolls with your friends.']};
 
 function heroTabs(){
- const u=MAILS.filter(x=>!x.read).length+fbN(),ar=achReady();
+ const u=MAILS.filter(x=>!x.read).length+fbN()+achMail(),ar=0;
  const TOP=[['character','Inventory',0],['social','Social',u],['profile','Profile',ar]];
  const SUB={character:[['potions','Potions',0],['gear','Gear',0],['loadouts','Loadouts',0]],social:[['friends','Friends',fbN()],['mail','Mailbox',u],['scores','Scores',0]],profile:[['classes','Classes',0],['achievements','Achievements',ar],['cosmetics','Cosmetics',0]]};
- const dot=b=>b?'<i style="position:absolute;top:5px;right:6px;min-width:16px;padding:0 4px;border-radius:8px;background:#e5c77b;color:#241a0c;font:700 10px/16px Arial,sans-serif;font-style:normal">'+b+'</i>':'';
+ const dot=b=>b?'<i style="position:absolute;top:-7px;right:-3px;width:27px;height:27px;background:'+RMU('seal')+' center/100% 100% no-repeat"></i>':'';
  const btn=(at,k,n,b,on,sm)=>'<div class="qtab'+(on?' on':'')+'" '+at+'="'+k+'" style="position:relative;white-space:nowrap'+(sm?';padding:9px 2px;font-size:12.5px':'')+'">'+n+dot(b)+'</div>';
  return'<div style="position:sticky;top:-10px;z-index:5;padding:12px 0 8px;margin:-10px 0 4px;background:linear-gradient(#0b0a08 88%,#0b0a0800)">'+(heroSec==='character'?'<div class="ihdr"><div class="ih-hero" data-hback="1" role="button" aria-label="Back to Hero"><img alt="Hero" src="'+IV('inv_hdr_hero')+'"></div><div class="ih-title"><img alt="Inventory" src="'+IV('inv_hdr_title')+'"></div><div class="ih-rar" data-guide="1" role="button" aria-label="Guide"><img alt="" src="'+IV('inv_hdr_guide')+'"></div></div>':'<div style="display:flex;align-items:center;gap:10px;margin:0 0 8px"><button data-hback="1" style="padding:9px 14px;border-radius:5px;border:1px solid #77552b;background:linear-gradient(145deg,#34291b,#0b0b09);color:#cdb98a;font:700 13px Georgia,serif;cursor:pointer">← Hero</button><b style="font:700 16px Georgia,serif;color:#e5c77b">'+({character:'Inventory',social:'Social',profile:'Profile'}[heroSec])+'</b></div>')+(heroSec==='character'?'<div class="itabs">'+['equipped','backpack','loadouts'].map(t=>{const on=(['backpack','loadouts'].includes(heroSub.character)?heroSub.character:'equipped')===t;return'<div class="itab'+(on?' on':'')+'" data-hsub="'+t+'"><img alt="'+t+'" src="'+IV('inv_tab_'+t+(on?'_on':''))+'"></div>'}).join('')+'</div></div>':heroSec==='profile'?'<div class="ptabs">'+SUB.profile.map(t=>{const on=t[0]===heroSub.profile;return'<div class="ptab'+(on?' on':'')+'" data-hsub="'+t[0]+'"><img alt="" src="assets/profile/ptab_'+(on?'on':'off')+'.webp?v='+window.__BUILD+'"><span class="pt-in">'+PTIC(t[0])+'<b>'+t[1]+'</b></span>'+(t[2]?'<i class="pbdg">'+t[2]+'</i>':'')+'</div>'}).join('')+'</div></div>':'<div class="qtabs">'+SUB[heroSec].map(t=>btn('data-hsub',t[0],t[1],t[2],t[0]===heroSub[heroSec],0)).join('')+'</div></div>')}
 function heroLoadouts(){const L=loList(),n=S.los||LO_BASE,wear=new Set(Object.values(H().eq).filter(Boolean).map(x=>x.uid));
@@ -4309,7 +4309,7 @@ function floraBook(){const B=window.__BUILD,v=cxView,X=n=>(n/10.24).toFixed(3)+'
   o+=lst([140,500,906,1272],st('common')+cm.map(ban).join('')+st('rare')+rr.map(ban).join(''))+nav}
  return'<div class="cxwrap"><div class="cxbox" style="background-image:url('+FA+bg+'?v='+B+')">'+o+'</div><div class="cxfill" style="background-image:url(assets/codex/codex_wood.webp?v='+B+')"></div></div>'}
 function codexPage(){return cxView.v==='main'?codexMain():cxView.v==='leg'?legShelf():cxView.v==='flora'?floraPage():(cxView.v==='flcov'||cxView.v==='flreg')?floraBook():bestPage()}
-function heroHub(){const u=MAILS.filter(x=>!x.read).length+fbN(),ar=achReady();
+function heroHub(){const u=MAILS.filter(x=>!x.read).length+fbN()+achMail(),ar=0;
  const bt=(k,lbl,n,k2)=>{const wd={"inventory": 77.83, "social": 78.82, "hero": 65.16, "profile": 79.3}[k2],dx={"inventory": 0.24, "social": 0.07, "hero": -0.06, "profile": -0.13}[k2];
   const off=false;
   return'<div class="hhb"'+(off?'':' data-hs="'+(k==='profile'?'codex':k)+'" role="button"')+' aria-label="'+lbl+'" style="width:'+wd+'cqw;left:'+dx+'cqw'+(off?';cursor:default;pointer-events:none':'')+'"><img class="hhi" alt="'+lbl+'" draggable="false" src="assets/hero/hub_'+k2+'.webp?v='+window.__BUILD+'" style="width:100%">'+(n?'<i class="hhbd">'+n+'</i>':'')+'</div>'};
@@ -4400,35 +4400,14 @@ function achList(id){if(!ACH_DD.has(id))return '';
  if(id==='slm'){const f=(S.ach&&S.ach.f)||{};return h+achListRows(SLM_LOCS_UI.map(x=>[!!f[x[0]],x[1]]),2)}
  if(id==='tales')return h+achListRows(TALES.map(x=>[x[2](),x[1]]),1);
  const c=achC();return h+achListRows(ACH_CHAMPS_UI.map(x=>[c[x[0]]>0,x[1]]),1)}
-function heroAch(){
- const done=ACH.reduce((n,d)=>n+achTier(d),0),all=ACH.reduce((n,d)=>n+d.t.length,0),rdy=achReady();
- let o='';
-  const CATS=['General','Collections','Combat','Arena','Questlines'],cats=['All'].concat(CATS);
- o+='<div class="ddwrap">'+ddBar('ach',achCat==='All'?'All Categories':achCat,achMenu)+(achMenu?ddRows('achset',cats.map(c=>[c,c==='All'?'All Categories':c]),achCat):'')+'</div>';
- let cat='',shown=0;
- ACH.slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)).forEach(d=>{
-  if(achCat!=='All'&&d.cat!==achCat)return;shown++;
-  if(d.cat!==cat){cat=d.cat;o+='<div class="qh ah"><span>'+cat+'</span></div>'}
-  const t=achTier(d),fin=t>=d.t.length,v=achVal(d),goal=fin?d.t[d.t.length-1]:d.t[t],ready=achOk(d);
-  const fmt=x=>d.mi?(Math.round(x*10)/10).toLocaleString():Math.floor(x).toLocaleString();
-  const pips=d.t.map((_,i)=>'<i'+(i<t?'':' class="off"')+'></i>').join('');
-  const rw=d.rw?d.rw[Math.min(t,d.rw.length-1)]:ACH_RW[Math.min(t,3)];
-  o+='<div class="qcard ach'+(ready?' rdy':'')+(fin?' done':'')+'"'+(ACH_DD.has(d.id)?' data-ax="'+d.id+'" role="button" tabindex="0" style="cursor:pointer"':'')+'>'
-   +(ACH_SH[d.id]?'<div class="ach-em" style="background-image:url(assets/achv/ach_shield_'+ACH_SH[d.id]+'.webp?v='+window.__BUILD+')"></div>':'<div class="ach-em"><span>'+d.ic+'</span></div>')
-   +'<div class="ach-main"><div class="ach-top"><b>'+d.n+(t&&d.t.length>1?' · '+ROMAN[t-1]:'')+'</b><span class="ach-pips">'+pips+'</span></div>'
-   +'<div class="ach-d">'+d.d+'</div>'
-   +'<div class="qbar"><i style="width:'+Math.round(100*Math.min(1,v/goal))+'%"></i></div>'
-   +'<div class="ach-r">'+(fin?'Complete ✔':fmt(Math.min(v,goal))+' / '+fmt(goal)+' · Reward: '+Math.max(1,Math.round(rw.xp*lvlScale()))+' XP'+(rw.x||'')+(rw.ttl?' + Title: '+(TTL[rw.ttl]||(rw.ttl==='teller'?'The Storyteller':'a new title')):''))+'</div></div>'
-   +(ACH_DD.has(d.id)?'<div class="ach-x">'+achList(d.id)+'</div>':'')+(ready?'<button class="qbtn" data-ac="'+d.id+'">Claim '+d.n+(d.t.length>1?' '+ROMAN[t]:'')+'</button>':'')+'</div>'});
- if(!shown)o+='<div class="qcard"><div class="qs" style="text-align:center">'+(achCat==='Questlines'?'Questline achievements are coming soon.':'No achievements match this filter.')+'</div></div>';
- return o}
+
 function askTitle(b){const id=b.dataset.tt,rm=!!(S.ach&&S.ach.eq===id),nm=TTL[id]||'this title';
  showModal('title',{title:rm?'Remove title?':'Equip title?',text:rm?'Remove "'+nm+'"?\n\nNo title will show under your name.':'Equip "'+nm+'"?\n\nIt will show under your name, in the Arena and to your friends.',color:'#e5c77b',primary:rm?'Yes, remove':'Yes, equip',
   onPrimary:()=>{hideModal('title');act('ach',{op:'title',id:rm?'':id}).then(()=>{try{invRender()}catch(x){}hud()})},secondary:'No',onSecondary:()=>hideModal('title')})}
 inv.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(b)askTitle(b)});
 inv.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const b=e.target.closest&&e.target.closest('[data-tt]');if(b&&b.getAttribute('role')==='button'){e.preventDefault();askTitle(b)}});
 inv.addEventListener('change',e=>{if(e.target&&e.target.id==='achCat'){achCat=e.target.value;invRender()}});
-function achSlmToggle(id){const par=inv.parentElement,a=par?par.scrollTop:0,b=inv.scrollTop;achX[id]=!achX[id];invRender();if(par)par.scrollTop=a;inv.scrollTop=b}
+
 inv.addEventListener('click',e=>{const c=e.target.closest('[data-ax]');if(c&&!e.target.closest('button'))achSlmToggle(c.dataset.ax)});
 inv.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest&&e.target.closest('[data-ax]');if(c&&e.target===c){e.preventDefault();achSlmToggle(c.dataset.ax)}});
 inv.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(!b)return;b.disabled=true;
@@ -4565,12 +4544,7 @@ rp.addEventListener('click',async e=>{if(e.target===rp){rp.style.display='none';
   rp.style.display='none';toast('Report sent. Thank you.')}});
 let mailState='idle',mailOpenId=null;
 const mailD=t=>{try{return new Date(t).toLocaleDateString()}catch(x){return''}};
-function heroMail(){
- if(mailState==='loading')return'<div class="qcard"><div class="qs">Loading…</div></div>';
- if(mailState==='error')return'<div class="qcard"><div class="qs">Could not load mail.</div><button class="qbtn" data-hm="reload">Try again</button></div>';
- const m=mailOpenId!=null?MAILS.find(x=>String(x.id)===String(mailOpenId)):null;
- if(m)return'<div class="qcard"><div class="qt"><b>'+esc(m.title)+'</b><span>'+esc(mailD(m.created_at))+'</span></div><div class="qs" style="white-space:pre-wrap;font-size:13px;line-height:1.45;margin-top:6px">'+esc(m.body)+'</div><button class="qbtn" data-hm="del" data-id="'+esc(m.id)+'" style="border-color:#ff5a4d;background:linear-gradient(180deg,#6a1f1a,#2c0f0c)">Delete</button></div><div class="qcard"><button class="qbtn" data-hm="list" style="margin-top:0">← Inbox</button></div>';
- return fbRows()+(MAILS.length||fbN()?MAILS.map(m=>'<div class="qcard"><button class="qbtn" data-hm="open" data-id="'+esc(m.id)+'" style="margin-top:0;text-align:left;'+(m.read?'opacity:.75':'')+'">'+(m.read?'':'● ')+esc(m.title)+'<span style="float:right;font:10px Arial,sans-serif;color:#c8b894">'+esc(mailD(m.created_at))+'</span></button></div>').join(''):'<div class="qcard"><div class="qs" style="font-size:13px;line-height:1.5;font-style:italic">A tiny goblin emerges from the mailbox, looks you dead in the eyes, and whispers, &quot;Skill Issue.&quot; Then vanishes.</div></div>')}
+
 async function heroMailLoad(){mailState='loading';mailOpenId=null;invRender();const r=await supCall('mail_list');if(!r||r.error||!r.mail){mailState='error'}else{MAILS=r.mail;fbSet(r.friends);mailState='ok';mailDot()}if(heroSec==='social'&&heroSub.social==='mail')invRender()}
 inv.addEventListener('click',async e=>{const b=e.target.closest('[data-hm]');if(!b)return;const a=b.dataset.hm;
  if(a==='reload')return heroMailLoad();
@@ -4680,9 +4654,17 @@ let updBusy=false;async function liveBuild(){const c=new AbortController(),t=set
  const rd=r.body.getReader(),d=new TextDecoder();let x='',m=null;while(x.length<65536&&!m){const{done,value}=await rd.read();if(done)break;x+=d.decode(value,{stream:true});m=/var B='([0-9]+\.[0-9]+)'/.exec(x)}rd.cancel().catch(()=>{});return m?parseFloat(m[1]):0}catch(e){return 0}finally{clearTimeout(t)}}
 async function updCheck(){if(updBusy)return;updBusy=true;toast('Checking for updates…');const v=await liveBuild(),me=parseFloat(window.__BUILD);
  if(!v){updBusy=false;return toast('Could not check. Look at your connection and try again.')}
- if(v<=me){updBusy=false;return toast('You’re up to date! Build '+window.__BUILD+'.')}
+ if(v<=me){updBusy=false;if(await uiAsk({title:'You’re Up to Date!',desc:'Build '+window.__BUILD,note:'Is the game acting strange? Reload it fresh. Your progress is safe.',ok:'Reload',no:'Close'}))hardReload();return}
  toast('New version found! Updating to '+v.toFixed(3)+'…');setTimeout(hardReload,1400)}
 function hardReload(){const jobs=[];try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(r=>Promise.all(r.map(x=>x.unregister()))))}catch(e){}try{if(window.caches&&caches.keys)jobs.push(caches.keys().then(k=>Promise.all(k.map(n=>caches.delete(n)))))}catch(e){}Promise.all(jobs).catch(()=>{}).then(()=>location.replace(location.pathname+'?u='+Date.now()))}
+// Automatic updates: on every start, and every time the app is opened again, look for a newer build and load it. Never in the middle of something: only when the plain map (or the sign-in page, with nobody typing) is showing.
+let autoT=0,autoW=0;const autoFree=early=>{const a=document.activeElement;if(document.hidden||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;if(early)return true;
+ return (modalKind==='lost'||!document.querySelector('.modal.open'))&&[.35,.5,.65].every(y=>{const e=document.elementFromPoint(innerWidth/2,innerHeight*y);return e&&e.closest('#map,#auth,#modal')})};
+async function autoUpd(first){if(updBusy||Date.now()-autoT<6e4)return;autoT=Date.now();const t0=Date.now(),v=await liveBuild();if(!(v>parseFloat(window.__BUILD)))return;
+ try{if(sessionStorage.getItem('tp_auto')===String(v))return}catch(e){}   // one try for each new build, so a slow server can never make a reload loop
+ clearInterval(autoW);const go=()=>{clearInterval(autoW);try{sessionStorage.setItem('tp_auto',String(v))}catch(e){}toast('Updating to the newest version…');setTimeout(hardReload,900)};
+ if(autoFree(first&&Date.now()-t0<6000))return go();autoW=setInterval(()=>{if(autoFree())go()},3000)}
+autoUpd(true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoUpd()});addEventListener('pageshow',e=>{if(e.persisted)autoUpd()});
 function resetSettings(){SET={...SET_DEF,rm:sysReduced()};setSave();applySettings();toast('Settings reset to default.');if(DEV!==undefined)devApply()}
 
 /* ================= DEVELOPER MODE ================= */
@@ -4946,7 +4928,7 @@ const rmOf=k=>k==='help'||k==='account'?k:'settings';
 const rmStrip=h=>h.replace(/^<div class="bkttl"[^>]*>.*?<\/div>/,'').replace(/<div class="bkcol( bkscroll)?">/,'<div class="bkcol">').replace(/<div class="bknote">.*$/,'');
 function openBook(k){const F={settings:()=>['audio','video','access','notif','dev'].map(x=>rmRow(x,RM_T[x])).join('')+'<p class="rp">Settings are saved on this device only. They will not follow you to another phone or browser.</p>',
   help:()=>rmHd('Support')+rmRow('sup_new','Contact Support')+rmRow('sup_list','My Tickets','<span class="bkbadge" id="bkTk"></span>')+rmHd('Help')+rmRow('sup_faq','How to Play & FAQ')+rmRow('upd','Check for Updates')+rmHd('Safety')+'<div class="rr inf">Play aware of your surroundings. Never enter roads, private property or unsafe places to reach a marker. Do not play while driving. Stop and take a break if you are tired.</div>',
-  account:()=>'<div class="rr inf"><em>Email</em> <span id="bkEmail">…</span><br><em>Build</em> <span id="bkBuild">'+esc(String(window.__BUILD||'?'))+'</span></div>'+rmRow('pass','Change Password')+rmRow('cc','Clear Cache & Reload')+rmRow('out','Sign Out')+rmHd('Careful')+rmRow('del','Delete Account'),
+  account:()=>'<div class="rr inf"><em>Email</em> <span id="bkEmail">…</span><br><em>Build</em> <span id="bkBuild">'+esc(String(window.__BUILD||'?'))+'</span></div>'+rmRow('pass','Change Password')+rmRow('out','Sign Out')+rmHd('Careful')+rmRow('del','Delete Account'),
   audio:()=>rmStrip(bkAudioHtml()),video:()=>rmStrip(bkVideoHtml()),access:()=>rmStrip(bkAccessHtml()),dev:()=>rmStrip(bkDevHtml()),notif:()=>'<p class="rp">Notifications are coming in a later update.</p>'};
  $('bkPop').innerHTML=rmRoom(rmOf(k),'<div class="rmt'+(RM_T[k].length>11?' s':'')+'">'+RM_T[k]+'</div><div class="rmb">'+F[k]()+'</div>','<button type="button" class="bk" data-bk="back" aria-label="Back" style="background-image:'+RMU('nav_back')+'"></button>','rr-'+rmOf(k));
  $('bkModal').classList.add('open','room');window.__bkCur=k;
@@ -4959,7 +4941,7 @@ document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=
 function menuHome(){mp.classList.add('arfull');mp.innerHTML=rmRoom('menu','<i class="rmfire"></i>'+RM_KEYS.map(z=>'<button class="rmk" data-m="'+z[0]+'" aria-label="'+z[1]+'" style="'+RMP(z[2],z[3],z[4],z[5])+'">'+(z[0]==='profile'?'<i class="mnbd" id="mnProfBadge" style="display:none"></i>':'')+'</button>').join(''));mailDot();mailBadge()}
 function menuSub(title,body){mp.classList.add('arfull');mp.innerHTML=rmRoom('help','<div class="rmt'+(title.length>14?' s':'')+'">'+title+'</div><div class="rmb rmold">'+body+'</div>','<button type="button" class="bk" data-m="home" aria-label="Back" style="background-image:'+RMU('nav_back')+'"></button>','rr-help')}
 /* Profile: three rooms upstairs */
-function profBook(o,sub){const T=[['classes','classes',0],['achievements','trophies',achReady()],['cosmetics','wardrobe',0]],cur=T.find(t=>t[0]===sub)||T[0];
+function profBook(o,sub){const T=[['classes','classes',0],['achievements','trophies',0],['cosmetics','wardrobe',0]],cur=T.find(t=>t[0]===sub)||T[0];
  return rmRoom(cur[1],'<div class="rmb pb-body">'+o+'</div>','<button type="button" class="bk" data-hback="1" aria-label="Back" style="background-image:'+RMU('nav_back')+'"></button>'+T.map(t=>'<button type="button" class="'+(t===cur?'on':'')+'" data-hsub="'+t[0]+'" aria-label="'+t[0]+'"  style="background-image:'+RMU('nav_'+t[1])+'">'+(t[2]?'<u>'+t[2]+'</u>':'')+'</button>').join(''),'rm-'+cur[1])}
 (()=>{const P='.rmx .pb-body',e=document.createElement('style');e.textContent=P+'{left:6%;right:6%}'
  +P+' .qh{color:#ffd98a;text-shadow:0 2px 4px #000;font:700 5.2cqw/1 BriSC,Georgia,serif;margin:2.6cqw 0 1.4cqw}'+P+' .qh::before,'+P+' .qh::after{background:linear-gradient(90deg,transparent,#c9a25a)}'+P+' .qh::after{background:linear-gradient(270deg,transparent,#c9a25a)}'
@@ -5112,18 +5094,63 @@ function supFaq(){
  const Q=[['My location is not updating','Allow location access for your browser, turn on precise location, and move to a spot with a clear view of the sky. Then reload the game.'],
   ['How do quests work?','Daily, weekly and monthly quests refresh on a schedule. Finish quests to fill the milestone bar for bonus XP and potions.'],
   ['My hero was downed in a fight','A Resurrect Potion revives you at half health. You also recover health over time. Resurrect Potions come from weekly and monthly milestones.'],
-  ['It says a new version is available','Reload the page. If it keeps showing, go to Menu, Help, then Check for Updates. If that does not fix it, use Clear Cache and Reload in Account Management.'],
+  ['It says a new version is available','Reload the page. If it keeps showing, go to Menu, Help, then Check for Updates. That also loads the game fresh if something looks wrong.'],
   ['I lost my progress','Progress is saved to your account. Make sure you are signed in with the same email you used before. If it is still missing, send us a ticket.'],
   ['How do I delete my account?','Menu, Account Management, Delete account. This permanently erases your character and any support tickets.']];
  menuSub('How to Play &amp; FAQ',Q.map(q=>'<div class="qcard"><details><summary style="cursor:pointer;font:700 13px Georgia,serif;color:#f2d795">'+q[0]+'</summary><div class="qs" style="margin-top:8px">'+q[1]+'</div></details></div>').join('')+'<div class="qcard"><div class="qs">Still stuck?</div><button class="qbtn" data-m="sup_new">Contact Support</button></div>')}
 
 
 /* ---------- Menu > Mail (text only) ---------- */
+/* ================= REWARD MAIL: every finished achievement tier waits as a letter in Hero > Social > Mailbox. Open it, Claim, then Delete. =================
+   The waiting letters come straight from S.ach (so none can get lost, on any phone); letters that were claimed are kept on this phone until they are deleted. */
+const achMail=()=>ACH.filter(achOk).length;
+const rmKey=()=>{let u='';try{u=realmCloud.uid()||''}catch(e){}return'tp_rmail_'+u},rmDone=()=>{try{return JSON.parse(localStorage.getItem(rmKey()))||[]}catch(e){return[]}},rmSave=l=>{try{localStorage.setItem(rmKey(),JSON.stringify(l.slice(0,30)))}catch(e){}};
+const achName=(d,i)=>d.n+(d.t.length>1?' '+ROMAN[i]:'');
+function achPrize(d,i){const rw=d.rw?d.rw[Math.min(i,d.rw.length-1)]:ACH_RW[Math.min(i,3)],L=[Math.max(1,Math.round(rw.xp*lvlScale())).toLocaleString()+' XP'];String(rw.x||'').split(' + ').forEach(x=>{if(x.trim())L.push(x.trim())});if(rw.ttl)L.push('Title: '+(TTL[rw.ttl]||(rw.ttl==='teller'?'The Storyteller':'a new title')));return L}
+const mlRow=(at,t,sub,o)=>'<button type="button" class="mlr'+(o.old?' old':'')+'" '+at+'><i class="re" style="background-position:'+(o.ic||'100% 66.6667%')+'"></i><span><b>'+t+'</b><small>'+sub+'</small></span>'+(o.seal?'<u></u>':'')+'</button>';
+const mlBtn=(at,t,c)=>'<button type="button" class="mlb'+(c?' '+c:'')+'" '+at+'>'+t+'</button>';
+function heroMail(){const id=String(mailOpenId==null?'':mailOpenId),letter=(t,when,body,prize,btns)=>'<div class="mll"><h4>'+t+'</h4>'+(when?'<small>'+when+'</small>':'')+'<p>'+body+'</p>'+(prize?'<div class="mlp">'+prize.map(x=>'<div>'+esc(x)+'</div>').join('')+'</div>':'')+'</div>'+btns;
+ if(id.startsWith('a:')){const d=ACH.find(x=>x.id===id.slice(2));if(d&&achOk(d)){const i=achTier(d);return letter(esc(achName(d,i)),'','Well done, '+esc(S.name||'Adventurer')+'!<br>'+esc(d.d)+(d.t.length>1?': '+d.t[i].toLocaleString():'')+'.',achPrize(d,i),mlBtn('data-ml="claim" data-id="'+esc(d.id)+'"','Claim','go')+mlBtn('data-ml="list"','Back'))}}
+ if(id.startsWith('c:')){const c=rmDone().find(x=>x.id===id);if(c)return letter(esc(c.title),'Claimed','These rewards are yours.',c.lines,mlBtn('data-ml="del" data-id="'+esc(c.id)+'"','Delete','red')+mlBtn('data-ml="list"','Back'))}
+ const m=mailOpenId!=null?MAILS.find(x=>String(x.id)===id):null;if(m)return letter(esc(m.title),esc(mailD(m.created_at)),esc(m.body).replace(/\n/g,'<br>'),null,mlBtn('data-hm="del" data-id="'+esc(m.id)+'"','Delete','red')+mlBtn('data-hm="list"','Back'));
+ const R=ACH.filter(achOk),C=rmDone();let o='';
+ if(R.length>1)o+=mlBtn('data-ml="all"','Claim All','go');
+ o+=R.map(d=>mlRow('data-ml="open" data-id="a:'+esc(d.id)+'"',esc(achName(d,achTier(d))),'Your reward is here',{seal:1})).join('');
+ if(FB.req)o+=mlRow('data-fb="req"',FB.req+' friend request'+(FB.req>1?'s':''),'Tap to answer',{seal:1,ic:'100% 0'});
+ if(FB.gifts)o+=mlRow('data-fb="gift"',FB.gifts+' gift'+(FB.gifts>1?'s':'')+' from friends','Tap to open',{seal:1,ic:'0 100%'});
+ o+=MAILS.map(m=>mlRow('data-hm="open" data-id="'+esc(m.id)+'"',esc(m.title),esc(mailD(m.created_at)),{seal:!m.read,old:m.read})).join('');
+ o+=C.map(c=>mlRow('data-ml="open" data-id="'+esc(c.id)+'"',esc(c.title),'Claimed',{old:1})).join('');
+ if(C.length>1)o+=mlBtn('data-ml="clear"','Delete All Claimed','red');
+ if(mailState==='loading')o+='<div class="mln">Looking for more mail…</div>';else if(mailState==='error')o+='<div class="mln">Could not load the rest of your mail.</div>'+mlBtn('data-hm="reload"','Try Again');
+ else if(!o)o='<div class="mll"><p><em>A tiny goblin emerges from the mailbox, looks you dead in the eyes, and whispers, &quot;Skill Issue.&quot; Then vanishes.</em></p></div>';
+ return'<div class="mlw">'+o+'</div>'}
+let mlBusy=false;
+inv.addEventListener('click',async e=>{const b=e.target.closest('[data-ml]');if(!b||mlBusy)return;const a=b.dataset.ml,id=b.dataset.id;
+ if(a==='list'){mailOpenId=null;return invRender()}if(a==='open'){mailOpenId=id;invRender();inv.scrollTop=0;return}
+ if(a==='del'){rmSave(rmDone().filter(c=>c.id!==id));mailOpenId=null;return invRender()}if(a==='clear'){rmSave([]);return invRender()}
+ mlBusy=true;b.disabled=true;try{const r=await act('ach',a==='all'?{op:'claimall'}:{op:'claim',id});
+  if(r&&r.result&&r.result.lines){const c={id:'c:'+Date.now(),title:a==='all'?r.result.title.replace(/achievement tiers? claimed/,x=>x.includes('tiers')?'Achievement Rewards':'Achievement Reward'):r.result.title,lines:r.result.lines};rmSave([c,...rmDone()]);mailOpenId=c.id;Sound.sfx('tap')}}
+ finally{mlBusy=false;mailDot();try{invRender()}catch(x){}}});
+function mailDot(){   // the seal on Hero: unread mail, reward letters, friend requests and gifts (Hero > Social > Mailbox)
+ const d=document.getElementById('mailDot');if(d)d.classList.toggle('on',MAILS.some(m=>!m.read)||fbN()>0||achMail()>0);const n=document.getElementById('menuDot');if(n)n.classList.remove('on')}
+/* ---- Achievements: one slim strip each, only the progress. A tap shows what to do. The rewards come by mail. ---- */
+function heroAch(){const CATS=['General','Collections','Combat','Arena','Questlines'],cats=['All'].concat(CATS);let cat='',o='<div class="ddwrap">'+ddBar('ach',achCat==='All'?'All Categories':achCat,achMenu)+(achMenu?ddRows('achset',cats.map(c=>[c,c==='All'?'All Categories':c]),achCat):'')+'</div>';
+ ACH.slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)).forEach(d=>{if(achCat!=='All'&&d.cat!==achCat)return;if(achCat==='All'&&d.cat!==cat){cat=d.cat;o+='<h3>'+cat+'</h3>'}
+  const v=achVal(d),N=d.t.length,i=d.t.filter(x=>v>=x).length,fin=i>=N,goal=d.t[Math.min(i,N-1)],f=x=>d.mi?(Math.round(x*10)/10).toLocaleString():Math.floor(x).toLocaleString(),open=!!achX[d.id],ready=achOk(d);
+  o+='<div class="ars'+(fin?' done':'')+(open?' open':'')+'" data-ax="'+d.id+'" role="button" tabindex="0" aria-expanded="'+open+'"><div class="arr">'+(ACH_SH[d.id]?'<i class="ari" style="background-image:url(assets/achv/ach_shield_'+ACH_SH[d.id]+'.webp?v='+window.__BUILD+')"></i>':'<i class="ari e">'+d.ic+'</i>')
+   +'<div class="arm"><div class="art"><b>'+d.n+(N>1&&i?' '+ROMAN[i-1]:'')+(ready?'<u></u>':'')+'</b><span>'+(fin?'Done':f(Math.min(v,goal))+' / '+f(goal))+'</span></div><div class="arb"><i style="width:'+Math.round(100*Math.min(1,v/goal))+'%"></i></div></div></div>'
+   +(open?'<div class="arx"><p>'+d.d+(N>1?'. Level '+i+' of '+N+'.':'.')+'</p>'+(ready?'<button type="button" class="mlb go" data-tomail="1">Reward in Your Mailbox</button>':'')+achList(d.id).replace(/^<div class="qs".*?<\/div>/,'')+'</div>':'')+'</div>'});return o}
+function achSlmToggle(id){const q=()=>inv.querySelector('.rmb'),y=q()?q().scrollTop:0;achX[id]=!achX[id];invRender();if(q())q().scrollTop=y}
+inv.addEventListener('click',e=>{if(!e.target.closest('[data-tomail]'))return;e.stopPropagation();heroSec='social';heroSub.social='mail';mailOpenId=null;heroMailLoad();inv.scrollTop=0},true);
+(()=>{const e=document.createElement('style'),B=(n,sl,w)=>'background:none;border:1px solid transparent;border-image:'+RMU(n)+' '+sl+' fill/'+w+' stretch;',F='BriSC,Georgia,serif',T='BriSans,Georgia,serif';
+ e.textContent='.rmx .pb-body .ddbar{height:11cqw}.ars{margin:0 0 1cqw;'+B('row_brown','64','4.4cqw')+'padding:1.5cqw 4cqw 1.5cqw 2.4cqw;cursor:pointer;-webkit-tap-highlight-color:transparent}.ars:active{filter:brightness(1.2)}.arr{display:flex;align-items:center;gap:2.2cqw}.ari{flex:none;width:8.6cqw;height:9.4cqw;background:url(assets/achv/ach_shield.webp?v='+window.__BUILD+') center/100% 100% no-repeat;font:normal 4.2cqw/8.6cqw Arial;text-align:center}.arm{flex:1;min-width:0}.art{display:flex;align-items:baseline;justify-content:space-between;gap:2cqw}.art b{font:700 4.3cqw/1.1 '+F+';color:#ffe6b4;text-shadow:0 2px 3px #000;min-width:0}.art b u{display:inline-block;width:6cqw;height:6cqw;margin:-2cqw 0 -1.6cqw 1.4cqw;vertical-align:middle;background:'+RMU('seal')+' center/100% 100% no-repeat}.art span{flex:none;font:700 3.5cqw/1 '+T+';color:#f0ddb2;text-shadow:0 1px 2px #000}.arb{height:1.7cqw;margin-top:1.1cqw;border-radius:9cqw;background:#120b05;box-shadow:inset 0 .2cqw .4cqw #000;overflow:hidden}.arb i{display:block;height:100%;border-radius:9cqw;background:linear-gradient(#ffd75e,#e39d1a)}.ars.done{'+B('row_on','64','4.4cqw')+'}.ars.done .art b,.ars.done .art span{color:#2b1503;text-shadow:0 1px 1px #ffe0a088}.ars.done .arb{display:none}.ars.done .art{align-items:center}'
+ +'.arx{padding:1.6cqw 1.6cqw 1.4cqw}.arx p{margin:0;font:500 3.9cqw/1.3 '+T+';color:#f6e8c8;text-shadow:0 1px 2px #000}.ars.done .arx p{color:#2b1503;text-shadow:none;font-weight:700}.arx .mlb{font-size:4.2cqw;height:11cqw}.rmx .pb-body h3{font-size:4.9cqw;margin:1.8cqw 0 1cqw}.rmx .pb-body .ddwrap{margin-bottom:1.2cqw}'
+ // the letters
+ +'.mlw,.mll,.mlb{--u:min(1vw,5.2px)}.mlr{display:flex;align-items:center;gap:calc(3*var(--u));width:100%;box-sizing:border-box;margin:calc(1.6*var(--u)) 0 0;padding:calc(1.6*var(--u)) calc(4*var(--u)) calc(1.6*var(--u)) calc(2.6*var(--u));'+B('row_brown','64','calc(5*var(--u))')+'text-align:left;cursor:pointer;color:#ffeac0;-webkit-tap-highlight-color:transparent}.mlr:active{filter:brightness(1.25)}.mlr .re{flex:none;width:calc(12*var(--u));height:calc(12*var(--u));background:'+RMU('icons')+' 0 0/300% 400%;border-radius:50%}.mlr span{flex:1;min-width:0}.mlr b{display:block;font:700 calc(5*var(--u))/1.1 '+F+';text-shadow:0 2px 3px #000}.mlr small{display:block;margin-top:2px;font:500 calc(3.8*var(--u))/1.1 '+T+';color:#e3cf9f}.mlr u{flex:none;width:calc(11*var(--u));height:calc(11*var(--u));background:'+RMU('seal')+' center/100% 100% no-repeat}.mlr.old{filter:brightness(.68)}'
+ +'.mlb{display:block;width:100%;box-sizing:border-box;height:calc(13*var(--u));margin:calc(1.6*var(--u)) 0 0;'+B('row_brown','64','calc(5*var(--u))')+'font:700 calc(5*var(--u))/1 '+F+';color:#ffeac0;text-shadow:0 2px 3px #000;cursor:pointer;-webkit-tap-highlight-color:transparent}.mlb:active{filter:brightness(1.25)}.mlb:disabled{filter:brightness(.6)}.mlb.go{border-image-source:'+RMU('row_account')+'}.mlb.red{border-image-source:'+RMU('row_red')+';color:#ffb9a6}'
+ +'.mll{margin-top:calc(2*var(--u));padding:calc(7*var(--u)) calc(8*var(--u));'+B('strip','34 60','calc(5*var(--u)) calc(8*var(--u))')+'text-align:center;color:#2b1503}.mll h4{margin:0;font:700 calc(7*var(--u))/1.1 '+F+'}.mll>small{font:700 calc(3.8*var(--u))/1.4 '+T+';color:#6b3d14}.mll p{margin:calc(2.4*var(--u)) 0;font:500 calc(4.5*var(--u))/1.35 '+T+'}.mlp{margin-top:calc(2*var(--u));padding-top:calc(2*var(--u));border-top:1px solid #6b3d1466}.mlp div{font:700 calc(5*var(--u))/1.35 '+F+';color:#6d1410}.mln{margin-top:12px;text-align:center;font:500 calc(4*var(--u))/1.3 '+T+';color:#e3cf9f}';document.head.appendChild(e)})();
 let MAILS=[];
-function mailDot(){   // Hero dot: unread mail, friend requests / gifts (Hero > Social). Menu dot: achievements ready to claim (Menu > Profile > Achievements)
- const set=(id,on)=>{const d=document.getElementById(id);if(d)d.classList.toggle('on',on)},ar=achReady();
- set('mailDot',MAILS.some(m=>!m.read)||fbN()>0);set('menuDot',ar>0);
- const pb=document.getElementById('mnProfBadge');if(pb){pb.textContent=ar;pb.style.display=ar?'':'none'}}
+
 async function mailBadge(){const r=await supCall('mail_list');if(!r||!r.mail)return;MAILS=r.mail;fbSet(r.friends);mailDot();if(heroSec==='hub'||heroSec==='social')try{invRender()}catch(x){}}
 setTimeout(mailBadge,4000);setInterval(mailBadge,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mailBadge()});
 async function menuMail(){
